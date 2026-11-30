@@ -530,6 +530,73 @@ def test_safety_guard_clamps_tilt_joint_limit_timeout_and_nonfinite():
 # 4. MockHardwareBridge HIL Loop, FashionStar Serial Protocol & TelemetryRecorder .npz
 # ---------------------------------------------------------------------------
 
+def test_six_segment_deployment_routes_all_17_channels(tmp_path: Path):
+    hw = HardwareConfig.v5_realistic(tendon_pairing='independent_10d')
+    hw.servo_neutral_deg = 0.0
+    meta = DeployMetadata(frame_size=77, action_size=17, action_mode='absolute', hardware=hw.to_dict())
+    model = ProprioceptiveEstimatorActorCritic(
+        frame_size=77, history_len=16, privileged_size=125, est_size=7, action_size=17,
+    ).eval()
+    runtime = SerpWormPolicyRuntime.from_model(model, meta)
+
+    meta_path = meta.save(tmp_path / 'meta.json')
+    assert DeployMetadata.load(meta_path).n_segments == 6
+    # Existing exports can have only action_size, without an explicit segment count.
+    legacy = meta.to_dict()
+    legacy.pop('n_segments')
+    assert DeployMetadata(**legacy).n_segments == 6
+    with pytest.raises(ValueError, match='Deployment action size'):
+        DeployMetadata(frame_size=77, action_size=17, n_segments=5)
+
+    action = np.arange(1, 18, dtype=np.float64) / 20.0
+    servo, yaw, recorded = runtime.map_action(action)
+    np.testing.assert_allclose(servo, action[:12] * hw.servo_max_rad)
+    np.testing.assert_allclose(yaw, action[12:] * hw.yaw_action_limit_rad)
+    np.testing.assert_array_equal(recorded, action)
+    _, _, clipped = runtime.map_action(-action)
+    np.testing.assert_array_equal(clipped[:12], np.zeros(12))
+    np.testing.assert_array_equal(clipped[12:], -action[12:])
+
+    servo_ids = tuple(range(20, 37))
+    with pytest.raises(ValueError, match='17 explicit bus IDs'):
+        FashionStarConfig(n_segments=6)
+    wire_bridge = FashionStarSerialBridge(FashionStarConfig(
+        n_segments=6, dry_run=True, servo_ids=servo_ids,
+    ))
+    np.testing.assert_array_equal(wire_bridge.read_sensors().servo_rad, np.zeros(12))
+    wire_bridge.write_targets(servo, yaw)
+    assert len(wire_bridge.last_tx_frames) == 17
+    for i, (packet, target) in enumerate(zip(wire_bridge.last_tx_frames, np.r_[servo, yaw], strict=True)):
+        cid, payload = decode_fs_packet(packet, expected_header=FS_REQ_HEADER)
+        assert cid == FS_CMD_SET_ANGLE
+        assert struct.unpack('<BhHH', payload)[:2] == (servo_ids[i], round(math.degrees(target) * 10))
+
+    sensor = wire_bridge.read_sensors()
+    history = runtime.reset(sensor)
+    assert history.shape == (16, 77)
+    np.testing.assert_allclose(history[-1, :17], sensor.angles_rad / runtime.angle_scale, atol=1e-7)
+    recorder = TelemetryRecorder(n_segments=6, action_size=17)
+    assert recorder.to_arrays()['action'].shape == (0, 17)
+    _, tick, _ = runtime.run_policy_cycle(wire_bridge, recorder=recorder)
+    assert tick.servo_cmd_rad.shape == (12,)
+    assert tick.yaw_cmd_rad.shape == (5,)
+    assert recorder.to_arrays()['servo_meas_rad'].shape == (5, 12)
+    assert recorder.to_arrays()['yaw_meas_rad'].shape == (5, 5)
+    assert recorder.to_arrays()['action'].shape == (5, 17)
+
+    fifth_yaw_over_limit = np.zeros(5)
+    fifth_yaw_over_limit[-1] = math.radians(hw.yaw_hard_limit_deg + 1.0)
+    unsafe = SensorReading(np.zeros(12), fifth_yaw_over_limit, np.zeros(3), [0, 0, -1], sensor.timestamp_s)
+    _, tick, _ = runtime.run_policy_cycle(wire_bridge, last_sensor=unsafe)
+    assert tick.safety.estop_active
+    assert SafetyFault.JOINT_LIMIT in tick.safety.faults
+    assert len(wire_bridge.last_tx_frames) == 17
+    for i, packet in enumerate(wire_bridge.last_tx_frames):
+        cid, payload = decode_fs_packet(packet, expected_header=FS_REQ_HEADER)
+        assert cid == FS_CMD_SET_DAMPING
+        assert payload[0] == servo_ids[i]
+
+
 def test_mock_hardware_hil_loop_and_telemetry_npz_roundtrip(tmp_path: Path):
     ckpt = _save_synthetic_ckpt(tmp_path / 'v6_65d.pt', 'autonomous', include_q_err=True)
     export = export_checkpoint_to_torchscript(ckpt, tmp_path / 'export', device='cpu', verify_samples=6)

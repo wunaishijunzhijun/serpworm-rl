@@ -20,7 +20,7 @@ import torch
 from torch import nn
 
 from serpworm.config import HardwareConfig
-from serpworm.deploy.hardware_io import HardwareBridge, SensorReading, TelemetryRecorder
+from serpworm.deploy.hardware_io import ActuatorLayout, HardwareBridge, SensorReading, TelemetryRecorder
 from serpworm.rl.models import ProprioceptiveEstimatorActorCritic, TemporalActorCritic
 
 __all__ = [
@@ -115,13 +115,14 @@ class SafetyStatus:
 class SafetyGuard:
     """Hard joint-limit clamp, tilt E-stop, and bus-timeout hold/neutral-ramp watchdog."""
 
-    def __init__(self, config: SafetyConfig | None = None):
+    def __init__(self, config: SafetyConfig | None = None, *, layout: ActuatorLayout | None = None):
         self.cfg = config or SafetyConfig()
+        self.layout = layout or ActuatorLayout()
         self.estop_latched: bool = False
         self.latched_faults: SafetyFault = SafetyFault.NONE
         self._last_valid_ts: float | None = None
-        self._last_safe_servo = np.full(10, self.cfg.servo_neutral_rad, dtype=np.float64)
-        self._last_safe_yaw = np.zeros(4, dtype=np.float64)
+        self._last_safe_servo = np.full(self.layout.n_tendons, self.cfg.servo_neutral_rad, dtype=np.float64)
+        self._last_safe_yaw = np.zeros(self.layout.n_yaw, dtype=np.float64)
 
     def reset(
         self,
@@ -134,20 +135,20 @@ class SafetyGuard:
         self._last_valid_ts = float(timestamp_s) if timestamp_s is not None else None
         if servo_rad is not None:
             self._last_safe_servo = np.clip(
-                np.asarray(servo_rad, dtype=np.float64).reshape(10),
+                np.asarray(servo_rad, dtype=np.float64).reshape(self.layout.n_tendons),
                 self.cfg.servo_min_rad,
                 self.cfg.servo_max_rad,
             )
         else:
-            self._last_safe_servo = np.full(10, self.cfg.servo_neutral_rad, dtype=np.float64)
+            self._last_safe_servo = np.full(self.layout.n_tendons, self.cfg.servo_neutral_rad, dtype=np.float64)
         if yaw_rad is not None:
             self._last_safe_yaw = np.clip(
-                np.asarray(yaw_rad, dtype=np.float64).reshape(4),
+                np.asarray(yaw_rad, dtype=np.float64).reshape(self.layout.n_yaw),
                 -self.cfg.yaw_hard_limit_rad,
                 self.cfg.yaw_hard_limit_rad,
             )
         else:
-            self._last_safe_yaw = np.zeros(4, dtype=np.float64)
+            self._last_safe_yaw = np.zeros(self.layout.n_yaw, dtype=np.float64)
 
     def trigger_manual_estop(self) -> None:
         self.estop_latched = True
@@ -159,10 +160,10 @@ class SafetyGuard:
 
     def _step_toward_neutral(self, dt_s: float) -> tuple[np.ndarray, np.ndarray]:
         max_step = max(self.cfg.neutral_ramp_rate_rad_s, 0.05) * max(dt_s, 1e-4)
-        neutral_s = np.full(10, self.cfg.servo_neutral_rad, dtype=np.float64)
-        neutral_y = np.zeros(4, dtype=np.float64)
-        s_next = self._last_safe_servo + np.clip(neutral_s - self._last_safe_servo, -max_step, max_step)
-        y_next = self._last_safe_yaw + np.clip(neutral_y - self._last_safe_yaw, -max_step, max_step)
+        s_next = self._last_safe_servo + np.clip(
+            self.cfg.servo_neutral_rad - self._last_safe_servo, -max_step, max_step,
+        )
+        y_next = self._last_safe_yaw + np.clip(-self._last_safe_yaw, -max_step, max_step)
         s_next = np.clip(s_next, self.cfg.servo_min_rad, self.cfg.servo_max_rad)
         y_next = np.clip(y_next, -self.cfg.yaw_hard_limit_rad, self.cfg.yaw_hard_limit_rad)
         self._last_safe_servo = s_next
@@ -180,8 +181,9 @@ class SafetyGuard:
         proj_g_flu: np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray, SafetyStatus]:
         """Validate sensor health & clamp or override actuator targets safely."""
-        s_req = np.asarray(servo_target, dtype=np.float64).reshape(10)
-        y_req = np.asarray(yaw_target, dtype=np.float64).reshape(4)
+        self.layout.check_sensor(sensor)
+        s_req = np.asarray(servo_target, dtype=np.float64).reshape(self.layout.n_tendons)
+        y_req = np.asarray(yaw_target, dtype=np.float64).reshape(self.layout.n_yaw)
         faults = self.latched_faults
         reasons: list[str] = []
 
@@ -426,9 +428,18 @@ class DeployMetadata:
     rollout: int = -1
     stage: int = 3
     source_checkpoint: str = ''
+    n_segments: int | None = None
 
     def __post_init__(self) -> None:
         self.frame_flip = tuple(float(v) for v in self.frame_flip)  # type: ignore[assignment]
+        paired = self.model_type == 'unified_temporal' and self.tendon_pairing == 'paired_5d'
+        channels_per_segment = 2 if paired else 3
+        inferred, remainder = divmod(self.action_size + 1, channels_per_segment)
+        if remainder or (self.n_segments is not None and inferred != self.n_segments):
+            raise ValueError('Deployment action size does not match its segment count and tendon pairing')
+        self.n_segments = ActuatorLayout(inferred).n_segments
+        if self.n_segments == 6 and paired:
+            raise ValueError('Six-segment deployment requires independent tendon channels')
 
     def build_hardware_config(self) -> HardwareConfig:
         valid_fields = {f.name for f in dc_fields(HardwareConfig)}
@@ -565,7 +576,7 @@ def load_checkpoint_model_and_meta(
     if is_autonomous:
         est_size = int(ckpt.get('est_size', 7))
         mean_bound = float(ckpt.get('mean_bound', 4.0))
-        include_q_err = bool(ckpt.get('include_q_err', task_dict.get('include_q_err', frame_size >= 65)))
+        include_q_err = bool(ckpt.get('include_q_err', task_dict.get('include_q_err', frame_size == 4 * action_size + 9)))
         model: TemporalActorCritic | ProprioceptiveEstimatorActorCritic = ProprioceptiveEstimatorActorCritic(
             frame_size=frame_size,
             history_len=history_len,
@@ -582,6 +593,7 @@ def load_checkpoint_model_and_meta(
             frame_size=frame_size,
             history_len=history_len,
             action_size=action_size,
+            n_segments=task_dict.get('n_segments'),
             est_size=est_size,
             include_q_err=include_q_err,
             tendon_pairing='independent_10d',
@@ -703,6 +715,7 @@ def export_checkpoint_to_torchscript(
         'frame_size': meta.frame_size,
         'history_len': meta.history_len,
         'action_size': meta.action_size,
+        'n_segments': meta.n_segments,
         'include_q_err': meta.include_q_err,
         'est_size': meta.est_size,
         'verify_samples': int(verify_samples),
@@ -795,6 +808,11 @@ class SerpWormPolicyRuntime:
         self.history_len = int(self.meta.history_len)
         self.frame_size = int(self.meta.frame_size)
         self.action_size = int(self.meta.action_size)
+        self.layout = ActuatorLayout(int(self.meta.n_segments))
+        self.n_tendons = self.layout.n_tendons
+        self.n_yaw = self.layout.n_yaw
+        self.n_joints = self.layout.n_joints
+        self.packet_size = self.n_joints + 6
         self.include_q_err = bool(self.meta.include_q_err)
         self.has_estnet = (self.meta.model_type == 'autonomous_est') and (self.meta.est_size > 0)
 
@@ -805,7 +823,8 @@ class SerpWormPolicyRuntime:
         self.yaw_slew = self.hw.yaw_slew_rad_s * self.sensor_dt
 
         self.angle_scale = np.array(
-            [max(self.hw.servo_max_rad, 1e-3)] * 10 + [max(self.hw.yaw_action_limit_rad, 1e-3)] * 4,
+            [max(self.hw.servo_max_rad, 1e-3)] * self.n_tendons
+            + [max(self.hw.yaw_action_limit_rad, 1e-3)] * self.n_yaw,
             dtype=np.float64,
         )
         self.frame_flip = np.asarray(self.meta.frame_flip, dtype=np.float64).reshape(3)
@@ -813,24 +832,24 @@ class SerpWormPolicyRuntime:
         self.vx_scale = max(float(self.meta.vx_scale_floor), float(self.meta.vx_max_mm_s) * 1e-3)
         self.wz_scale = max(0.10, float(self.meta.wz_max_rad_s))
 
-        self.safety = SafetyGuard(safety_config or SafetyConfig.from_hardware(self.hw))
+        self.safety = SafetyGuard(safety_config or SafetyConfig.from_hardware(self.hw), layout=self.layout)
         self.policy_latency = LatencyTracker(budget_ms=self.policy_dt * 1000.0)
         self.tick_latency = LatencyTracker(budget_ms=self.sensor_dt * 1000.0)
 
         # Runtime state buffers
-        self.servo_neutral = np.full(10, self.hw.servo_neutral_rad, dtype=np.float64)
+        self.servo_neutral = np.full(self.n_tendons, self.hw.servo_neutral_rad, dtype=np.float64)
         self.servo_targets = self.servo_neutral.copy()
-        self.yaw_targets = np.zeros(4, dtype=np.float64)
+        self.yaw_targets = np.zeros(self.n_yaw, dtype=np.float64)
         self.servo_des = self.servo_neutral.copy()
-        self.yaw_des = np.zeros(4, dtype=np.float64)
+        self.yaw_des = np.zeros(self.n_yaw, dtype=np.float64)
         self.prev_action = np.zeros(self.action_size, dtype=np.float64)
         self._pending_phys_action = np.zeros(self.action_size, dtype=np.float64)
         self._last_raw_action = np.zeros(self.action_size, dtype=np.float64)
 
-        self.prev_angles = np.zeros(14, dtype=np.float64)
-        self.dq = np.zeros(14, dtype=np.float64)
-        self.delayed_raw = np.zeros(20, dtype=np.float64)
-        self._last_packet = np.zeros(20, dtype=np.float64)
+        self.prev_angles = np.zeros(self.n_joints, dtype=np.float64)
+        self.dq = np.zeros(self.n_joints, dtype=np.float64)
+        self.delayed_raw = np.zeros(self.packet_size, dtype=np.float64)
+        self._last_packet = np.zeros(self.packet_size, dtype=np.float64)
         self.history = np.zeros((self.history_len, self.frame_size), dtype=np.float32)
         self._obs_tensor = torch.zeros((1, self.history_len, self.frame_size), device=self.device, dtype=torch.float32)
 
@@ -841,6 +860,7 @@ class SerpWormPolicyRuntime:
         self._initialized = False
 
     def _pack_raw_sensor(self, sensor: SensorReading) -> np.ndarray:
+        self.layout.check_sensor(sensor)
         angles = sensor.angles_rad
         if self.apply_frame_flip:
             gyro = sensor.gyro_rad_s * self.frame_flip
@@ -856,8 +876,8 @@ class SerpWormPolicyRuntime:
         if is_reset:
             packet = raw.copy()
             self.delayed_raw = raw.copy()
-            self.prev_angles = packet[:14].copy()
-            self.dq = np.zeros(14, dtype=np.float64)
+            self.prev_angles = packet[:self.n_joints].copy()
+            self.dq.fill(0.0)
         else:
             if self.simulate_bus_delay:
                 packet = self.delayed_raw.copy()
@@ -865,9 +885,9 @@ class SerpWormPolicyRuntime:
             else:
                 packet = raw.copy()
                 self.delayed_raw = raw.copy()
-            dq_inst = (packet[:14] - self.prev_angles) / self.sensor_dt
+            dq_inst = (packet[:self.n_joints] - self.prev_angles) / self.sensor_dt
             self.dq = self.dq + self.dq_ema_alpha * (dq_inst - self.dq)
-            self.prev_angles = packet[:14].copy()
+            self.prev_angles = packet[:self.n_joints].copy()
         self._last_packet = packet
         return packet
 
@@ -878,21 +898,22 @@ class SerpWormPolicyRuntime:
         mode_id: int | None = None,
     ) -> np.ndarray:
         """Construct single observation frame matching ``AutonomousPhaseEnv`` / ``UnifiedSerpWormEnv``."""
-        pkt = self._last_packet if packet is None else np.asarray(packet, dtype=np.float64).reshape(20)
+        pkt = self._last_packet if packet is None else np.asarray(packet, dtype=np.float64).reshape(self.packet_size)
         c = self.cmd if cmd is None else np.asarray(cmd, dtype=np.float64).reshape(3)
         mid = self.mode_id if mode_id is None else int(mode_id)
 
-        ang_norm = pkt[:14] / self.angle_scale
+        joint_angles = pkt[:self.n_joints]
+        ang_norm = joint_angles / self.angle_scale
         dq_norm = np.clip(self.dq / 3.0, -3.0, 3.0)
         cmd_norm = np.array([c[0] / self.vx_scale, c[1] / self.wz_scale, c[2]], dtype=np.float64)
 
         parts: list[np.ndarray] = [ang_norm, dq_norm]
         if self.include_q_err:
             tgt_all = np.concatenate((self.servo_targets, self.yaw_targets))
-            q_err = np.clip((tgt_all - pkt[:14]) / self.angle_scale, -2.0, 2.0)
+            q_err = np.clip((tgt_all - joint_angles) / self.angle_scale, -2.0, 2.0)
             parts.append(q_err)
 
-        parts.append(pkt[14:20])
+        parts.append(pkt[self.n_joints:])
         parts.append(self.prev_action)
 
         if self.meta.model_type == 'unified_temporal':
@@ -912,9 +933,9 @@ class SerpWormPolicyRuntime:
     ) -> np.ndarray:
         """Reset all filters, rolling 16-frame causal history buffer, and safety watchdog."""
         self.servo_targets = self.servo_neutral.copy()
-        self.yaw_targets = np.zeros(4, dtype=np.float64)
+        self.yaw_targets = np.zeros(self.n_yaw, dtype=np.float64)
         self.servo_des = self.servo_neutral.copy()
-        self.yaw_des = np.zeros(4, dtype=np.float64)
+        self.yaw_des = np.zeros(self.n_yaw, dtype=np.float64)
         self.prev_action = np.zeros(self.action_size, dtype=np.float64)
         self._pending_phys_action = np.zeros(self.action_size, dtype=np.float64)
         self._last_raw_action = np.zeros(self.action_size, dtype=np.float64)
@@ -949,17 +970,19 @@ class SerpWormPolicyRuntime:
 
         if self.meta.model_type == 'unified_temporal':
             mid = self.mode_id if mode_id is None else int(mode_id)
-            t_sz = 5 if self.meta.tendon_pairing == 'paired_5d' else 10
+            t_sz = self.action_size - self.n_yaw
             t_act = u[:t_sz]
-            y_act = u[t_sz:t_sz + 4]
+            y_act = u[t_sz:]
             t_eff = np.zeros_like(t_act) if mid == 0 else t_act
             y_eff = np.zeros_like(y_act) if mid == 1 else y_act
             c = np.repeat(t_eff, 2) if self.meta.tendon_pairing == 'paired_5d' else t_eff
             phys_act = np.concatenate((t_eff, y_eff))
         else:
-            c = u[:10]
-            y_eff = u[10:14]
-            phys_act = u
+            c = u[:self.n_tendons]
+            y_eff = u[self.n_tendons:]
+            if neg_span == 0.0:
+                c = np.maximum(c, 0.0)
+            phys_act = np.concatenate((c, y_eff))
 
         servo_des = self.servo_neutral + np.maximum(c, 0.0) * pos_span + np.minimum(c, 0.0) * neg_span
         servo_des = np.clip(servo_des, self.hw.servo_min_rad, self.hw.servo_max_rad)
@@ -1051,6 +1074,8 @@ class SerpWormPolicyRuntime:
             y_slew = self.hw.yaw_slew_rad_s * dt
 
         cand_servo = self.servo_targets + np.clip(s_gain * (self.servo_des - self.servo_targets), -s_slew, s_slew)
+        if self.hw.mechanical_urdf is not None:
+            cand_servo[(self.servo_des == 0.0) & (np.abs(cand_servo) < 1e-4)] = 0.0
         cand_yaw = self.yaw_targets + np.clip(y_gain * (self.yaw_des - self.yaw_targets), -y_slew, y_slew)
 
         proj_g_flu = sensor.proj_g * self.frame_flip if self.apply_frame_flip else sensor.proj_g

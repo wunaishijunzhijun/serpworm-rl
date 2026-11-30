@@ -92,6 +92,7 @@ def run_hil_dryrun(
         latency_ticks=latency_ticks,
         noise=noise,
         seed=42,
+        n_segments=ts_runtime.layout.n_segments,
     )
     bridge = MockHardwareBridge(mock_cfg)
     recorder = TelemetryRecorder(metadata={
@@ -101,7 +102,8 @@ def run_hil_dryrun(
         'frame_size': ts_runtime.frame_size,
         'history_len': ts_runtime.history_len,
         'steps': int(steps),
-    })
+        'n_segments': ts_runtime.layout.n_segments,
+    }, n_segments=ts_runtime.layout.n_segments, action_size=ts_runtime.action_size)
 
     cmd = np.array([cmd_vx_mm_s * 1e-3, cmd_wz_rad_s, 0.0], dtype=np.float64)
 
@@ -175,6 +177,9 @@ def run_hil_dryrun(
         'frame_size': ts_runtime.frame_size,
         'history_len': ts_runtime.history_len,
         'action_size': ts_runtime.action_size,
+        'n_segments': ts_runtime.layout.n_segments,
+        'n_tendons': ts_runtime.n_tendons,
+        'n_yaw': ts_runtime.n_yaw,
         'include_q_err': ts_runtime.include_q_err,
         'policy_steps': int(steps),
         'servo_ticks': len(recorder),

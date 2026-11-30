@@ -1,7 +1,7 @@
 """Hardware abstraction, serial bus adapter, HIL mock bridge, and telemetry logging.
 
-Supports the 5-segment SerpWorm robot (10 tendon servos + 4 inter-segment yaw
-FashionStar 26KG serial bus servos + single 6-axis IMU) with clean separation
+Supports five- and six-segment SerpWorm robots with tendon and inter-segment yaw
+servos and a single 6-axis IMU, with clean separation
 between the abstract protocol, deterministic HIL simulation, real UART bus
 driver (with safe dry-run fallback), and compressed ``.npz`` telemetry capture.
 """
@@ -59,11 +59,11 @@ FS_CMD_QUERY_MONITOR = 0x16
 
 @dataclass
 class SensorReading:
-    """Single 50 Hz proprioceptive sensor snapshot from 14 bus servos + 6-axis IMU.
+    """Single 50 Hz proprioceptive sensor snapshot from the servo bus and IMU.
 
     Conventions (matching ``AutonomousPhaseEnv._read_sensors``):
-      - ``servo_rad``: 10 tendon servo measured angles (rad).
-      - ``yaw_rad``: 4 inter-segment yaw joint measured angles (rad).
+      - ``servo_rad``: two tendon servo angles per segment (rad), tail to head.
+      - ``yaw_rad``: one inter-segment yaw angle per joint (rad), tail to head.
       - ``gyro_rad_s``: 3-axis angular rate (rad/s) in IMU/plate frame.
       - ``proj_g``: 3-axis projected unit gravity vector in IMU/plate frame
         (upright robot has ``proj_g ≈ [0, 0, -1]``).
@@ -82,8 +82,9 @@ class SensorReading:
     servo_current_ma: np.ndarray | None = None
 
     def __post_init__(self) -> None:
-        self.servo_rad = np.array(self.servo_rad, dtype=np.float64, copy=True).reshape(10)
-        self.yaw_rad = np.array(self.yaw_rad, dtype=np.float64, copy=True).reshape(4)
+        self.servo_rad = np.array(self.servo_rad, dtype=np.float64, copy=True).reshape(-1)
+        self.yaw_rad = np.array(self.yaw_rad, dtype=np.float64, copy=True).reshape(-1)
+        ActuatorLayout.from_counts(self.servo_rad.size, self.yaw_rad.size)
         self.gyro_rad_s = np.array(self.gyro_rad_s, dtype=np.float64, copy=True).reshape(3)
         self.proj_g = np.array(self.proj_g, dtype=np.float64, copy=True).reshape(3)
         self.timestamp_s = float(self.timestamp_s)
@@ -91,8 +92,42 @@ class SensorReading:
 
     @property
     def angles_rad(self) -> np.ndarray:
-        """Concatenated 14D joint angles ``[servo(10), yaw(4)]``."""
+        """Concatenated tendon angles followed by yaw angles."""
         return np.concatenate((self.servo_rad, self.yaw_rad))
+
+
+@dataclass(frozen=True)
+class ActuatorLayout:
+    """Physical servo channel order shared by the policy runtime and bus adapters."""
+
+    n_segments: int = 5
+
+    def __post_init__(self) -> None:
+        if self.n_segments not in (5, 6):
+            raise ValueError('Deployment supports five or six segments')
+
+    @property
+    def n_tendons(self) -> int:
+        return 2 * self.n_segments
+
+    @property
+    def n_yaw(self) -> int:
+        return self.n_segments - 1
+
+    @property
+    def n_joints(self) -> int:
+        return self.n_tendons + self.n_yaw
+
+    @classmethod
+    def from_counts(cls, n_tendons: int, n_yaw: int) -> ActuatorLayout:
+        layout = cls(n_yaw + 1)
+        if n_tendons != layout.n_tendons:
+            raise ValueError(f'Expected {layout.n_tendons} tendon channels for {n_yaw} yaw channels, got {n_tendons}')
+        return layout
+
+    def check_sensor(self, sensor: SensorReading) -> None:
+        if sensor.servo_rad.shape != (self.n_tendons,) or sensor.yaw_rad.shape != (self.n_yaw,):
+            raise ValueError(f'Expected {self.n_tendons} tendon and {self.n_yaw} yaw sensor channels')
 
 
 class HardwareBridge(ABC):
@@ -110,11 +145,11 @@ class HardwareBridge(ABC):
 
     @abstractmethod
     def write_targets(self, servo_rad: np.ndarray, yaw_rad: np.ndarray) -> None:
-        """Command 10 tendon servo targets (rad) and 4 yaw servo targets (rad)."""
+        """Command tendon and yaw servo targets in radians, each ordered tail to head."""
 
     @abstractmethod
     def emergency_stop(self) -> None:
-        """Immediately put all 14 actuators into safe damped / neutral / torque-off state."""
+        """Immediately put all actuators into safe damped / neutral / torque-off state."""
 
     def __enter__(self) -> HardwareBridge:
         self.connect()
@@ -142,6 +177,7 @@ class MockHardwareConfig:
     gyro_noise_std: float = 0.01
     gravity_noise_std: float = 0.005
     seed: int = 42
+    n_segments: int = 5
 
     @classmethod
     def from_hardware(
@@ -151,6 +187,8 @@ class MockHardwareConfig:
         latency_ticks: int = 1,
         noise: bool = True,
         seed: int = 42,
+        *,
+        n_segments: int | None = None,
     ) -> MockHardwareConfig:
         return cls(
             dt_s=float(dt_s),
@@ -167,6 +205,7 @@ class MockHardwareConfig:
             gyro_noise_std=0.01 if noise else 0.0,
             gravity_noise_std=0.005 if noise else 0.0,
             seed=int(seed),
+            n_segments=(6 if hw.mechanical_urdf else 5) if n_segments is None else n_segments,
         )
 
 
@@ -175,12 +214,8 @@ class MockHardwareBridge(HardwareBridge):
 
     def __init__(self, config: MockHardwareConfig | None = None):
         self.cfg = config or MockHardwareConfig()
+        self.layout = ActuatorLayout(self.cfg.n_segments)
         self._rng = np.random.default_rng(self.cfg.seed)
-        self._servo_pos = np.full(10, self.cfg.servo_neutral_rad, dtype=np.float64)
-        self._yaw_pos = np.zeros(4, dtype=np.float64)
-        self._prev_yaw_pos = np.zeros(4, dtype=np.float64)
-        self._servo_cmd = self._servo_pos.copy()
-        self._yaw_cmd = self._yaw_pos.copy()
         self._cmd_queue: deque[tuple[np.ndarray, np.ndarray]] = deque()
         self._t_s = 0.0
         self._tick_count = 0
@@ -197,9 +232,9 @@ class MockHardwareBridge(HardwareBridge):
     def reset(self, seed: int | None = None) -> None:
         if seed is not None:
             self._rng = np.random.default_rng(int(seed))
-        self._servo_pos = np.full(10, self.cfg.servo_neutral_rad, dtype=np.float64)
-        self._yaw_pos = np.zeros(4, dtype=np.float64)
-        self._prev_yaw_pos = np.zeros(4, dtype=np.float64)
+        self._servo_pos = np.full(self.layout.n_tendons, self.cfg.servo_neutral_rad, dtype=np.float64)
+        self._yaw_pos = np.zeros(self.layout.n_yaw, dtype=np.float64)
+        self._prev_yaw_pos = self._yaw_pos.copy()
         self._servo_cmd = self._servo_pos.copy()
         self._yaw_cmd = self._yaw_pos.copy()
         self._cmd_queue.clear()
@@ -243,8 +278,8 @@ class MockHardwareBridge(HardwareBridge):
         self._tick_count += 1
 
     def write_targets(self, servo_rad: np.ndarray, yaw_rad: np.ndarray) -> None:
-        s_in = np.asarray(servo_rad, dtype=np.float64).reshape(10).copy()
-        y_in = np.asarray(yaw_rad, dtype=np.float64).reshape(4).copy()
+        s_in = np.asarray(servo_rad, dtype=np.float64).reshape(self.layout.n_tendons).copy()
+        y_in = np.asarray(yaw_rad, dtype=np.float64).reshape(self.layout.n_yaw).copy()
         self._servo_cmd = s_in
         self._yaw_cmd = y_in
         if self.cfg.latency_ticks > 0:
@@ -260,8 +295,9 @@ class MockHardwareBridge(HardwareBridge):
     def read_sensors(self) -> SensorReading:
         dt = max(self.cfg.dt_s, 1e-4)
         yaw_vel = (self._yaw_pos - self._prev_yaw_pos) / dt
-        # Physically plausible plate-4 IMU gyro from center yaw joint motion
-        wz = 0.25 * float(yaw_vel[1] + yaw_vel[2])
+        # Approximate the IMU gyro from the two yaw joints nearest its plate.
+        imu_segment = (self.layout.n_segments - 1) // 2
+        wz = 0.25 * float(yaw_vel[imu_segment - 1] + yaw_vel[imu_segment])
         wx = 0.02 * math.sin(2.0 * math.pi * 0.8 * self._t_s)
         wy = 0.02 * math.cos(2.0 * math.pi * 0.8 * self._t_s)
         gyro = np.array([wx, wy, wz], dtype=np.float64)
@@ -276,8 +312,8 @@ class MockHardwareBridge(HardwareBridge):
             yaw_meas[idx] = val
 
         if self.cfg.angle_noise_std > 0.0:
-            servo_meas = servo_meas + self._rng.normal(0.0, self.cfg.angle_noise_std, size=10)
-            yaw_meas = yaw_meas + self._rng.normal(0.0, self.cfg.angle_noise_std, size=4)
+            servo_meas = servo_meas + self._rng.normal(0.0, self.cfg.angle_noise_std, size=self.layout.n_tendons)
+            yaw_meas = yaw_meas + self._rng.normal(0.0, self.cfg.angle_noise_std, size=self.layout.n_yaw)
         if self.cfg.gyro_noise_std > 0.0:
             gyro = gyro + self._rng.normal(0.0, self.cfg.gyro_noise_std, size=3)
         if self.cfg.gravity_noise_std > 0.0:
@@ -293,9 +329,9 @@ class MockHardwareBridge(HardwareBridge):
             proj_g=proj_g,
             timestamp_s=self._t_s,
             bus_ok=not self._injected_bus_timeout,
-            servo_temps_c=np.full(14, 34.0, dtype=np.float32),
-            servo_voltage_v=np.full(14, 7.4, dtype=np.float32),
-            servo_current_ma=np.full(14, 240.0, dtype=np.float32),
+            servo_temps_c=np.full(self.layout.n_joints, 34.0, dtype=np.float32),
+            servo_voltage_v=np.full(self.layout.n_joints, 7.4, dtype=np.float32),
+            servo_current_ma=np.full(self.layout.n_joints, 240.0, dtype=np.float32),
         )
 
     def emergency_stop(self) -> None:
@@ -379,28 +415,42 @@ def parse_imu_binary_frame(frame: bytes) -> tuple[np.ndarray, np.ndarray]:
 
 @dataclass
 class FashionStarConfig:
-    """Serial bus + calibration configuration for 14 FashionStar 26KG servos & IMU."""
+    """Serial bus and calibration for five- or six-segment hardware."""
 
     servo_port: str | None = None
     servo_baudrate: int = 115200
     imu_port: str | None = None
     imu_baudrate: int = 115200
     timeout_s: float = 0.008
-    servo_ids: tuple[int, ...] = tuple(range(14))  # 0..9 tendon, 10..13 yaw
-    zero_offsets_rad: tuple[float, ...] = (0.0,) * 14
-    directions: tuple[float, ...] = (1.0,) * 14
+    servo_ids: tuple[int, ...] | None = None  # tail-to-head tendon pairs, then tail-to-head yaw
+    zero_offsets_rad: tuple[float, ...] | None = None
+    directions: tuple[float, ...] | None = None
     move_interval_ms: int = 20
     power_limit_mw: int = 0  # 0 = servo default full rated power
     damping_estop_mw: int = 600
-    servo_neutral_rad: float = 0.5 * math.pi
+    servo_neutral_rad: float | None = None
     dry_run: bool = False
     allow_dry_run_fallback: bool = True
+    n_segments: int = 5
 
     def __post_init__(self) -> None:
-        if len(self.servo_ids) != 14:
-            raise ValueError('FashionStarConfig requires exactly 14 servo_ids (10 tendon + 4 yaw)')
-        if len(self.zero_offsets_rad) != 14 or len(self.directions) != 14:
-            raise ValueError('zero_offsets_rad and directions must each have length 14')
+        count = ActuatorLayout(self.n_segments).n_joints
+        if self.n_segments == 6 and not self.dry_run and (
+            self.servo_ids is None or self.zero_offsets_rad is None or self.directions is None
+        ):
+            raise ValueError('Six-segment serial deployment requires 17 explicit bus IDs, zero offsets and directions')
+        if self.servo_ids is None:
+            self.servo_ids = tuple(range(count))
+        if self.zero_offsets_rad is None:
+            self.zero_offsets_rad = (0.0,) * count
+        if self.directions is None:
+            self.directions = (1.0,) * count
+        if self.servo_neutral_rad is None:
+            self.servo_neutral_rad = 0.0 if self.n_segments == 6 else 0.5 * math.pi
+        if len(self.servo_ids) != count or len(set(self.servo_ids)) != count:
+            raise ValueError(f'FashionStarConfig requires exactly {count} distinct servo IDs')
+        if len(self.zero_offsets_rad) != count or len(self.directions) != count:
+            raise ValueError(f'zero_offsets_rad and directions must each have length {count}')
 
 
 class FashionStarSerialBridge(HardwareBridge):
@@ -414,6 +464,7 @@ class FashionStarSerialBridge(HardwareBridge):
 
     def __init__(self, config: FashionStarConfig | None = None):
         self.cfg = config or FashionStarConfig()
+        self.layout = ActuatorLayout(self.cfg.n_segments)
         self._servo_ser: Any = None
         self._imu_ser: Any = None
         self.is_dry_run: bool = bool(self.cfg.dry_run)
@@ -424,8 +475,8 @@ class FashionStarSerialBridge(HardwareBridge):
         self._directions = np.asarray(self.cfg.directions, dtype=np.float64)
 
         # Last known/echoed state & wire-frame inspection buffer
-        self._echo_servo = np.full(10, self.cfg.servo_neutral_rad, dtype=np.float64)
-        self._echo_yaw = np.zeros(4, dtype=np.float64)
+        self._echo_servo = np.full(self.layout.n_tendons, self.cfg.servo_neutral_rad, dtype=np.float64)
+        self._echo_yaw = np.zeros(self.layout.n_yaw, dtype=np.float64)
         self._last_gyro = np.zeros(3, dtype=np.float64)
         self._last_proj_g = np.array([0.0, 0.0, -1.0], dtype=np.float64)
         self.last_tx_frames: list[bytes] = []
@@ -521,16 +572,15 @@ class FashionStarSerialBridge(HardwareBridge):
             # Never override hardware damping E-stop with full-power angle commands
             self.last_tx_frames = []
             return
-        targets = np.concatenate((
-            np.asarray(servo_rad, dtype=np.float64).reshape(10),
-            np.asarray(yaw_rad, dtype=np.float64).reshape(4),
-        ))
-        frames = [self.build_set_angle_packet(i, float(targets[i])) for i in range(14)]
+        servo = np.asarray(servo_rad, dtype=np.float64).reshape(self.layout.n_tendons)
+        yaw = np.asarray(yaw_rad, dtype=np.float64).reshape(self.layout.n_yaw)
+        targets = np.concatenate((servo, yaw))
+        frames = [self.build_set_angle_packet(i, float(target)) for i, target in enumerate(targets)]
         self.last_tx_frames = frames
         if self.is_dry_run or self._servo_ser is None:
             # First-order echo tracking in dry-run so closed-loop HIL behaves smoothly
-            self._echo_servo = self._echo_servo + 0.35 * (targets[:10] - self._echo_servo)
-            self._echo_yaw = self._echo_yaw + 0.35 * (targets[10:14] - self._echo_yaw)
+            self._echo_servo += 0.35 * (servo - self._echo_servo)
+            self._echo_yaw += 0.35 * (yaw - self._echo_yaw)
             return
         self._servo_ser.write(b''.join(frames))
 
@@ -567,7 +617,7 @@ class FashionStarSerialBridge(HardwareBridge):
 
         angles = np.concatenate((self._echo_servo, self._echo_yaw))
         bus_ok = True
-        for i in range(14):
+        for i in range(self.layout.n_joints):
             pkt = self.build_query_angle_packet(i)
             self._servo_ser.write(pkt)
             resp = self._servo_ser.read(8)  # 2B hdr + 1B cmd + 1B len(=3) + 3B payload + 1B chk
@@ -584,8 +634,8 @@ class FashionStarSerialBridge(HardwareBridge):
             except ValueError:
                 bus_ok = False
 
-        self._echo_servo = angles[:10].copy()
-        self._echo_yaw = angles[10:14].copy()
+        self._echo_servo = angles[:self.layout.n_tendons].copy()
+        self._echo_yaw = angles[self.layout.n_tendons:].copy()
         gyro, proj_g, imu_ok = self._read_imu_hw()
         return SensorReading(
             servo_rad=self._echo_servo.copy(),
@@ -600,7 +650,7 @@ class FashionStarSerialBridge(HardwareBridge):
         if not self._connected:
             self.connect()
         self._estop_active = True
-        frames = [self.build_damping_packet(i) for i in range(14)]
+        frames = [self.build_damping_packet(i) for i in range(self.layout.n_joints)]
         self.last_tx_frames = frames
         if (not self.is_dry_run) and self._servo_ser is not None:
             self._servo_ser.write(b''.join(frames))
@@ -613,8 +663,12 @@ class FashionStarSerialBridge(HardwareBridge):
 class TelemetryRecorder:
     """Records synchronized sensor, command, EstNet, latency, and safety logs to ``.npz``."""
 
-    def __init__(self, metadata: dict[str, Any] | None = None):
+    def __init__(
+        self, metadata: dict[str, Any] | None = None, *, n_segments: int | None = None, action_size: int | None = None,
+    ):
         self.metadata: dict[str, Any] = dict(metadata or {})
+        self.layout = ActuatorLayout(n_segments) if n_segments is not None else None
+        self.action_size = action_size
         self._timestamps: list[float] = []
         self._servo_meas: list[np.ndarray] = []
         self._yaw_meas: list[np.ndarray] = []
@@ -648,15 +702,24 @@ class TelemetryRecorder:
         safety_flags: int = 0,
         estop: bool = False,
     ) -> None:
+        layout = self.layout or ActuatorLayout.from_counts(sensor.servo_rad.size, sensor.yaw_rad.size)
+        layout.check_sensor(sensor)
+        servo_cmd = np.asarray(servo_cmd_rad, dtype=np.float32).reshape(layout.n_tendons)
+        yaw_cmd = np.asarray(yaw_cmd_rad, dtype=np.float32).reshape(layout.n_yaw)
+        action_array = np.asarray(action, dtype=np.float32).reshape(-1)
+        if self.action_size is not None:
+            action_array = action_array.reshape(self.action_size)
+        self.layout = layout
+        self.action_size = action_array.size
         self._timestamps.append(float(timestamp_s))
-        self._servo_meas.append(np.asarray(sensor.servo_rad, dtype=np.float32).reshape(10).copy())
-        self._yaw_meas.append(np.asarray(sensor.yaw_rad, dtype=np.float32).reshape(4).copy())
-        self._servo_cmd.append(np.asarray(servo_cmd_rad, dtype=np.float32).reshape(10).copy())
-        self._yaw_cmd.append(np.asarray(yaw_cmd_rad, dtype=np.float32).reshape(4).copy())
+        self._servo_meas.append(sensor.servo_rad.astype(np.float32))
+        self._yaw_meas.append(sensor.yaw_rad.astype(np.float32))
+        self._servo_cmd.append(servo_cmd.copy())
+        self._yaw_cmd.append(yaw_cmd.copy())
         self._gyro.append(np.asarray(sensor.gyro_rad_s, dtype=np.float32).reshape(3).copy())
         self._proj_g.append(np.asarray(sensor.proj_g, dtype=np.float32).reshape(3).copy())
         self._cmd.append(np.asarray(cmd, dtype=np.float32).reshape(3).copy())
-        self._action.append(np.asarray(action, dtype=np.float32).reshape(-1).copy())
+        self._action.append(action_array.copy())
         if est_pred is None:
             self._est_pred.append(np.full(7, np.nan, dtype=np.float32))
         else:
@@ -669,16 +732,17 @@ class TelemetryRecorder:
     def to_arrays(self) -> dict[str, np.ndarray]:
         n = len(self._timestamps)
         if n == 0:
+            layout = self.layout or ActuatorLayout()
             return {
                 'timestamps_s': np.zeros((0,), dtype=np.float64),
-                'servo_meas_rad': np.zeros((0, 10), dtype=np.float32),
-                'yaw_meas_rad': np.zeros((0, 4), dtype=np.float32),
-                'servo_cmd_rad': np.zeros((0, 10), dtype=np.float32),
-                'yaw_cmd_rad': np.zeros((0, 4), dtype=np.float32),
+                'servo_meas_rad': np.zeros((0, layout.n_tendons), dtype=np.float32),
+                'yaw_meas_rad': np.zeros((0, layout.n_yaw), dtype=np.float32),
+                'servo_cmd_rad': np.zeros((0, layout.n_tendons), dtype=np.float32),
+                'yaw_cmd_rad': np.zeros((0, layout.n_yaw), dtype=np.float32),
                 'gyro_rad_s': np.zeros((0, 3), dtype=np.float32),
                 'proj_g': np.zeros((0, 3), dtype=np.float32),
                 'cmd': np.zeros((0, 3), dtype=np.float32),
-                'action': np.zeros((0, 14), dtype=np.float32),
+                'action': np.zeros((0, self.action_size or layout.n_joints), dtype=np.float32),
                 'est_pred': np.zeros((0, 7), dtype=np.float32),
                 'policy_latency_ms': np.zeros((0,), dtype=np.float32),
                 'tick_latency_ms': np.zeros((0,), dtype=np.float32),
