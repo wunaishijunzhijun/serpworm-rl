@@ -84,6 +84,7 @@ class HardwareConfig:
     rayleigh_beta: float = 0.002
     # Optional per-plate asymmetric rigid mass profile in kg (len=2*count; None -> uniform 0.28 kg)
     plate_masses_kg: tuple[float, ...] | None = None
+    mechanical_urdf: str | None = None
     # Tendon guide-hole Capstan friction product mu_cable * theta_wrap (rad, dimensionless)
     tendon_capstan_mu_theta: float = 0.0
     # Gearbox Coulomb static-friction breakaway torque (Nm) & tendon servo angular deadband (rad)

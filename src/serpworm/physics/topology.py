@@ -68,10 +68,58 @@ def _mat_to_quat_xyzw(R: np.ndarray) -> np.ndarray:
     return q
 
 
+def _cad_strip_points(
+    pairs: np.ndarray, plates: np.ndarray, reference: dict, elements: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Trace the unloaded arch with a prescribed turn at each tab fold."""
+    centers = pairs.mean(axis=1)
+    a, b = plates + centers
+    radial = centers.copy()
+    radial[:, 0] = 0.0
+    radial /= np.linalg.norm(radial, axis=1, keepdims=True)
+    fold_offset = reference['fold_radius_m'] - reference['clamp_radius_m']
+    p, q = np.stack((a, b)) + fold_offset * radial
+    axial = q - p
+    axial /= np.linalg.norm(axial)
+    angle = np.deg2rad(reference['unloaded_fold_deg'])
+    start = np.cos(angle) * radial[0] + np.sin(angle) * axial
+    finish = -np.cos(angle) * radial[1] + np.sin(angle) * axial
+    u = np.linspace(0.0, 1.0, 55)[:, None]
+    h = 1.0 - u
+    baseline = (h**3 + 3*h*h*u)*p + (3*h*u*u + u**3)*q
+    direction = 3*h*h*u*start - 3*h*u*u*finish
+    lo, hi = 0.0, np.linalg.norm(q-p) / (2*np.sin(angle))
+    if np.linalg.norm(np.diff(baseline + hi*direction, axis=0), axis=1).sum() < reference['bend_arc_length_m']:
+        raise ValueError('CAD span and fold angle cannot fit the specified steel length')
+    for _ in range(35):
+        crown = (lo + hi) * 0.5
+        if np.linalg.norm(np.diff(baseline + crown*direction, axis=0), axis=1).sum() < reference['bend_arc_length_m']:
+            lo = crown
+        else:
+            hi = crown
+    v = np.linspace(0.0, 1.0, elements - 1)[:, None]
+    g = 1.0 - v
+    crown = (lo + hi) * 0.5
+    bend = (g**3 + 3*g*g*v)*p + (3*g*v*v + v**3)*q
+    bend += crown*(3*g*g*v*start - 3*g*v*v*finish)
+    tangent = 3*g*g*crown*start + 6*g*v*(q-p-crown*(start+finish)) + 3*v*v*crown*finish
+    return np.vstack((a, bend, b)), pairs[:, 0] - pairs[:, 1], np.vstack((radial[0], tangent, -radial[1]))
+
+
+def _strip_basis(tangent: np.ndarray, side: np.ndarray) -> np.ndarray:
+    tangent = tangent / np.linalg.norm(tangent)
+    width = side - np.dot(side, tangent) * tangent
+    width /= np.linalg.norm(width)
+    return np.column_stack((tangent, width, np.cross(tangent, width)))
+
+
 def build_topology(
     count: int = 5,
     elements_per_strip: int = 16,
     parameters: dict | str | Path | None = None,
+    *,
+    plate_positions: np.ndarray | None = None,
+    cad_interfaces: dict | None = None,
 ) -> dict[str, np.ndarray]:
     """Generate parametric robot topology arrays without SOFA.
 
@@ -98,15 +146,20 @@ def build_topology(
 
     wheel_mounts = WHEEL_HOLES_M + WHEEL_DROP_M
     z0 = -float(wheel_mounts[0, 0, 2]) + WHEEL_RADIUS_M + 0.001
-    poses: list[list[float]] = [
-        [-i * 0.1755 - j * 0.1175, 0.0, z0 + j * 0.0010452742534, 0.0, 0.0, 0.0, 1.0]
-        for i in range(count)
-        for j in (0, 1)
-    ]
+    if plate_positions is None:
+        plate_positions = np.array([
+            [-i * 0.1755 - j * 0.1175, 0.0, z0 + j * 0.0010452742534]
+            for i in range(count) for j in (0, 1)
+        ])
+    if plate_positions.shape != (2 * count, 3) or not np.isfinite(plate_positions).all():
+        raise ValueError('Expected finite neutral plate positions with shape (2 * count, 3)')
+    poses = [[*p.tolist(), 0.0, 0.0, 0.0, 1.0] for p in plate_positions]
 
     front_pairs = params['front_clamp_hole_pairs_m']
     back_pairs = params['back_clamp_hole_pairs_m']
     bow = float(params['stress_free_bow_m'])
+    if cad_interfaces is not None and (elements_per_strip < 4 or len(cad_interfaces['tail_to_head']) != count):
+        raise ValueError('CAD topology requires one interface per segment and at least four elements per strip')
 
     edges: list[list[int]] = []
     lengths: list[float] = []
@@ -127,17 +180,22 @@ def build_topology(
             radial /= np.linalg.norm(radial)
             side = np.subtract(*front_pairs[strip]).astype(np.float64)
             side /= np.linalg.norm(side)
+            if cad_interfaces is not None:
+                pairs = np.asarray(cad_interfaces['tail_to_head'][seg]['clamp_pairs_m'][strip])
+                plates = plate_positions[2*seg:2*seg+2]
+                points, sides, tangents = _cad_strip_points(pairs, plates, cad_interfaces['steel_reference'], elements_per_strip)
+                front, back = pairs.mean(axis=1)
 
             nodes: list[int] = []
             frames: list[list[float]] = []
             for j, u in enumerate(us):
-                point = a + u * (b - a) + 4.0 * bow * u * (1.0 - u) * radial
-                tangent = b - a + 4.0 * bow * (1.0 - 2.0 * u) * radial
-                tangent /= np.linalg.norm(tangent)
-                width_axis = side - np.dot(side, tangent) * tangent
-                width_axis /= np.linalg.norm(width_axis)
-                normal_axis = np.cross(tangent, width_axis)
-                q = _mat_to_quat_xyzw(np.column_stack((tangent, width_axis, normal_axis)))
+                if cad_interfaces is None:
+                    point = a + u * (b - a) + 4.0 * bow * u * (1.0 - u) * radial
+                    tangent = b - a + 4.0 * bow * (1.0 - 2.0 * u) * radial
+                else:
+                    point, tangent = points[j], tangents[j].copy()
+                    side = (1.0-u)*sides[0] + u*sides[1]
+                q = _mat_to_quat_xyzw(_strip_basis(tangent, side))
                 frame = [*point.tolist(), *q.tolist()]
                 frames.append(frame)
                 if j == 0:
@@ -156,6 +214,17 @@ def build_topology(
 
             transforms[sid, 0, 0] = [*front.tolist(), *frames[0][3:]]
             transforms[sid, elements_per_strip - 1, 1] = [*back.tolist(), *frames[-1][3:]]
+            if cad_interfaces is not None:
+                # Tab and bowed elements share the fold node, with a fixed
+                # angular offset between their material frames at that node.
+                for node, element, end, tab_node, tab_side in (
+                    (1, 0, 1, 0, 0),
+                    (-2, elements_per_strip-1, 0, -1, 1),
+                ):
+                    node_side = (1.0-us[node])*sides[0] + us[node]*sides[1]
+                    node_basis = _strip_basis(tangents[node], node_side)
+                    tab_basis = _strip_basis(tangents[tab_node], sides[tab_side])
+                    transforms[sid, element, end, 3:] = _mat_to_quat_xyzw(node_basis.T @ tab_basis)
             strip_nodes.append(nodes)
 
     anchors = np.array(
@@ -164,6 +233,9 @@ def build_topology(
     )
     guides = anchors.copy()
     guides[:, 0] = 0.0
+    if cad_interfaces is not None:
+        anchors = np.asarray([row['rear_entry_m'] for row in cad_interfaces['tail_to_head']])
+        guides = np.asarray([row['front_return_m'] for row in cad_interfaces['tail_to_head']])
 
     return {
         'rest': np.asarray(poses, dtype=np.float64),

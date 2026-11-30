@@ -193,6 +193,43 @@ python scripts/run_hil_dryrun.py \
 
 ---
 
+## 六节机器人复现
+
+使用 2026-11-25 机械包中的 `urdf/worm_robot_local.urdf`，保留同包 `meshes/`。
+该 URDF 提供六节的名义几何、刚体惯量、五个节间轴和 26 个被动轮。顺序为尾到头，控制通道为 12 路拉绳加 5 路节间偏航。六节 CAD 配置使用 PyTorch `segment_lu` 路径。
+
+`assets/inputs/worm_robot_20261125_interfaces.json` 记录从 CAD 源模型提取的 12 块隔板孔位，并校验配套 URDF 的 SHA-256。48 根钢片两端各使用一对 Ø3.2 mm、孔距 10 mm 的固定孔。梁端约束位于对应双孔中心，固定端平贴座面。钢片全长 130 mm，宽 20 mm，厚 0.2 mm，距两端各 10 mm 起弯。卸载参考几何在两个折弯节点各设 40° 切向偏折，弯曲段以 110 mm 的展开长度拟合。局部弯曲半径和材料回弹暂未标定。每根 3.8 g 取自机械导出记录。
+
+绳路使用 CAD 的 Ø2 mm 穿线孔和 23.5 mm 舵臂外档。每侧按一根连续绳建模，两支路共用张力，受力作用到对应隔板。两组候选穿线孔中暂取靠内的一组，零位、初始松量、可转行程和摩擦仍需实物标定。当前 0–90° 是验证用模拟角域。渲染使用 CAD 网格。动力学中的板、轮、钢片接触仍按求解器实现。
+
+六节机械原点的前后板内侧净距为 98.5 mm，舵臂竖直对应模拟舵机 0°，绳索松弛，钢片用该工况的卸载形状初始化。松绳预留 1 mm 为仿真假设。策略拉绳动作从零点单向收绳，负增量释放到零点。
+
+验证装配及 12 路收放：
+
+```bash
+python scripts/verify_six_segment_assembly.py --urdf /path/to/worm_robot_local.urdf \
+    --device cuda --out runs/six_assembly_audit
+```
+
+脚本记录 96 个梁端对孔偏差、96 处卸载折弯角、逐路张力、六节内侧板距和原点／收绳／回原点三帧。原六节短训权重对应旧孔位与旧舵机角域。
+
+```powershell
+$urdf = 'D:/workspace/projects/worm-robot-mechanical/outputs/worm_robot_20261125/urdf/worm_robot_local.urdf'
+python scripts/eval_six_segment_baselines.py --urdf $urdf --terrains hard carpet soft_soil gravel grass `
+    --seconds 10 --out runs/six_fixed_waves --plot
+python scripts/train_autonomous.py --mechanical-urdf $urdf --device cpu --plate-solver segment_lu `
+    --diverse-v8 --include-q-err --envs 4 --horizon 16 --rollouts 10 --forced-regime 0 `
+    --elements-per-strip 4 --physics-dt .002 --epochs 2 --minibatches 2 --settle-ticks 60 `
+    --vx-min-mm-s 70 --vx-max-mm-s 115 --episode-seconds 10 --no-amp `
+    --straight-cross-track-weight .15 --straight-heading-weight .10 --out runs/six_ppo_smoke
+python scripts/eval_autonomous.py runs/six_ppo_smoke/latest.pt --device cpu --threads 1 --seconds 12 `
+    --tracks open_hard_140 carpet_100 soft_soil_100 gravel_100 grass_100 --forward-speed-mm-s 100 `
+    --save-traj --out runs/six_ppo_smoke/eval_terrains
+python scripts/plot_six_segment_eval.py runs/six_ppo_smoke/eval_terrains
+```
+
+上面的训练命令用于硬地短程诊断。`--diverse-v8` 配置场景集合，`--forced-regime 0` 将本次采样限制在开阔硬地。分别开启和关闭两个直行奖励项即可做同预算对照。评测保留固定世界坐标、有效步掩码、五个实际偏航角和六个实测模拟节长。按指定出口和全身节点评估出管，另记录守护触发。六节策略需重新训练，部署运行时的物理总线仍需单独适配 17 路通道。
+
 ## 文档与索引
 
 ### 核心技术与论文文档 (`docs/paper/`)

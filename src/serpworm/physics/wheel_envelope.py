@@ -19,8 +19,8 @@ SPHERE_RADIUS = math.hypot(RADIUS, HALF_WIDTH)
 
 def active_pair_indices(pairmask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     """Precompute active pair indices (deduplicating symmetric pairs onto the upper triangle)."""
-    if pairmask.shape != (20, 20) or pairmask.dtype != torch.bool:
-        raise ValueError('Expected Boolean pairmask shaped [20,20]')
+    if pairmask.ndim != 2 or pairmask.shape[0] != pairmask.shape[1] or pairmask.dtype != torch.bool:
+        raise ValueError('Expected a square Boolean wheel pairmask')
     effective = torch.triu(pairmask, diagonal=1) if bool(torch.equal(pairmask, pairmask.T)) and not bool(pairmask.diagonal().any()) else pairmask
     idx_i, idx_j = torch.where(effective)
     return idx_i, idx_j
@@ -32,20 +32,22 @@ def certified_clearance(
     pairmask: torch.Tensor,
     *,
     pair_indices: tuple[torch.Tensor, torch.Tensor] | None = None,
+    radius: float = RADIUS,
+    half_width: float = HALF_WIDTH,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Return (certified minimum gap, original sphere minimum gap), both [B].
 
-    centers/axes are [B,20,3]; axes are wheel-cylinder axial unit vectors. A true
-    entry of the Boolean [20,20] pairmask enables that pair. Passing precomputed
-    ``pair_indices`` avoids ``[20,20]`` symmetric duplication and any host sync
+    centers/axes are [B,W,3]; axes are wheel-cylinder axial unit vectors. A true
+    entry of the Boolean [W,W] pairmask enables that pair. Passing precomputed
+    ``pair_indices`` avoids symmetric duplication and any host sync
     inside CUDA-Graph or high-throughput RL loops.
     """
-    if centers.ndim != 3 or centers.shape[1:] != (20, 3) or wheel_axes.shape != centers.shape:
-        raise ValueError('Expected centers and wheel axes shaped [batch,20,3]')
+    if centers.ndim != 3 or centers.shape[2] != 3 or wheel_axes.shape != centers.shape:
+        raise ValueError('Expected centers and wheel axes shaped [batch,wheels,3]')
     if not centers.is_floating_point() or wheel_axes.dtype != centers.dtype:
         raise TypeError('Wheel centers and axes must share a floating-point dtype')
-    if pairmask.shape != (20, 20) or pairmask.dtype != torch.bool:
-        raise ValueError('Expected Boolean pairmask shaped [20,20]')
+    if pairmask.shape != (centers.shape[1], centers.shape[1]) or pairmask.dtype != torch.bool:
+        raise ValueError('Expected Boolean pairmask matching the wheel count')
     if wheel_axes.device != centers.device or pairmask.device != centers.device:
         raise ValueError('Wheel geometry and pairmask must be on the same device')
 
@@ -88,11 +90,11 @@ def certified_clearance(
     db = (normals * b[..., None, :]).sum(-1).clamp(-1., 1.)
     sin_a = torch.linalg.vector_norm(torch.cross(normals, a[..., None, :].expand_as(normals), dim=-1), dim=-1)
     sin_b = torch.linalg.vector_norm(torch.cross(normals, b[..., None, :].expand_as(normals), dim=-1), dim=-1)
-    support = lambda dot, sine: HALF_WIDTH * dot.abs() + RADIUS * torch.maximum((1 - dot.square()).clamp_min(0.).sqrt(), sine)
+    support = lambda dot, sine: half_width * dot.abs() + radius * torch.maximum((1 - dot.square()).clamp_min(0.).sqrt(), sine)
     projected = (normals * delta[..., None, :]).sum(-1).abs() - support(da, sin_a) - support(db, sin_b)
     projected = projected.masked_fill(lengths <= 1e-12, -torch.inf).amax(-1)
 
-    sphere = torch.linalg.vector_norm(delta, dim=-1) - 2 * SPHERE_RADIUS
+    sphere = torch.linalg.vector_norm(delta, dim=-1) - 2 * math.hypot(radius, half_width)
     scale = centers.abs().sum(-1)
     margin = 1e-10 + 32 * torch.finfo(centers.dtype).eps * (scale[:, idx_i] + scale[:, idx_j] + .05)
     certified = torch.maximum(sphere, projected) - margin

@@ -1,9 +1,4 @@
-"""End-to-end Pure-Proprioceptive Autonomous Phase-Transition PPO + EstNet Trainer (v6).
-
-Trains a single mode-free ProprioceptiveEstimatorActorCritic on real 40-strip FP64
-UTM-calibrated steel physics across open hard floor, narrow pipes (entry + exit probing),
-carpet, and soft soil. Supports exact ablation switch ``--include-q-err`` (51D vs 65D).
-"""
+"""Train a proprioceptive PPO policy and state estimator in rigid-flexible simulation."""
 from __future__ import annotations
 
 import argparse
@@ -17,7 +12,12 @@ from torch import nn
 from torch.nn import functional as F
 
 from serpworm.config import DomainRandConfig, HardwareConfig
-from serpworm.envs.autonomous_env import AutonomousPhaseEnv, AutonomousTaskConfig, mirror_autonomous_batch
+from serpworm.envs.autonomous_env import (
+    AutonomousPhaseEnv,
+    AutonomousTaskConfig,
+    autonomous_action_mirror,
+    mirror_autonomous_batch,
+)
 from serpworm.envs.rewards import AutonomousRewardConfig
 from serpworm.rl.models import ProprioceptiveEstimatorActorCritic
 from serpworm.rl.ppo import advantages, write_json
@@ -58,6 +58,10 @@ class AutonomousTrainConfig:
     stage2_rollout: int = 30
     stage3_rollout: int = 115
     eval_every: int = 25
+    device: str = 'auto'
+    settle_ticks: int = 120
+    forced_regime: int | None = None
+    lock_commands: bool = False
 
 
 def save_v6_checkpoint(
@@ -84,6 +88,7 @@ def save_v6_checkpoint(
         'task': asdict(cfg.task),
         'dr': asdict(cfg.dr),
         'reward': asdict(cfg.reward),
+        'settle_ticks': cfg.settle_ticks,
         'rollout': int(rollout),
         'samples': int(samples),
         'stage': int(stage),
@@ -97,6 +102,8 @@ def save_v6_checkpoint(
 def _load_warm_start(model: ProprioceptiveEstimatorActorCritic, ckpt_path: Path, device: str, initial_std: float) -> None:
     """Warm-start Actor, EstNet, obs_norm, and compatible Critic prefix from an earlier checkpoint (e.g. 102D -> 108D)."""
     ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
+    if ckpt['action_size'] != model.action_size:
+        raise ValueError('Warm start requires the same action layout and segment count')
     src = ckpt['model']
     dst = model.state_dict()
     loaded, padded = 0, 0
@@ -131,7 +138,11 @@ def train_autonomous(
     out.mkdir(parents=True, exist_ok=True)
     torch.set_num_threads(1)
     torch.manual_seed(cfg.seed)
-    device = 'cuda' if torch.cuda.is_available() else 'cpu'
+    device = cfg.device
+    if device == 'auto':
+        device = 'cuda' if torch.cuda.is_available() else 'cpu'
+    if device == 'cuda' and not torch.cuda.is_available():
+        raise RuntimeError('CUDA was requested but is unavailable')
 
     env = AutonomousPhaseEnv(
         n=cfg.envs,
@@ -143,6 +154,9 @@ def train_autonomous(
         plate_solver=cfg.plate_solver,
         seed=cfg.seed,
         noise=True,
+        forced_regime=cfg.forced_regime,
+        settle_ticks=cfg.settle_ticks,
+        lock_commands=cfg.lock_commands,
     )
     model = ProprioceptiveEstimatorActorCritic(
         frame_size=env.frame_size,
@@ -204,8 +218,7 @@ def train_autonomous(
     trunc_buf = torch.empty((H, N), device=device, dtype=torch.bool)
 
     guard_names = ('joint_limit', 'tilt', 'height', 'wheel_clearance', 'nonfinite')
-    sym_perm = torch.tensor([1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10, 11, 12, 13], device=device, dtype=torch.long)
-    sym_sign = torch.tensor([1.0] * 10 + [-1.0] * 4, device=device, dtype=torch.float32)
+    sym_perm, sym_sign = autonomous_action_mirror(env.n_segments, device)
     est_sym_sign = torch.tensor([1.0, -1.0, -1.0, 1.0, -1.0, 1.0, 1.0], device=device, dtype=torch.float32)
     logstd_ceil = max(math.log(0.48), math.log(max(cfg.initial_std, 0.05)))
     vx_scale_mm = max(50.0, cfg.task.vx_max_mm_s)
@@ -358,7 +371,7 @@ def train_autonomous(
         if cfg.symmetry_aug:
             with torch.no_grad():
                 m_obs, m_priv, m_est, m_lat = mirror_autonomous_batch(
-                    f_obs, f_priv, f_est, f_lat, include_q_err=cfg.task.include_q_err
+                    f_obs, f_priv, f_est, f_lat, include_q_err=cfg.task.include_q_err, n_wheels=env.n_wheels,
                 )
                 model.obs_norm.update(m_obs[:, -1, :])
                 model.priv_norm.update(m_priv)
@@ -557,7 +570,7 @@ def train_autonomous(
             )
         sz_str = f" sz={min_strip_z_roll*1000.0:.0f}mm" if (cfg.task.curved_pipes or cfg.task.diverse_v8) else ""
         print(
-            f"[r{rollout:04d}|S{env.stage}|{'65D' if cfg.task.include_q_err else '51D'}] "
+            f"[r{rollout:04d}|S{env.stage}|{env.frame_size}D] "
             f"rew={mean_rew:+.4f} sps={sps:.0f} kl={mean_kl:.4f} std={rec['std_mean']:.2f} "
             f"est(v={est_vx_mae:.1f}mm/s,w={est_wall_mae:.2f},d={est_drag_mae:.2f}) g={total_guards}{sz_str} | {reg_str}",
             flush=True,
@@ -585,10 +598,10 @@ def main(argv=None) -> None:
     p.add_argument('--init-from', type=Path, default=None, help='Warm-start Actor+EstNet+Critic prefix from prior checkpoint')
     p.add_argument('--start-stage', type=int, default=1, help='Initial curriculum stage (e.g. 2 when warm-starting)')
     p.add_argument('--initial-std', type=float, default=0.45)
-    p.add_argument('--include-q-err', action=argparse.BooleanOptionalAction, default=False, help='Ablation: add 14D pure-software q_target-q (65D vs 51D)')
+    p.add_argument('--include-q-err', action=argparse.BooleanOptionalAction, default=False, help='Include encoder target errors in observations')
     p.add_argument('--curved-pipes', action=argparse.BooleanOptionalAction, default=False, help='v7 mode: train across straight, 90-deg arc, S-curve & sharp 90-deg L-duct + 600-node strip contact')
     p.add_argument('--diverse-v8', action=argparse.BooleanOptionalAction, default=False, help='v8 mode: 10 regimes (8 long/wide-diameter pipe types + gravel & grass natural terrains, zero steps)')
-    p.add_argument('--strip-node-contact', action=argparse.BooleanOptionalAction, default=None, help='Enable 600-node steel-strip ground+wall contact (defaults True if --curved-pipes or --diverse-v8)')
+    p.add_argument('--strip-node-contact', action=argparse.BooleanOptionalAction, default=None, help='Enable ground and wall contact for steel-strip nodes')
     p.add_argument('--strip-thin-shell', action=argparse.BooleanOptionalAction, default=False, help='Enable Kirchhoff-Love thin-ribbon bending + Vlasov restrained-warping correction')
     p.add_argument('--strip-prestress', type=float, default=0.0, help='Assembly prestress fraction in [0, 1]')
     p.add_argument('--strip-width-mm', type=float, default=None, help='Override spring-steel strip width (mm, e.g. 16 or 20)')
@@ -596,10 +609,21 @@ def main(argv=None) -> None:
     p.add_argument('--wheel-rolling', type=float, default=None, help='Override hard-floor wheel rolling resistance')
     p.add_argument('--work-weight', type=float, default=None, help='Override reward electrical/mechanical power weight')
     p.add_argument('--episode-seconds', type=float, default=24.0, help='Episode duration in seconds')
+    p.add_argument('--n-segments', type=int, default=None, help='Number of segments (defaults to 5, or 6 with --mechanical-urdf)')
+    p.add_argument('--mechanical-urdf', type=Path, default=None, help='Six-segment URDF specifying hardware geometry and inertias')
+    p.add_argument('--device', choices=('auto', 'cpu', 'cuda'), default='auto')
+    p.add_argument('--elements-per-strip', type=int, default=16)
+    p.add_argument('--physics-dt', type=float, default=0.001, help='Physics time step in seconds')
+    p.add_argument('--settle-ticks', type=int, default=120, help='Number of 50 Hz sensor ticks to settle the neutral pose')
+    p.add_argument('--forced-regime', type=int, default=None, help='Use one configured training regime (0 is open hard ground)')
+    p.add_argument('--lock-commands', action='store_true', help='Keep each episode’s initial command through its full duration')
+    p.add_argument('--straight-cross-track-weight', type=float, default=0.0, help='Reward cost per second for 50 mm cross-track error on straight open-terrain commands')
+    p.add_argument('--straight-heading-weight', type=float, default=0.0, help='Reward cost per second for 10 degrees of heading error on straight open-terrain commands')
     p.add_argument('--curved-probs', type=str, default=None, help='Comma-separated 6 regime probabilities for --curved-pipes')
     p.add_argument('--v8-probs', type=str, default=None, help='Comma-separated 10 regime probabilities for --diverse-v8')
     p.add_argument('--envs', type=int, default=1024)
     p.add_argument('--horizon', type=int, default=48)
+    p.add_argument('--epochs', type=int, default=5)
     p.add_argument('--minibatches', type=int, default=24)
     p.add_argument('--rollouts', type=int, default=200)
     p.add_argument('--stage2-rollout', type=int, default=30)
@@ -619,6 +643,13 @@ def main(argv=None) -> None:
     p.add_argument('--amp', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--symmetry-aug', action=argparse.BooleanOptionalAction, default=True)
     args = p.parse_args(argv)
+    n_segments = args.n_segments if args.n_segments is not None else (6 if args.mechanical_urdf else 5)
+    if args.mechanical_urdf and n_segments != 6:
+        p.error('--mechanical-urdf requires a six-segment layout')
+    if n_segments < 2:
+        p.error('--n-segments must be at least 2')
+    if args.elements_per_strip < 2 or args.physics_dt <= 0 or args.settle_ticks < 2:
+        p.error('Specify at least two beam elements, a positive physics time step and at least two settling ticks')
 
     hw = HardwareConfig.v5_realistic(
         tendon_pairing='independent_10d', terrain='hard', ratchet_backlash_deg=10.0,
@@ -632,6 +663,9 @@ def main(argv=None) -> None:
         hw.strip_width_m = float(args.strip_width_mm) * 1e-3
     if args.strip_thickness_mm is not None:
         hw.strip_thickness_m = float(args.strip_thickness_mm) * 1e-3
+    if args.mechanical_urdf is not None:
+        from serpworm.physics.mechanical_urdf import hardware_for_urdf
+        hw = hardware_for_urdf(args.mechanical_urdf, base=hw)
     task = AutonomousTaskConfig(
         include_q_err=bool(args.include_q_err),
         curved_pipes=bool(args.curved_pipes),
@@ -642,6 +676,11 @@ def main(argv=None) -> None:
         wz_max_rad_s=float(args.wz_max_rad_s),
         delta_step_scale=float(args.delta_step_scale),
         stage=int(args.start_stage),
+        n_segments=n_segments,
+        elements_per_strip=args.elements_per_strip,
+        physics_dt_s=args.physics_dt,
+        straight_cross_track_weight=args.straight_cross_track_weight,
+        straight_heading_weight=args.straight_heading_weight,
     )
     if args.curved_probs is not None:
         cp = tuple(float(x) for x in args.curved_probs.split(','))
@@ -659,11 +698,12 @@ def main(argv=None) -> None:
         reward.work_weight = float(args.work_weight)
     cfg = AutonomousTrainConfig(
         hardware=hw, task=task, dr=dr, reward=reward,
-        envs=args.envs, horizon=args.horizon, minibatches=args.minibatches, rollouts=args.rollouts,
+        envs=args.envs, horizon=args.horizon, epochs=args.epochs, minibatches=args.minibatches, rollouts=args.rollouts,
         stage2_rollout=args.stage2_rollout, stage3_rollout=args.stage3_rollout,
         eval_every=args.eval_every, est_coef=args.est_coef,
         lr=args.lr, target_kl=args.target_kl, initial_std=args.initial_std, seed=args.seed,
         plate_solver=args.plate_solver, amp_bf16=args.amp, symmetry_aug=args.symmetry_aug,
+        device=args.device, settle_ticks=args.settle_ticks, forced_regime=args.forced_regime, lock_commands=args.lock_commands,
     )
     train_autonomous(cfg, args.out, resume=args.resume, init_from=args.init_from)
 

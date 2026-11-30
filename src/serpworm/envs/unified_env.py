@@ -565,8 +565,8 @@ class UnifiedSerpWormEnv:
 
     @staticmethod
     def body_velocity(before: torch.Tensor, after: torch.Tensor, dt: float) -> torch.Tensor:
-        axis0 = before[:, 9, :2] - before[:, 0, :2]
-        axis1 = after[:, 9, :2] - after[:, 0, :2]
+        axis0 = before[:, -1, :2] - before[:, 0, :2]
+        axis1 = after[:, -1, :2] - after[:, 0, :2]
         axis0 = axis0 / axis0.norm(dim=-1, keepdim=True).clamp_min(1e-9)
         axis1 = axis1 / axis1.norm(dim=-1, keepdim=True).clamp_min(1e-9)
         forward = axis0 + axis1
