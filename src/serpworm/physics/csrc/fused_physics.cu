@@ -388,8 +388,14 @@ __device__ __forceinline__ void compute_element_frame_and_rhs(
         qrot(x0 + 3, tr0, off0);
         p0[0] = x0[0] + off0[0]; p0[1] = x0[1] + off0[1]; p0[2] = x0[2] + off0[2];
     } else {
-        #pragma unroll
-        for (int k = 0; k < 4; ++k) q0[k] = x0[3 + k];
+        // CAD end tabs rotate the adjacent fold node's element frame
+        // without shifting the physical node.
+        if (tr0 != nullptr) {
+            qmul(x0 + 3, tr0 + 3, q0);
+        } else {
+            #pragma unroll
+            for (int k = 0; k < 4; ++k) q0[k] = x0[3 + k];
+        }
         p0[0] = x0[0]; p0[1] = x0[1]; p0[2] = x0[2];
     }
     if constexpr (HAS_OFF1) {
@@ -397,8 +403,12 @@ __device__ __forceinline__ void compute_element_frame_and_rhs(
         qrot(x1 + 3, tr1, off1);
         p1[0] = x1[0] + off1[0]; p1[1] = x1[1] + off1[1]; p1[2] = x1[2] + off1[2];
     } else {
-        #pragma unroll
-        for (int k = 0; k < 4; ++k) q1[k] = x1[3 + k];
+        if (tr1 != nullptr) {
+            qmul(x1 + 3, tr1 + 3, q1);
+        } else {
+            #pragma unroll
+            for (int k = 0; k < 4; ++k) q1[k] = x1[3 + k];
+        }
         p1[0] = x1[0]; p1[1] = x1[1]; p1[2] = x1[2];
     }
 
@@ -1056,6 +1066,35 @@ __device__ __forceinline__ void eval_strip_node_contact_cuda(
 constexpr int ENVS_PER_EXT_BLK = 8;
 constexpr int MAX_P = 20;  // supports up to count=10 segments (28 KB static smem <= 48 KB)
 
+struct CadPhysics {
+    const double* horns;       // (P, 4), null for standard geometry
+    const double* lead_zero;   // (P,)
+    const double* tendon_rest; // (count, 4)
+    const double* com;         // (P, 3) in plate frame
+    const double* inertia;     // (P, 3, 3) about plate origin, per kg
+};
+
+__device__ __forceinline__ void cad_rope_lead(
+    const double* geometry, double angle, double& lead, double& slope
+) {
+    const double radius = geometry[0];
+    const double axial = geometry[1];
+    const double sine = sin(angle);
+    const double cosine = cos(angle);
+    const double z = geometry[3] - radius * cosine;
+    lead = 0.0;
+    slope = 0.0;
+    #pragma unroll
+    for (int sign = -1; sign <= 1; sign += 2) {
+        const double y = geometry[2] + sign * radius * sine;
+        const double branch = sqrt(axial * axial + y * y + z * z);
+        lead += branch;
+        slope += radius * (y * sign * cosine + z * sine) / branch;
+    }
+    lead *= 0.5;
+    slope *= 0.5;
+}
+
 __global__ void external_kernel_v3(
     int B, int count, int D, double h, int ground_contact, double stop_gap,
     int crank_mode, double horn_r, double guide_d, double slack_m, double k_ten, double c_ten,
@@ -1080,10 +1119,10 @@ __global__ void external_kernel_v3(
     const double* __restrict__ yaw_speed_limit,
     const double* __restrict__ servo_torque_limit,
     const double* __restrict__ servo_speed_limit,
-    const double* __restrict__ mounts,     // (P, 2, 3)
-    const double* __restrict__ anchors,    // (4, 3)
-    const double* __restrict__ guides,     // (4, 3)
-    const double* __restrict__ conn_arm,   // (3,)
+    const double* __restrict__ mounts,     // (P, wheel_slots, 3)
+    const double* __restrict__ anchors,    // (4, 3) or (count, 4, 3)
+    const double* __restrict__ guides,     // (4, 3) or (count, 4, 3)
+    const double* __restrict__ conn_arm,   // (3,) or (count - 1, 3)
     int contact_model_id,
     int implicit_contact,
     double ground_kn,
@@ -1108,9 +1147,14 @@ __global__ void external_kernel_v3(
     const double* __restrict__ env_dynamics,// (B, 7): [backlash, static_mu_r, patch_r, capstan_mt, slack, yaw_sf, sv_db]
     const double* __restrict__ ground_geom, // (B, 5): [slope_x, slope_y, wave_amp, wave_kx, wave_ky]
     const double* __restrict__ pipe_cfg,    // (B, 12): generalized analytical pipe/bend/S/L-duct
-    double wheel_mass_kg
+    double wheel_mass_kg,
+    double wheel_radius,
+    int wheel_slots,
+    const bool* __restrict__ wheel_active,
+    CadPhysics cad
 ) {
     const int P = 2 * count;
+    const bool has_cad = cad.horns != nullptr;
     const int local_env = threadIdx.y;
     const int p = threadIdx.x;
     const int b = blockIdx.x * ENVS_PER_EXT_BLK + local_env;
@@ -1150,7 +1194,12 @@ __global__ void external_kernel_v3(
         double chord = sqrt(guide * guide + radius * radius - 2.0 * guide * radius * cos(sv));
         if (chord < 1e-9) chord = 1e-9;
         double lever;
-        if (crank_mode) {
+        if (has_cad) {
+            double lead, slope;
+            cad_rope_lead(cad.horns + 4 * p, sv, lead, slope);
+            lever = fabs(slope);
+            if (target[b * P + p] == 0.0) sv_db = 0.0;
+        } else if (crank_mode) {
             lever = radius * guide * fabs(sin(sv)) / chord;
             if (lever > radius) lever = radius;
         } else {
@@ -1179,7 +1228,11 @@ __global__ void external_kernel_v3(
         sv += inc;
         servo[b * P + p] = sv;
         chord = sqrt(guide * guide + radius * radius - 2.0 * guide * radius * cos(sv));
-        if (crank_mode) {
+        if (has_cad) {
+            double lead, slope;
+            cad_rope_lead(cad.horns + 4 * p, sv, lead, slope);
+            sh_takeup[local_env][p] = lead - cad.lead_zero[p];
+        } else if (crank_mode) {
             sh_takeup[local_env][p] = chord - takeup_offset;
         } else {
             const double alpha = acos(radius / guide);
@@ -1201,54 +1254,58 @@ __global__ void external_kernel_v3(
             const double* vbp = vb + pb * 6;
             double fa[6] = {0.0}, fbp[6] = {0.0};
 
-            for (int k = 0; k < 4; ++k) {
-                double ar[3], br[3];
-                qrot(xa + 3, anchors + k * 3, ar);
-                qrot(xbp + 3, guides + k * 3, br);
-                double delta[3] = {
-                    xbp[0] + br[0] - xa[0] - ar[0],
-                    xbp[1] + br[1] - xa[1] - ar[1],
-                    xbp[2] + br[2] - xa[2] - ar[2]
-                };
-                double len = norm3(delta);
-                double inv_l = 1.0 / (len > 1e-15 ? len : 1e-15);
-                double dir[3] = {delta[0] * inv_l, delta[1] * inv_l, delta[2] * inv_l};
-
-                double cra[3], crb[3];
-                cross3(va + 3, ar, cra);
-                cross3(vbp + 3, br, crb);
-                double dv[3] = {
-                    (vbp[0] + crb[0]) - (va[0] + cra[0]),
-                    (vbp[1] + crb[1]) - (va[1] + cra[1]),
-                    (vbp[2] + crb[2]) - (va[2] + cra[2])
-                };
-                double env_slack = dyn[4];
-                double cap_mt_t = dyn[3];
-                if (cap_mt_t < 0.0) cap_mt_t = 0.0;
-                if (cap_mt_t > 0.6) cap_mt_t = 0.6;
-                double rest = (0.101 + env_slack) - sh_takeup[local_env][2 * seg + (k >> 1)];
-                double ext = len - rest;
-                double spd = dot3(dv, dir);
-                double c_eff = c_ten + 12.0 * cap_mt_t;
-                double ten = 0.0;
-                if (ext >= 0.0) {
-                    ten = k_ten * ext + c_eff * spd;
-                    if (ten < 0.0) ten = 0.0;
-                    if (cap_mt_t > 0.0) {
-                        double sv_v = sh_sv_vel[local_env][2 * seg + (k >> 1)];
-                        double pull_frac = (sv_v > 0.0) ? tanh(sv_v / 0.35) : 0.0;
-                        ten *= exp(-cap_mt_t * pull_frac);
-                    }
-                }
-                tension[(b * count + seg) * 4 + k] = ten;
-                double force[3] = {ten * dir[0], ten * dir[1], ten * dir[2]};
-                double ta[3], tb[3];
-                cross3(ar, force, ta);
-                cross3(br, force, tb);
+            const double cap_mt = fmin(fmax(dyn[3], 0.0), 0.6);
+            const double c_eff = c_ten + 12.0 * cap_mt;
+            for (int side = 0; side < 2; ++side) {
+                const int servo_index = 2 * seg + side;
+                const double sv_vel = sh_sv_vel[local_env][servo_index];
+                double ar[2][3], br[2][3], direction[2][3], extension[2], speed[2];
                 #pragma unroll
-                for (int c = 0; c < 3; ++c) {
-                    fa[c] += force[c];  fbp[c] -= force[c];
-                    fa[3 + c] += ta[c]; fbp[3 + c] -= tb[c];
+                for (int branch = 0; branch < 2; ++branch) {
+                    const int k = 2 * side + branch;
+                    const int offset = (has_cad ? 4 * seg + k : k) * 3;
+                    qrot(xa + 3, anchors + offset, ar[branch]);
+                    qrot(xbp + 3, guides + offset, br[branch]);
+                    double delta[3], cra[3], crb[3], dv[3];
+                    cross3(va + 3, ar[branch], cra);
+                    cross3(vbp + 3, br[branch], crb);
+                    #pragma unroll
+                    for (int c = 0; c < 3; ++c) {
+                        delta[c] = (xbp[c] + br[branch][c]) - (xa[c] + ar[branch][c]);
+                        dv[c] = (vbp[c] + crb[c]) - (va[c] + cra[c]);
+                    }
+                    const double length = norm3(delta);
+                    const double inv_length = 1.0 / fmax(length, 1e-15);
+                    #pragma unroll
+                    for (int c = 0; c < 3; ++c) direction[branch][c] = delta[c] * inv_length;
+                    const double datum = has_cad ? cad.tendon_rest[4 * seg + k] : 0.101;
+                    extension[branch] = length - ((datum + dyn[4]) - sh_takeup[local_env][servo_index]);
+                    speed[branch] = dot3(dv, direction[branch]);
+                }
+                if (has_cad) {
+                    double lead, slope;
+                    cad_rope_lead(cad.horns + 4 * servo_index, servo[b * P + servo_index], lead, slope);
+                    extension[0] = extension[1] = 0.5 * (extension[0] + extension[1]);
+                    speed[0] = speed[1] = 0.5 * (speed[0] + speed[1]) + slope * sv_vel;
+                }
+                const double pull_frac = (sv_vel > 0.0) ? tanh(sv_vel / 0.35) : 0.0;
+                const double capstan = exp(-cap_mt * pull_frac);
+                #pragma unroll
+                for (int branch = 0; branch < 2; ++branch) {
+                    const double ten = (extension[branch] >= 0.0)
+                        ? fmax(k_ten * extension[branch] + c_eff * speed[branch], 0.0) * capstan
+                        : 0.0;
+                    tension[(b * count + seg) * 4 + 2 * side + branch] = ten;
+                    const double* dir = direction[branch];
+                    double force[3] = {ten * dir[0], ten * dir[1], ten * dir[2]};
+                    double ta[3], tb[3];
+                    cross3(ar[branch], force, ta);
+                    cross3(br[branch], force, tb);
+                    #pragma unroll
+                    for (int c = 0; c < 3; ++c) {
+                        fa[c] += force[c];  fbp[c] -= force[c];
+                        fa[3 + c] += ta[c]; fbp[3 + c] -= tb[c];
+                    }
                 }
             }
 
@@ -1285,10 +1342,12 @@ __global__ void external_kernel_v3(
                 const double* Rpb = sh_Rp[local_env][pb];
                 double fa[6] = {0.0}, fbp[6] = {0.0};
 
-                double arm[3]; qrot(xa + 3, conn_arm, arm);
+                const double* owner_x = has_cad ? xbp : xa;
+                const double* owner_v = has_cad ? vbp : va;
+                double arm[3]; qrot(owner_x + 3, conn_arm + (has_cad ? 3 * j : 0), arm);
                 double sep[3] = {xbp[0] - xa[0], xbp[1] - xa[1], xbp[2] - xa[2]};
                 double err[3] = {sep[0] - arm[0], sep[1] - arm[1], sep[2] - arm[2]};
-                double cr[3]; cross3(va + 3, sep, cr);
+                double cr[3]; cross3(owner_v + 3, sep, cr);
                 double relv[3] = {vbp[0] - va[0] - cr[0], vbp[1] - va[1] - cr[1], vbp[2] - va[2] - cr[2]};
                 double force[3] = {
                     -10000.0 * err[0] - 10.0 * relv[0],
@@ -1298,7 +1357,9 @@ __global__ void external_kernel_v3(
                 double tf[3]; cross3(sep, force, tf);
                 #pragma unroll
                 for (int c = 0; c < 3; ++c) {
-                    fbp[c] += force[c]; fa[c] -= force[c]; fa[3 + c] -= tf[c];
+                    fbp[c] += force[c];
+                    fa[c] -= force[c];
+                    (has_cad ? fbp : fa)[3 + c] -= tf[c];
                 }
 
                 double r00 = Rpa[0] * Rpb[0] + Rpa[3] * Rpb[3] + Rpa[6] * Rpb[6];
@@ -1352,9 +1413,9 @@ __global__ void external_kernel_v3(
     }
     __syncthreads();
 
-    // 3. Each plate thread computes its 2 passive wheels in parallel & writes plate_ext[b, p]
+    // 3. Each plate thread handles its wheel slots and writes plate_ext[b, p].
     if (active_thread) {
-        const double wrad = 0.018;
+        const double wrad = wheel_radius;
         const double winertia = 0.5 * wheel_mass_kg * wrad * wrad;
         const double wstiff = 2000.0, wdamp = 8.0, wvisc = 2e-6;
         const double wgain = wstiff * h + wdamp;
@@ -1388,10 +1449,10 @@ __global__ void external_kernel_v3(
         double rim[3] = {-wrad * rim_u[0], -wrad * rim_u[1], -wrad * rim_u[2]};
 
         if (contact_model_id == 0 && !implicit_contact) {
-            #pragma unroll
-            for (int s = 0; s < 2; ++s) {
-                int64_t wid = ((int64_t)b * P + p) * 2 + s;
-                double offset[3]; qrot(xp + 3, mounts + (p * 2 + s) * 3, offset);
+            for (int s = 0; s < wheel_slots; ++s) {
+                const int slot = p * wheel_slots + s;
+                int64_t wid = (int64_t)b * P * wheel_slots + slot;
+                double offset[3]; qrot(xp + 3, mounts + slot * 3, offset);
                 double arm[3] = {offset[0] + rim[0], offset[1] + rim[1], offset[2] + rim[2]};
                 double cr[3]; cross3(vp + 3, arm, cr);
                 double vel[3] = {vp[0] + cr[0], vp[1] + cr[1], vp[2] + cr[2]};
@@ -1412,7 +1473,7 @@ __global__ void external_kernel_v3(
                 double fwd[3]; unit3(fwd_raw, fwd);
                 double lat[3]; cross3(up_g, fwd, lat);
 
-                double pen = (z_g - wz) * up_g[2];
+                double pen = wheel_active[slot] ? (z_g - wz) * up_g[2] : -1.0;
                 double vn = dot3(up_g, vel);
                 bool active = (pen > 0.0) && (ground_contact != 0);
                 double normal = active ? fmax(ground_kn * pen - ground_cn * vn, 0.0) : 0.0;
@@ -1524,10 +1585,10 @@ __global__ void external_kernel_v3(
                 for (int k = 0; k < 21; ++k) kc_tri[k] = 0.0;
             }
 
-            #pragma unroll
-            for (int s = 0; s < 2; ++s) {
-                int64_t wid = ((int64_t)b * P + p) * 2 + s;
-                double offset[3]; qrot(xp + 3, mounts + (p * 2 + s) * 3, offset);
+            for (int s = 0; s < wheel_slots; ++s) {
+                const int slot = p * wheel_slots + s;
+                int64_t wid = (int64_t)b * P * wheel_slots + slot;
+                double offset[3]; qrot(xp + 3, mounts + slot * 3, offset);
                 double arm[3] = {offset[0] + rim[0], offset[1] + rim[1], offset[2] + rim[2]};
                 double cr[3]; cross3(vp + 3, arm, cr);
                 double vel[3] = {vp[0] + cr[0], vp[1] + cr[1], vp[2] + cr[2]};
@@ -1548,7 +1609,7 @@ __global__ void external_kernel_v3(
                 double fwd[3]; unit3(fwd_raw, fwd);
                 double lat[3]; cross3(up_g, fwd, lat);
 
-                double pen = (z_g - wz) * up_g[2];
+                double pen = wheel_active[slot] ? (z_g - wz) * up_g[2] : -1.0;
                 double vn = dot3(up_g, vel);
                 double tv0 = dot3(fwd, vel);
                 double tv1 = dot3(lat, vel);
@@ -1810,6 +1871,48 @@ __global__ void external_kernel_v3(
 // Template E_FIXED > 0 unrolls compile-time E=8 or E=16; E_FIXED == 0 handles arbitrary E.
 // ---------------------------------------------------------------------------
 
+__device__ void add_cad_plate_mass(
+    double* packed, int offset, int plate, double mass, double ray, double h,
+    const double* pose, const double* velocity, CadPhysics cad
+) {
+    double R[9], moment[3];
+    qmat(pose + 3, R);
+    qrot(pose + 3, cad.com + 3 * plate, moment);
+    for (int i = 0; i < 3; ++i) moment[i] *= mass;
+    const double skew[9] = {0.0, -moment[2], moment[1],
+                            moment[2], 0.0, -moment[0],
+                           -moment[1], moment[0], 0.0};
+    const double* local = cad.inertia + 9 * plate;
+    double world_left[9];
+    for (int r = 0; r < 3; ++r) {
+        for (int c = 0; c < 3; ++c) {
+            world_left[3 * r + c] = R[3 * r] * local[c]
+                                 + R[3 * r + 1] * local[3 + c]
+                                 + R[3 * r + 2] * local[6 + c];
+        }
+    }
+    double v_gravity[6];
+    for (int i = 0; i < 6; ++i) v_gravity[i] = velocity[i];
+    v_gravity[2] -= 9.81 * h;
+    for (int r = 0; r < 6; ++r) {
+        const int row = offset + r;
+        const int row_start = row * (row + 1) / 2 + offset;
+        for (int c = 0; c <= r; ++c) {
+            double m;
+            if (r < 3) {
+                m = r == c ? mass : 0.0;
+            } else if (c < 3) {
+                m = skew[3 * (r - 3) + c];
+            } else {
+                m = mass * dot3(world_left + 3 * (r - 3), R + 3 * (c - 3));
+            }
+            packed[row_start + c] += ray * m;
+            packed[78 + row] += m * v_gravity[c];
+            if (c != r) packed[78 + offset + c] += m * v_gravity[r];
+        }
+    }
+}
+
 template <int E_FIXED>
 __global__ __launch_bounds__(SEG_THREADS, 4)
 void segment_solve_kernel_v3(
@@ -1838,7 +1941,8 @@ void segment_solve_kernel_v3(
     const double* __restrict__ ground_geom,      // (B, 5)
     const double* __restrict__ pipe_cfg,         // (B, 12)
     double* __restrict__ last_strip_wall_force,  // (B, S)
-    double* __restrict__ last_strip_min_z        // (B, S)
+    double* __restrict__ last_strip_min_z,       // (B, S)
+    CadPhysics cad
 ) {
     const int E = (E_FIXED > 0) ? E_FIXED : E_rt;
     const int N_int = E - 1;
@@ -1892,7 +1996,7 @@ void segment_solve_kernel_v3(
         compute_element_frame_and_rhs<true, false>(
             xb + n0 * 7, xb + n1 * 7, vb + n0 * 6, vb + n1 * 6,
             transforms + ((s * E + 0) * 2 + 0) * 7,
-            nullptr,
+            cad.horns != nullptr ? transforms + ((s * E + 0) * 2 + 1) * 7 : nullptr,
             rest_local + (s * E + 0) * 12,
             K_pack + (s * E + 0) * 16,
             M_pack + (s * E + 0) * 16,
@@ -2111,7 +2215,7 @@ void segment_solve_kernel_v3(
         double R[9], off0_unused[3], off1[3], rhs_n[12], rhs_tail[6], Al[16];
         compute_element_frame_and_rhs<false, true>(
             xb + n0 * 7, xb + n1 * 7, vb + n0 * 6, vb + n1 * 6,
-            nullptr,
+            cad.horns != nullptr ? transforms + ((s * E + e_last) * 2 + 0) * 7 : nullptr,
             transforms + ((s * E + e_last) * 2 + 1) * 7,
             rest_local + (s * E + e_last) * 12,
             K_pack + (s * E + e_last) * 16,
@@ -2285,16 +2389,26 @@ void segment_solve_kernel_v3(
         const double* ep0 = plate_ext + ((int64_t)b * P + p0) * 6;
         const double* ep1 = plate_ext + ((int64_t)b * P + p1) * 6;
 
-        #pragma unroll
-        for (int c = 0; c < 6; ++c) {
-            double gc = (c == 2) ? -9.81 * h : 0.0;
-            int d0_idx = ((c * (c + 1)) >> 1) + c;
-            int c1 = 6 + c;
-            int d1_idx = ((c1 * (c1 + 1)) >> 1) + c1;
-            seg_sm[d0_idx] += ray * diag_m0[c];
-            seg_sm[d1_idx] += ray * diag_m1[c];
-            seg_sm[78 + c] += h * ep0[c] + diag_m0[c] * (vp0_old[c] + gc);
-            seg_sm[78 + 6 + c] += h * ep1[c] + diag_m1[c] * (vp1_old[c] + gc);
+        if (cad.com != nullptr) {
+            add_cad_plate_mass(seg_sm, 0, p0, m0, ray, h, xb + p0 * 7, vp0_old, cad);
+            add_cad_plate_mass(seg_sm, 6, p1, m1, ray, h, xb + p1 * 7, vp1_old, cad);
+            #pragma unroll
+            for (int c = 0; c < 6; ++c) {
+                seg_sm[78 + c] += h * ep0[c];
+                seg_sm[78 + 6 + c] += h * ep1[c];
+            }
+        } else {
+            #pragma unroll
+            for (int c = 0; c < 6; ++c) {
+                double gc = (c == 2) ? -9.81 * h : 0.0;
+                int d0_idx = ((c * (c + 1)) >> 1) + c;
+                int c1 = 6 + c;
+                int d1_idx = ((c1 * (c1 + 1)) >> 1) + c1;
+                seg_sm[d0_idx] += ray * diag_m0[c];
+                seg_sm[d1_idx] += ray * diag_m1[c];
+                seg_sm[78 + c] += h * ep0[c] + diag_m0[c] * (vp0_old[c] + gc);
+                seg_sm[78 + 6 + c] += h * ep1[c] + diag_m1[c] * (vp1_old[c] + gc);
+            }
         }
 
         if (implicit_contact) {
@@ -2464,13 +2578,28 @@ void fused_advance_steps_cuda(
     bool strip_node_contact,
     torch::Tensor last_strip_wall_force,
     torch::Tensor last_strip_min_z,
-    double wheel_mass_kg
+    double wheel_mass_kg,
+    double wheel_radius,
+    torch::Tensor wheel_active,
+    torch::Tensor cad_horns,
+    torch::Tensor cad_lead_zero,
+    torch::Tensor cad_tendon_rest,
+    torch::Tensor cad_com,
+    torch::Tensor cad_inertia
 ) {
     const int B = (int)x.size(0);
     const int D = (int)x.size(1);
     const int S = (int)strip_nodes.size(0);
     const int E = (int)strip_nodes.size(1) - 1;
     const int P = 2 * (int)count;
+    TORCH_CHECK(P <= MAX_P && S == count * STRIPS_PER_SEG, "Unsupported fused CAD/standard topology");
+    const int wheel_slots = (int)mounts.size(1);
+    CadPhysics cad{};
+    if (cad_horns.numel() != 0) {
+        cad = CadPhysics{cad_horns.data_ptr<double>(), cad_lead_zero.data_ptr<double>(),
+                         cad_tendon_rest.data_ptr<double>(), cad_com.data_ptr<double>(),
+                         cad_inertia.data_ptr<double>()};
+    }
     const int64_t total_strips = (int64_t)B * S;
     const int cm_id = (int)contact_model_id;
     const int imp_c = implicit_contact ? 1 : 0;
@@ -2527,7 +2656,7 @@ void fused_advance_steps_cuda(
             env_dynamics.data_ptr<double>(),
             ground_geom.data_ptr<double>(),
             pipe_cfg.data_ptr<double>(),
-            wheel_mass_kg
+            wheel_mass_kg, wheel_radius, wheel_slots, wheel_active.data_ptr<bool>(), cad
         );
 
         if (E == 16) {
@@ -2543,7 +2672,7 @@ void fused_advance_steps_cuda(
                 failed.data_ptr<bool>(),
                 rayleigh_alpha, plate_masses.data_ptr<double>(), rayleigh_beta.data_ptr<double>(),
                 gc_i, snc_i, ground_geom.data_ptr<double>(), pipe_cfg.data_ptr<double>(),
-                last_strip_wall_force.data_ptr<double>(), last_strip_min_z.data_ptr<double>()
+                last_strip_wall_force.data_ptr<double>(), last_strip_min_z.data_ptr<double>(), cad
             );
         } else if (E == 8) {
             segment_solve_kernel_v3<8><<<seg_blocks, SEG_THREADS, 0, stream>>>(
@@ -2558,7 +2687,7 @@ void fused_advance_steps_cuda(
                 failed.data_ptr<bool>(),
                 rayleigh_alpha, plate_masses.data_ptr<double>(), rayleigh_beta.data_ptr<double>(),
                 gc_i, snc_i, ground_geom.data_ptr<double>(), pipe_cfg.data_ptr<double>(),
-                last_strip_wall_force.data_ptr<double>(), last_strip_min_z.data_ptr<double>()
+                last_strip_wall_force.data_ptr<double>(), last_strip_min_z.data_ptr<double>(), cad
             );
         } else {
             segment_solve_kernel_v3<0><<<seg_blocks, SEG_THREADS, 0, stream>>>(
@@ -2573,7 +2702,7 @@ void fused_advance_steps_cuda(
                 failed.data_ptr<bool>(),
                 rayleigh_alpha, plate_masses.data_ptr<double>(), rayleigh_beta.data_ptr<double>(),
                 gc_i, snc_i, ground_geom.data_ptr<double>(), pipe_cfg.data_ptr<double>(),
-                last_strip_wall_force.data_ptr<double>(), last_strip_min_z.data_ptr<double>()
+                last_strip_wall_force.data_ptr<double>(), last_strip_min_z.data_ptr<double>(), cad
             );
         }
     }

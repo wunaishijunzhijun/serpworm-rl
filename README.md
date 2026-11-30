@@ -196,11 +196,11 @@ python scripts/run_hil_dryrun.py \
 ## 六节机器人复现
 
 使用 2026-11-25 机械包中的 `urdf/worm_robot_local.urdf`，保留同包 `meshes/`。
-该 URDF 提供六节的名义几何、刚体惯量、五个节间轴和 26 个被动轮。顺序为尾到头，控制通道为 12 路拉绳加 5 路节间偏航。六节 CAD 配置使用 PyTorch `segment_lu` 路径。
+该 URDF 提供六节的名义几何、刚体惯量、五个节间轴和 26 个被动轮。顺序为尾到头，控制通道为 12 路拉绳加 5 路节间偏航。六节 CAD 配置支持参考后端 `segment_lu` 和 FP64 `fused_cuda`。融合后端读取 CAD 绳路、节间转轴、轮位及隔板质量矩阵，并在环境层执行钢片碰撞检查。
 
 `assets/inputs/worm_robot_20261125_interfaces.json` 记录从 CAD 源模型提取的 12 块隔板孔位，并校验配套 URDF 的 SHA-256。48 根钢片两端各使用一对 Ø3.2 mm、孔距 10 mm 的固定孔。梁端约束位于对应双孔中心，固定端平贴座面。钢片全长 130 mm，宽 20 mm，厚 0.2 mm，距两端各 10 mm 起弯。卸载参考几何在两个折弯节点各设 40° 切向偏折，弯曲段以 110 mm 的展开长度拟合。局部弯曲半径和材料回弹暂未标定。每根 3.8 g 取自机械导出记录。
 
-绳路使用 CAD 的 Ø2 mm 穿线孔和 23.5 mm 舵臂外档。每侧按一根连续绳建模，两支路共用张力，受力作用到对应隔板。两组候选穿线孔中暂取靠内的一组，零位、初始松量、可转行程和摩擦仍需实物标定。当前 0–90° 是验证用模拟角域。渲染使用 CAD 网格。动力学中的板、轮、钢片接触仍按求解器实现。
+绳路使用 CAD 的 Ø2 mm 穿线孔和 23.5 mm 舵臂外档。每侧按一根连续绳建模，两支路共用张力，受力作用到对应隔板。两组候选穿线孔中暂取靠内的一组，零位、初始松量、可转行程和摩擦仍需实物标定。六节仿真的收绳命令范围为 0–180°。渲染使用 CAD 网格。动力学中的板、轮、钢片接触仍按求解器实现。
 
 六节机械原点的前后板内侧净距为 98.5 mm，舵臂竖直对应模拟舵机 0°，绳索松弛，钢片用该工况的卸载形状初始化。松绳预留 1 mm 为仿真假设。策略拉绳动作从零点单向收绳，负增量释放到零点。
 
@@ -229,6 +229,22 @@ python scripts/plot_six_segment_eval.py runs/six_ppo_smoke/eval_terrains
 ```
 
 上面的训练命令用于硬地短程诊断。`--diverse-v8` 配置场景集合，`--forced-regime 0` 将本次采样限制在开阔硬地。分别开启和关闭两个直行奖励项即可做同预算对照。评测保留固定世界坐标、有效步掩码、五个实际偏航角和六个实测模拟节长。按指定出口和全身节点评估出管，另记录守护触发。六节策略需重新训练，部署运行时的物理总线仍需单独适配 17 路通道。
+
+六节环境每 20 ms 检查节间钢片相交及钢片进入相邻隔板圆盘包络。检测到交叠后，本次策略步标记 `steel_self_collision` 并终止该回合。该检查使用钢片中面和隔板外轮廓，精细支架、绳路及采样间的接触仍需通过轨迹复核。正式训练继续使用配置中的 ±29° 偏航指令范围和 ±34°保护阈值。
+
+在 CUDA 环境中运行双后端数值对照与同样本量训练。先把 `urdf` 设为完整六节 URDF 路径，按可用显存和端到端吞吐确定并行数。
+
+```bash
+python scripts/check_six_fused_parity.py --urdf "$urdf" --out runs/six_fused_parity.json
+python scripts/train_autonomous.py --mechanical-urdf "$urdf" --device cuda \
+  --plate-solver fused_cuda --require-plate-solver --diverse-v8 --include-q-err --symmetry-aug --amp \
+  --envs 4096 --horizon 48 --rollouts 240 --target-samples 47185920 \
+  --curriculum-samples-per-update 196608 --seed 7 --out runs/six_fused_v8
+```
+
+`--target-samples` 以检查点中的累计环境步为准，`--rollouts` 限制单次调用的更新次数。以相同参数加 `--resume runs/six_fused_v8/latest.pt` 可继续到原样本目标，并沿用绝对样本进度的学习率上限与熵调度。训练恢复会重新初始化仿真回合。
+
+行为克隆为可选初始化。用 `eval_six_segment_baselines.py --save-teacher` 在默认偏航范围内记录 V8 的 16 帧观测历史与 17 路增量动作。记录至少四个完整波形周期，再用 `pretrain_autonomous_teacher.py <teacher_delta.npz> <同配置V8权重> --out <目录>` 拟合并验证留出的周期。通过独立闭环回放后，可把 `teacher_init.pt` 传给 `train_autonomous.py --init-from`。
 
 ## 文档与索引
 

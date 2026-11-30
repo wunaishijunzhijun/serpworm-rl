@@ -15,6 +15,7 @@ from serpworm.envs.rewards import AutonomousRewardConfig, autonomous_phase_rewar
 from serpworm.envs.unified_env import STATE_KEYS, UnifiedSerpWormEnv
 from serpworm.physics.gpu_core import GPUCore, matrix
 from serpworm.physics.pipe_geometry import eval_pipe_arc_progress_torch, eval_pipe_membership_torch
+from serpworm.physics.steel_self_collision import SteelSelfCollision
 from serpworm.physics.wheel_envelope import active_pair_indices, certified_clearance
 
 __all__ = [
@@ -225,11 +226,14 @@ class AutonomousPhaseEnv:
         self.servo_slew = self.hw.servo_slew_rad_s * self.sensor_dt
 
         is_cuda = torch.device(device).type == 'cuda'
-        if not is_cuda or getattr(self.hw, 'mechanical_urdf', None):
+        if not is_cuda:
             solver = 'segment_lu'
         elif plate_solver == 'fused_cuda':
             from serpworm.physics.fused_cuda import is_available as fused_ok
-            solver = 'fused_cuda' if fused_ok() else 'segment_lu'
+            available = fused_ok()
+            if not available and getattr(self.hw, 'mechanical_urdf', None):
+                raise RuntimeError('Six-segment fused_cuda requires CUDA and nvcc')
+            solver = 'fused_cuda' if available else 'segment_lu'
         else:
             solver = plate_solver
 
@@ -268,8 +272,9 @@ class AutonomousPhaseEnv:
         if self.c.P != self.n_plates:
             raise ValueError(f'Expected {self.n_plates} plates, got {self.c.P} in the physics model')
         if is_cuda:
-            self.c.capture(graph_steps)
+            self.c.capture(graph_steps, dynamic_pipe=self.task.curved_pipes or self.task.diverse_v8)
         self.initial = {k: getattr(self.c, k).clone() for k in STATE_KEYS}
+        self.steel_self_collision = SteelSelfCollision(self.c) if self.c.mechanical is not None else None
 
         self.device, self.dtype = self.c.device, self.c.dtype
         self.rng = torch.Generator(device=self.device).manual_seed(int(seed))
@@ -1246,6 +1251,7 @@ class AutonomousPhaseEnv:
         strip_wall_sum = torch.zeros(self.n, device=self.device, dtype=self.dtype)
         wall_signed_sum = torch.zeros(self.n, device=self.device, dtype=self.dtype)
         min_strip_z = torch.full((self.n,), 1.0, device=self.device, dtype=self.dtype)
+        steel_collision = self.no_reset.clone()
         packet = None
         for sub in range(self.steps_per_action):
             prev_sv = c.servo.clone()
@@ -1265,6 +1271,8 @@ class AutonomousPhaseEnv:
             c.yaw.copy_(self.yaw_targets)
             c.advance_steps(self.substeps_per_sensor)
             x, v, R, q, packet = self._read_sensors(self.no_reset)
+            if self.steel_self_collision is not None:
+                steel_collision |= self.steel_self_collision(c.x, R)
 
             wf_plates = c.last_wall_force
             wf_strips_seg = c.last_strip_wall_force.reshape(self.n, self.n_segments, -1).sum(-1)
@@ -1373,6 +1381,8 @@ class AutonomousPhaseEnv:
             'wheel_clearance': clearance < self.hw.wheel_clearance_min_m,
             'nonfinite': ~finite_ok,
         }
+        if self.steel_self_collision is not None:
+            guards['steel_self_collision'] = steel_collision
         failed = torch.stack(tuple(guards.values()), 0).any(0)
         self.last_guard_reasons = {k: v.clone() for k, v in guards.items()}
 

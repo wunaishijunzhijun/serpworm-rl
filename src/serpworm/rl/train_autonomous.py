@@ -35,6 +35,8 @@ class AutonomousTrainConfig:
     envs: int = 1024
     horizon: int = 48
     rollouts: int = 200
+    target_samples: int | None = None
+    curriculum_samples_per_update: int | None = None
     epochs: int = 5
     minibatches: int = 24
     lr: float = 5e-4
@@ -52,6 +54,7 @@ class AutonomousTrainConfig:
     stage_std_floor: float = 0.22
     seed: int = 7
     plate_solver: str = 'fused_cuda'
+    require_plate_solver: bool = False
     compile_model: bool = False
     amp_bf16: bool = True
     symmetry_aug: bool = True
@@ -143,6 +146,15 @@ def train_autonomous(
         device = 'cuda' if torch.cuda.is_available() else 'cpu'
     if device == 'cuda' and not torch.cuda.is_available():
         raise RuntimeError('CUDA was requested but is unavailable')
+    if cfg.require_plate_solver and cfg.plate_solver == 'fused_cuda' and device != 'cuda':
+        raise RuntimeError('Required plate solver fused_cuda needs a CUDA device')
+    samples_per_update = cfg.envs * cfg.horizon
+    if cfg.target_samples is not None and cfg.target_samples < 1:
+        raise ValueError('Target samples must be positive')
+    if cfg.curriculum_samples_per_update is not None and cfg.curriculum_samples_per_update < 1:
+        raise ValueError('Curriculum samples per update must be positive')
+    if device == 'cuda':
+        torch.cuda.reset_peak_memory_stats()
 
     env = AutonomousPhaseEnv(
         n=cfg.envs,
@@ -158,6 +170,8 @@ def train_autonomous(
         settle_ticks=cfg.settle_ticks,
         lock_commands=cfg.lock_commands,
     )
+    if cfg.require_plate_solver and env.c.plate_solver != cfg.plate_solver:
+        raise RuntimeError(f'Required plate solver {cfg.plate_solver}, got {env.c.plate_solver}')
     model = ProprioceptiveEstimatorActorCritic(
         frame_size=env.frame_size,
         history_len=env.history_len,
@@ -181,6 +195,14 @@ def train_autonomous(
     elif init_from is not None:
         _load_warm_start(model, init_from, device, cfg.initial_std)
 
+    end_rollout = start_rollout + cfg.rollouts
+    if cfg.target_samples is not None:
+        samples_left = cfg.target_samples - total_samples
+        remaining_rollouts, remainder = divmod(samples_left, samples_per_update)
+        if samples_left < 0 or remainder:
+            raise ValueError('Remaining sample target must be a nonnegative multiple of envs × horizon')
+        end_rollout = min(end_rollout, start_rollout + remaining_rollouts)
+
     fast_model = torch.compile(model) if (cfg.compile_model and device == 'cuda') else model
     amp_ctx = (
         (lambda: torch.amp.autocast('cuda', dtype=torch.bfloat16))
@@ -200,6 +222,8 @@ def train_autonomous(
         'privileged_size': env.privileged_size,
         'est_size': env.est_size,
         'action_size': env.action_size,
+        'history_len': env.history_len,
+        'samples_per_update': samples_per_update,
         'effective_plate_solver': env.c.plate_solver,
         'cuda_graph_steps': env.c.graph_steps,
         'device': device,
@@ -218,24 +242,33 @@ def train_autonomous(
     trunc_buf = torch.empty((H, N), device=device, dtype=torch.bool)
 
     guard_names = ('joint_limit', 'tilt', 'height', 'wheel_clearance', 'nonfinite')
+    if env.steel_self_collision is not None:
+        guard_names += ('steel_self_collision',)
     sym_perm, sym_sign = autonomous_action_mirror(env.n_segments, device)
     est_sym_sign = torch.tensor([1.0, -1.0, -1.0, 1.0, -1.0, 1.0, 1.0], device=device, dtype=torch.float32)
     logstd_ceil = max(math.log(0.48), math.log(max(cfg.initial_std, 0.05)))
     vx_scale_mm = max(50.0, cfg.task.vx_max_mm_s)
 
     obs, priv, est_tgt = env.obs, env.critic_obs, env.est_target
-    current_lr = float(cfg.lr)
+    current_lr = float(optimizer.param_groups[0]['lr'])
     best_stage = env.stage
     best_reward = -1e9
     history_log = []
     t_start = time.monotonic()
 
-    for rollout in range(start_rollout + 1, start_rollout + cfg.rollouts + 1):
+    for rollout in range(start_rollout + 1, end_rollout + 1):
+        reference_batch = cfg.curriculum_samples_per_update
+        if reference_batch is None:
+            curriculum_rollout = float(rollout)
+            ramp_increment = 1.0
+        else:
+            curriculum_rollout = 1.0 + total_samples / reference_batch
+            ramp_increment = samples_per_update / reference_batch
         prev_stage = env.stage
-        if cfg.stage3_rollout > 0 and rollout >= cfg.stage3_rollout and env.stage < 3:
+        if cfg.stage3_rollout > 0 and curriculum_rollout >= cfg.stage3_rollout and env.stage < 3:
             ramp_n = int(getattr(cfg.dr, 'dr_ramp_rollouts', 20))
-            env.set_stage(3, dr_scale=(1.0 / max(1, ramp_n)) if ramp_n > 0 else 1.0)
-        elif cfg.stage2_rollout > 0 and rollout >= cfg.stage2_rollout and env.stage < 2:
+            env.set_stage(3, dr_scale=min(1.0, ramp_increment / ramp_n) if ramp_n > 0 else 1.0)
+        elif cfg.stage2_rollout > 0 and curriculum_rollout >= cfg.stage2_rollout and env.stage < 2:
             env.set_stage(2)
         if env.stage > prev_stage and cfg.stage_std_floor > 0.0:
             model.logstd.data.clamp_min_(math.log(cfg.stage_std_floor))
@@ -243,14 +276,18 @@ def train_autonomous(
             ramp_n = int(getattr(cfg.dr, 'dr_ramp_rollouts', 20))
             if ramp_n > 0:
                 s3_origin = cfg.stage3_rollout if cfg.stage3_rollout > 0 else (start_rollout + 1)
-                env.set_dr_scale(min(1.0, max(1, rollout - s3_origin + 1) / float(ramp_n)))
+                env.set_dr_scale(min(1.0, max(ramp_increment, curriculum_rollout - s3_origin + ramp_increment) / ramp_n))
             else:
                 env.set_dr_scale(1.0)
         if env.stage > best_stage:
             best_stage = env.stage
             best_reward = -1e9
 
-        progress = min(1.0, max(0.0, (rollout - start_rollout - 1) / max(1, cfg.rollouts - 1)))
+        if cfg.target_samples is None:
+            progress = (rollout - start_rollout - 1) / max(1, cfg.rollouts - 1)
+        else:
+            progress = total_samples / max(1, cfg.target_samples - samples_per_update)
+        progress = min(1.0, max(0.0, progress))
         ent_floor = 0.16 * cfg.entropy_coef
         ent_coef = ent_floor + 0.5 * (cfg.entropy_coef - ent_floor) * (1.0 + math.cos(math.pi * progress))
 
@@ -274,6 +311,7 @@ def train_autonomous(
         b_slip = torch.zeros(nb, device=device, dtype=torch.float64)
         min_strip_z_roll = 1.0
         guard_totals = torch.zeros(len(guard_names), device=device, dtype=torch.long)
+        invalid_telemetry = torch.zeros((), device=device, dtype=torch.long)
 
         with torch.no_grad():
             for t in range(H):
@@ -281,7 +319,11 @@ def train_autonomous(
                 model.priv_norm.update(priv)
                 act, latent, _lp, val = fast_model.sample(obs, priv)
                 nobs, npriv, nest, rew, term, trunc, tobs, tpriv, info = env.step(act)
-                nv = fast_model.value(tobs, tpriv)
+                # Terminated physics can have numerically invalid terminal observations.
+                # Only time-limit truncations need a terminal bootstrap value.
+                bootstrap_obs = torch.where(term[:, None, None], nobs, tobs)
+                bootstrap_priv = torch.where(term[:, None], npriv, tpriv)
+                nv = fast_model.value(bootstrap_obs, bootstrap_priv).masked_fill(term, 0.0)
 
                 obs_buf[t] = obs
                 priv_buf[t] = priv
@@ -295,7 +337,14 @@ def train_autonomous(
 
                 obs, priv, est_tgt = nobs, npriv, nest
 
-                moving = info['cmd'][:, 2] < 0.5
+                telemetry = torch.stack((
+                    info['body_vel'][:, 0], info['arc_vel'], info['yaw_rms_deg'],
+                    info['ten_act'], info['wall_mean_n'], info['slip'], info['min_strip_z_m'],
+                ))
+                finite_telemetry = torch.isfinite(telemetry).all(0)
+                invalid_telemetry.add_((~finite_telemetry).sum())
+                valid = ~term & finite_telemetry
+                moving = (info['cmd'][:, 2] < 0.5) & valid
                 in_pipe = info['in_pipe']
                 on_soil = (info['terrain_id'] == 2) & (~in_pipe)
                 if cfg.task.diverse_v8:
@@ -318,7 +367,9 @@ def train_autonomous(
                         on_soil & moving,
                     )
                     if 'min_strip_z_m' in info:
-                        min_strip_z_roll = min(min_strip_z_roll, float(info['min_strip_z_m'].min().item()))
+                        min_strip_z_roll = min(
+                            min_strip_z_roll, info['min_strip_z_m'].masked_fill(~valid, float('inf')).min().item(),
+                        )
                 elif cfg.task.curved_pipes:
                     pt = info['pipe_type']
                     open_hard = (info['terrain_id'] == 0) & (~in_pipe)
@@ -331,22 +382,23 @@ def train_autonomous(
                         on_soil & moving,
                     )
                     if 'min_strip_z_m' in info:
-                        min_strip_z_roll = min(min_strip_z_roll, float(info['min_strip_z_m'].min().item()))
+                        min_strip_z_roll = min(
+                            min_strip_z_roll, info['min_strip_z_m'].masked_fill(~valid, float('inf')).min().item(),
+                        )
                 else:
                     post_pipe = info['post_pipe'] & (~in_pipe)
                     open_hard = (info['terrain_id'] == 0) & (~in_pipe) & (~post_pipe)
                     masks = (open_hard & moving, in_pipe & moving, post_pipe & moving, on_soil & moving)
                 arc_buckets = (2, 3, 4, 5, 6, 7, 8) if cfg.task.diverse_v8 else (2, 3, 4)
                 for bi, mk in enumerate(masks):
-                    mf = mk.to(torch.float64)
-                    b_cnt[bi].add_(mf.sum())
+                    b_cnt[bi].add_(mk.sum())
                     use_arc = (cfg.task.diverse_v8 or cfg.task.curved_pipes) and (bi in arc_buckets) and ('arc_vel' in info)
                     vel_metric = info['arc_vel'] if use_arc else info['body_vel'][:, 0]
-                    b_vx[bi].add_((vel_metric * mf).sum())
-                    b_yaw[bi].add_((info['yaw_rms_deg'] * mf).sum())
-                    b_ten[bi].add_((info['ten_act'] * mf).sum())
-                    b_wall[bi].add_((info['wall_mean_n'] * mf).sum())
-                    b_slip[bi].add_((info['slip'] * mf).sum())
+                    b_vx[bi].add_(torch.where(mk, vel_metric, 0.0).sum())
+                    b_yaw[bi].add_(torch.where(mk, info['yaw_rms_deg'], 0.0).sum())
+                    b_ten[bi].add_(torch.where(mk, info['ten_act'], 0.0).sum())
+                    b_wall[bi].add_(torch.where(mk, info['wall_mean_n'], 0.0).sum())
+                    b_slip[bi].add_(torch.where(mk, info['slip'], 0.0).sum())
                 for gi, gname in enumerate(guard_names):
                     gmask = env.last_guard_reasons.get(gname)
                     if gmask is not None:
@@ -358,7 +410,8 @@ def train_autonomous(
         if device == 'cuda':
             torch.cuda.synchronize()
         t_sim = time.monotonic() - t0
-        total_samples += H * N
+        total_samples += samples_per_update
+        t_opt0 = time.monotonic()
 
         base_b = H * N
         f_obs = obs_buf.reshape(base_b, env.history_len, env.frame_size)
@@ -384,7 +437,6 @@ def train_autonomous(
 
         total_b = f_obs.shape[0]
         mb_size = max(64, total_b // cfg.minibatches)
-        t_opt0 = time.monotonic()
 
         with torch.no_grad():
             f_logp = torch.empty(total_b, device=device, dtype=torch.float32)
@@ -541,6 +593,10 @@ def train_autonomous(
             'mean_reward': round(mean_rew, 4),
             'sps': round(sps, 1),
             'sim_sps': round(sim_sps, 1),
+            'sampling_s': round(t_sim, 3),
+            'update_s': round(t_opt, 3),
+            'peak_allocated_gib': round(torch.cuda.max_memory_allocated() / 2**30, 3) if device == 'cuda' else None,
+            'peak_reserved_gib': round(torch.cuda.max_memory_reserved() / 2**30, 3) if device == 'cuda' else None,
             'kl': round(mean_kl, 5),
             'lr': current_lr,
             'entropy': round(mean_ent, 3),
@@ -552,6 +608,7 @@ def train_autonomous(
             'min_strip_z_mm': round(min_strip_z_roll * 1000.0, 1) if (cfg.task.curved_pipes or cfg.task.diverse_v8) else None,
             'guards': total_guards,
             'guard_breakdown': guard_counts,
+            'invalid_telemetry_steps': int(invalid_telemetry.item()),
             'regimes': regimes,
         }
         history_log.append(rec)
@@ -626,6 +683,8 @@ def main(argv=None) -> None:
     p.add_argument('--epochs', type=int, default=5)
     p.add_argument('--minibatches', type=int, default=24)
     p.add_argument('--rollouts', type=int, default=200)
+    p.add_argument('--target-samples', type=int, help='Stop at this cumulative environment-step count across resumes')
+    p.add_argument('--curriculum-samples-per-update', type=int, help='Reference update batch for sample-aligned course timing')
     p.add_argument('--stage2-rollout', type=int, default=30)
     p.add_argument('--stage3-rollout', type=int, default=115)
     p.add_argument('--dr-ramp-rollouts', type=int, default=20)
@@ -640,6 +699,7 @@ def main(argv=None) -> None:
     p.add_argument('--target-kl', type=float, default=0.015)
     p.add_argument('--seed', type=int, default=7)
     p.add_argument('--plate-solver', choices=('fused_cuda', 'segment_lu'), default='fused_cuda')
+    p.add_argument('--require-plate-solver', action='store_true', help='Fail if the requested solver falls back')
     p.add_argument('--amp', action=argparse.BooleanOptionalAction, default=True)
     p.add_argument('--symmetry-aug', action=argparse.BooleanOptionalAction, default=True)
     args = p.parse_args(argv)
@@ -699,10 +759,12 @@ def main(argv=None) -> None:
     cfg = AutonomousTrainConfig(
         hardware=hw, task=task, dr=dr, reward=reward,
         envs=args.envs, horizon=args.horizon, epochs=args.epochs, minibatches=args.minibatches, rollouts=args.rollouts,
+        target_samples=args.target_samples, curriculum_samples_per_update=args.curriculum_samples_per_update,
         stage2_rollout=args.stage2_rollout, stage3_rollout=args.stage3_rollout,
         eval_every=args.eval_every, est_coef=args.est_coef,
         lr=args.lr, target_kl=args.target_kl, initial_std=args.initial_std, seed=args.seed,
         plate_solver=args.plate_solver, amp_bf16=args.amp, symmetry_aug=args.symmetry_aug,
+        require_plate_solver=args.require_plate_solver,
         device=args.device, settle_ticks=args.settle_ticks, forced_regime=args.forced_regime, lock_commands=args.lock_commands,
     )
     train_autonomous(cfg, args.out, resume=args.resume, init_from=args.init_from)

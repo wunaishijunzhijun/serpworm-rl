@@ -194,8 +194,8 @@ class GPUCore:
         self._capture_has_legacy_wall=True
         self.hardware=hardware
         mechanical_path=getattr(hardware,'mechanical_urdf',None)
-        if mechanical_path is not None and (count!=6 or plate_solver=='fused_cuda' or budget):
-            raise ValueError('The six-segment URDF profile requires count=6, the PyTorch physics kernel and budget=False')
+        if mechanical_path is not None and (count!=6 or budget):
+            raise ValueError('The six-segment URDF profile requires count=6 and budget=False')
         self.mechanical=load_mechanical_urdf(mechanical_path) if mechanical_path is not None else None
         if hardware is not None:
             wmu=float(hardware.wheel_mu)
@@ -429,6 +429,15 @@ class GPUCore:
             self._mounts_c=self.mounts.contiguous()
             self._anchors_c=self.anchors.contiguous()
             self._guides_c=self.guides.contiguous()
+            # Fixed-size buffers for the CAD parameters stay alive across graph replays.
+            if self.mechanical is not None:
+                self._fused_cad_geometry = (
+                    self.cad_horns.contiguous(), self.cad_lead_zero[0].contiguous(),
+                    self.tendon_rest_m.contiguous(), self._mechanical_com.contiguous(),
+                    self._mechanical_inertia_per_kg.contiguous(),
+                )
+            else:
+                self._fused_cad_geometry = (self.x.new_empty(0),) * 5
             self._plate_ext=torch.zeros((batch,self.P,6),device=self.device,dtype=dtype)
             self._strip_buf=torch.empty((max(1,self.E-2),78,batch*self.S),device=self.device,dtype=dtype)
 
@@ -634,10 +643,14 @@ class GPUCore:
         f[:,1:self.P:2,:3]+=push;f[:,:self.P:2,:3]-=push;f[:,:self.P:2,3:]-=cross(sep,push)
         if self.count>1:
             a=slice(1,self.P-1,2);b=slice(2,self.P,2)
-            arm=rotate(q[:,a],self.connector_arm.expand(self.batch,self.count-1,-1))
+            # The CAD revolute joint is at the URDF child (the tailward front
+            # plate, a). Its offset is expressed in the parent (headward rear
+            # plate, b) frame. Keep the legacy five-segment attachment intact.
+            owner = a if self.mechanical is None else b
+            arm=rotate(q[:,owner],self.connector_arm.expand(self.batch,self.count-1,-1))
             sep=x[:,b,:3]-x[:,a,:3];err=sep-arm
-            relv=v[:,b,:3]-v[:,a,:3]-cross(v[:,a,3:],sep);force=-10000*err-10*relv
-            f[:,b,:3]+=force;f[:,a,:3]-=force;f[:,a,3:]-=cross(sep,force)
+            relv=v[:,b,:3]-v[:,a,:3]-cross(v[:,owner,3:],sep);force=-10000*err-10*relv
+            f[:,b,:3]+=force;f[:,a,:3]-=force;f[:,owner,3:]-=cross(sep,force)
             relative=R[:,a].transpose(-1,-2)@R[:,b];yaw=torch.atan2(relative[...,1,0],relative[...,0,0]);axis=R[:,a,:,2]
             omega=v[:,b,3:]-v[:,a,3:];rate=(omega*axis).sum(-1,keepdim=True)
             kp=self.yaw_kp[:,None,None];kd=self.yaw_kd[:,None,None];tlim=self.yaw_torque_limit[:,None,None];slim=self.yaw_speed_limit[:,None,None]
@@ -1126,10 +1139,11 @@ class GPUCore:
             self.rayleigh_beta_env,self.ground_geom,
             self.pipe_cfg,bool(self.strip_node_contact),
             self.last_strip_wall_force,self.last_strip_min_z,
-            float(self.wheel_mass_kg),
+            float(self.wheel_mass_kg), float(self.wheel_radius_m), self.wheel_active,
+            *self._fused_cad_geometry,
         )
 
-    def capture(self,steps=1):
+    def capture(self,steps=1,*,dynamic_pipe=False):
         if self.device.type!='cuda':raise ValueError('CUDA graph requires CUDA')
         if self.budget_enabled:raise ValueError('Budget validation uses uncaptured steps; default training remains captured')
         steps=int(steps)
@@ -1144,8 +1158,9 @@ class GPUCore:
             else:
                 for k in range(3*steps):self.physics(reuse_tangent=(self.tangent_interval>1 and k%self.tangent_interval!=0))
         torch.cuda.current_stream().wait_stream(stream)
-        self._capture_has_gpipe=bool((self.pipe_cfg[:,0]>0.5).any())
-        self._capture_has_legacy_wall=bool((self.pipe_cfg[:,0]<=0.5).any())
+        # A training reset can change scene type after capture.
+        self._capture_has_gpipe=dynamic_pipe or bool((self.pipe_cfg[:,0]>0.5).any())
+        self._capture_has_legacy_wall=dynamic_pipe or bool((self.pipe_cfg[:,0]<=0.5).any())
         self._capturing_graph=True
         try:
             self.graph=torch.cuda.CUDAGraph()

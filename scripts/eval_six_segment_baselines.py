@@ -4,13 +4,14 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import json
 import math
 from pathlib import Path
 import sys
 import time
+import xml.etree.ElementTree as ET
 
 import numpy as np
 import torch
@@ -100,6 +101,7 @@ def run_trials(args: argparse.Namespace, trials: list[Trial]) -> dict:
             'serpworm/config.py', 'serpworm/envs/autonomous_env.py', 'serpworm/envs/rewards.py',
             'serpworm/envs/unified_env.py', 'serpworm/physics/gpu_core.py',
             'serpworm/physics/mechanical_urdf.py', 'serpworm/physics/topology.py',
+            'serpworm/physics/steel_self_collision.py',
             'serpworm/physics/wheel_envelope.py', 'serpworm/physics/wheel_stiction.py',
         )),
     )
@@ -109,14 +111,29 @@ def run_trials(args: argparse.Namespace, trials: list[Trial]) -> dict:
         args.urdf,
         base=HardwareConfig.v5_realistic(tendon_pairing='independent_10d', terrain='hard'),
     )
+    if args.yaw_test_limit_deg is not None:
+        limits = ET.parse(args.urdf).findall("./joint[@type='revolute']/limit")
+        urdf_limit = math.degrees(min(
+            min(-float(row.attrib['lower']), float(row.attrib['upper'])) for row in limits
+        ))
+        if not 0 < args.yaw_test_limit_deg <= urdf_limit:
+            raise ValueError(f'Yaw test limit must be positive and at most {urdf_limit:.4f}°')
+        hardware = replace(hardware, yaw_action_limit_deg=args.yaw_test_limit_deg, yaw_hard_limit_deg=args.yaw_test_limit_deg)
     if not 0 <= args.yaw_deg <= hardware.yaw_action_limit_deg:
         raise ValueError(f'Yaw amplitude must be in [0, {hardware.yaw_action_limit_deg}] degrees')
     if not 0 <= args.tendon_deg <= hardware.servo_max_deg - hardware.servo_neutral_deg:
         raise ValueError('Peak pull angle must fit the travel from the vertical origin')
+    if args.save_teacher and args.yaw_test_limit_deg is not None:
+        raise ValueError('Teacher trajectories must use the V8 training yaw limits')
+    if args.save_teacher:
+        hardware = replace(hardware, strip_node_contact=True, yaw_slew_rad_s=6.8)
     task = AutonomousTaskConfig(
         n_segments=6,
         include_q_err=True,
-        action_mode='absolute',
+        action_mode='delta' if args.save_teacher else 'absolute',
+        diverse_v8=args.save_teacher,
+        vx_min_mm_s=70.0 if args.save_teacher else 35.0,
+        vx_max_mm_s=115.0 if args.save_teacher else 175.0,
         physics_dt_s=args.physics_dt,
         elements_per_strip=args.elements,
         episode_seconds=args.seconds + 1.0,
@@ -131,6 +148,11 @@ def run_trials(args: argparse.Namespace, trials: list[Trial]) -> dict:
     env._apply_terrain_ids(torch.ones(len(trials), dtype=torch.bool, device=env.device), terrain_ids)
     env.cmd[:, 0] = args.command_mm_s / 1000.0
     env.cmd[:, 1:] = 0.0
+    if args.save_teacher:
+        env.cmd[[row.mode == 'neutral' for row in trials], 0] = 0.0
+        _, _, _, _, packet = env._read_sensors(env.no_reset)
+        env.history.copy_(env._build_frame(packet)[:, None, :])
+        env.obs.copy_(env.history)
 
     steps = round(args.seconds / env.policy_dt)
     t = np.arange(steps + 1) * env.policy_dt
@@ -144,6 +166,10 @@ def run_trials(args: argparse.Namespace, trials: list[Trial]) -> dict:
     rigid_flex_poses = np.full((steps + 1, n, env.c.D, 7), np.nan) if args.save_poses else None
     wheel_spin = np.full((steps + 1, n, env.n_plates, env.c.wheel_slots), np.nan) if args.save_poses else None
     normalized_action = np.full((steps, n, env.action_size), np.nan)
+    teacher_obs = teacher_est = None
+    if args.save_teacher:
+        teacher_obs = np.full((steps, n, env.history_len, env.frame_size), np.nan, dtype=np.float32)
+        teacher_est = np.full((steps, n, env.est_size), np.nan, dtype=np.float32)
     body_vel = np.full((steps, n, 3), np.nan)
     clearance_m = np.full((steps, n), np.nan)
     slip_m_s = np.full((steps, n), np.nan)
@@ -166,6 +192,10 @@ def run_trials(args: argparse.Namespace, trials: list[Trial]) -> dict:
     t0 = time.perf_counter()
     for k in range(steps):
         action = wave_action(trials, t[k], args.period_s, args.ramp_s, args.tendon_offset_deg, env)
+        if teacher_obs is not None:
+            teacher_obs[k, active] = env.obs.cpu().numpy()[active]
+            teacher_est[k, active] = env.est_target.cpu().numpy()[active]
+            action = ((action - env.prev_action) / task.delta_step_scale).clamp(-1.0, 1.0)
         normalized_action[k, active] = action.cpu().numpy()[active]
         _, _, _, _, terminal, truncated, _, _, info = env.step(action)
         failed = active & terminal.cpu().numpy()
@@ -292,6 +322,21 @@ def run_trials(args: argparse.Namespace, trials: list[Trial]) -> dict:
             mounts=env.c.mounts.cpu().numpy(), wheel_active=env.c.wheel_active.cpu().numpy(),
             plate_names=env.c.mechanical.plate_names, strip_width_m=env.c.parameters['strip_width_m'],
         )
+    if teacher_obs is not None:
+        accepted = [i for i, row in enumerate(rows) if not row['terminated'] and
+                    (row['mode'] == 'neutral' or row['net_forward_mm'] > 0)]
+        np.savez_compressed(
+            args.out / 'teacher_delta.npz', observation=teacher_obs[:, accepted],
+            action=normalized_action[:, accepted].astype(np.float32), est_target=teacher_est[:, accepted],
+            time_s=t[:-1], cycle=np.floor(t[:-1] / args.period_s + 1e-9).astype(int),
+            trial_index=accepted, mode=np.array([rows[i]['mode'] for i in accepted]),
+            terrain=np.array([rows[i]['terrain'] for i in accepted]),
+            net_forward_mm=np.array([rows[i]['net_forward_mm'] for i in accepted]),
+            urdf_sha256=summary['urdf_sha256'], schema='six_segment_v8_delta_teacher_v1',
+            action_mode=task.action_mode, delta_step_scale=task.delta_step_scale,
+            yaw_limit_deg=hardware.yaw_action_limit_deg, tendon_limit_deg=hardware.servo_max_deg,
+            vx_max_mm_s=task.vx_max_mm_s, wz_max_rad_s=task.wz_max_rad_s,
+        )
     if args.plot:
         plot_results(args.out, summary, t, forward_mm, lateral_mm, heading_deg, yaw_deg, length_mm)
     return summary
@@ -353,6 +398,7 @@ def main() -> None:
     parser.add_argument('--phase-deg', nargs='+', type=float, default=[90.0])
     parser.add_argument('--tendon-offset-deg', type=float, default=0.0)
     parser.add_argument('--yaw-deg', type=float, default=20.0)
+    parser.add_argument('--yaw-test-limit-deg', type=float, help='Symmetric limit verified for this simulation test')
     parser.add_argument('--tendon-deg', type=float, default=15.0, help='Peak pull angle from the vertical origin')
     parser.add_argument('--period-s', type=float, default=4.0)
     parser.add_argument('--ramp-s', type=float, default=2.0)
@@ -367,6 +413,7 @@ def main() -> None:
     parser.add_argument('--solver', default='segment_lu', choices=('segment_lu', 'fused_cuda'))
     parser.add_argument('--plot', action='store_true')
     parser.add_argument('--save-poses', action='store_true', help='Save complete plate and beam poses for 3D playback')
+    parser.add_argument('--save-teacher', action='store_true', help='Save compatible V8 observation history and delta actions for imitation')
     args = parser.parse_args()
     float_args = (*args.phase_deg, args.period_s, args.seconds, args.ramp_s, args.tendon_offset_deg,
                   args.yaw_deg, args.tendon_deg, args.command_mm_s, args.physics_dt)
