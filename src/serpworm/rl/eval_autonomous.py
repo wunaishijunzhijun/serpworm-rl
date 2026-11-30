@@ -32,7 +32,7 @@ from serpworm.physics.pipe_geometry import (
     make_z_duct,
     pipe_arc_progress_np,
 )
-from serpworm.rl.models import ProprioceptiveEstimatorActorCritic
+from serpworm.rl.world_model import build_autonomous_model_from_ckpt
 
 __all__ = ['EVAL_V6_TRACKS', 'EVAL_V7_CURVED_TRACKS', 'EVAL_V8_DIVERSE_TRACKS', 'evaluate_autonomous_v6', 'main']
 
@@ -323,12 +323,14 @@ def evaluate_autonomous_v6(
     task.curved_pipes = use_curved
     if use_v8 or use_curved:
         hw.strip_node_contact = True
-    cases = _select_tracks(_tracks(use_v8, use_curved), track_names, forward_speed_mm_s)
+    command_scale = min(1.0, float(task.vx_max_mm_s) / 175.0) if hw.wheel_clutch_drag_nm > 0.0 else 1.0
+    tracks = tuple(replace(track, speed_mm_s=track.speed_mm_s * command_scale) for track in _tracks(use_v8, use_curved))
+    cases = _select_tracks(tracks, track_names, forward_speed_mm_s)
     n = len(cases)
     steps = round(seconds / task.policy_dt_s)
     if steps < 1:
         raise ValueError(f'seconds must cover at least one {task.policy_dt_s:g} s policy step.')
-    solver = plate_solver or ('fused_cuda' if device.startswith('cuda') and task.n_segments == 5 else 'segment_lu')
+    solver = plate_solver or ('fused_cuda' if device.startswith('cuda') and task.n_segments in (5, 6) else 'segment_lu')
     settling = int(ckpt.get('settle_ticks', 120)) if settle_ticks is None else settle_ticks
     if settling < 1:
         raise ValueError('settle_ticks must be at least one.')
@@ -338,17 +340,12 @@ def evaluate_autonomous_v6(
         settle_ticks=settling, lock_commands=True,
     )
     plates = env.c.P
-    model = ProprioceptiveEstimatorActorCritic(
-        frame_size=ckpt['frame_size'], history_len=ckpt['history_len'],
-        privileged_size=ckpt['privileged_size'], est_size=ckpt['est_size'], action_size=ckpt['action_size'],
-    ).to(device)
+    model = build_autonomous_model_from_ckpt(ckpt, device=device)
     if model.frame_size != env.frame_size or model.action_size != env.action_size:
         raise ValueError(
             f'Checkpoint expects {model.frame_size} observations and {model.action_size} actions, '
             f'but the {plates // 2}-segment environment has {env.frame_size} and {env.action_size}.'
         )
-    model.load_state_dict(ckpt['model'])
-    model.eval()
 
     if plates != 10:
         cases = tuple(_shift_pipe_approach(case, float(env.c.x[i, plates - 1, 0])) for i, case in enumerate(cases))
@@ -375,6 +372,7 @@ def evaluate_autonomous_v6(
     channels = [
         'vx_mm_s', 'vy_mm_s', 'wz_rad_s', 'arc_speed_mm_s', 'yaw_rms_deg', 'ten_act',
         'wall_n', 'wall_peak_n', 'strip_wall_n', 'slip_mm_s', 'clearance_mm', 'strip_min_z_mm',
+        'ratchet_lock_fraction',
     ]
     stats = torch.full((steps, n, len(channels)), torch.nan, dtype=torch.float64, device=device)
     raw_actions = torch.full((steps, n, env.action_size), torch.nan, device=device)
@@ -425,7 +423,7 @@ def evaluate_autonomous_v6(
                 info['body_vel'][:, 0] * 1000.0, info['body_vel'][:, 1] * 1000.0,
                 info['body_vel'][:, 2], info['arc_vel'] * 1000.0, info['yaw_rms_deg'], info['ten_act'],
                 info['wall_mean_n'], info['wall_max_n'], info['strip_wall_mean_n'], info['slip'] * 1000.0,
-                info['clearance'] * 1000.0, info['min_strip_z_m'] * 1000.0,
+                info['clearance'] * 1000.0, info['min_strip_z_m'] * 1000.0, info['ratchet_lock_pct'],
             ), dim=-1)[alive]
             raw_actions[k, alive] = act[alive].float()
             applied_actions[k, alive] = env.prev_action[alive].float()
@@ -476,6 +474,7 @@ def evaluate_autonomous_v6(
             'mean_yaw_rms_deg': average('yaw_rms_deg'),
             'mean_ten_act': average('ten_act'),
             'mean_slip_mm_s': average('slip_mm_s'),
+            'mean_ratchet_lock_fraction': average('ratchet_lock_fraction'),
             'min_clr_mm': round(float(stats_h['clearance_mm'][valid_slice, i].min()), 2) if count else None,
             'min_strip_z_mm': round(float(stats_h['strip_min_z_mm'][valid_slice, i].min()), 2) if count else None,
             'est_vx_mae_mm_s': round(float(state_err[:, 0].mean() * vx_scale_mm), 2) if count else None,
@@ -512,6 +511,7 @@ def evaluate_autonomous_v6(
                 in_pipe_peak_wall_n=round(float(stats_h['wall_peak_n'][inp, i].max()), 3) if inp.any() else None,
                 in_pipe_strip_wall_n=average('strip_wall_n', inp),
                 in_pipe_slip_mm_s=average('slip_mm_s', inp),
+                in_pipe_ratchet_lock_fraction=average('ratchet_lock_fraction', inp),
                 post_pipe_vx_mm_s=average('vx_mm_s', post),
                 post_pipe_yaw_deg=average('yaw_rms_deg', post),
                 phases={

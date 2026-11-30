@@ -223,6 +223,7 @@ class GPUCore:
             self.ground_rut_lat_k=float(getattr(hardware,'ground_rut_lat_k',400.0))
             self.wheel_mu_lat_ratio=float(getattr(hardware,'wheel_mu_lat_ratio',1.0))
             self.wheel_rolling=float(getattr(hardware,'wheel_rolling',0.06))
+            self.wheel_clutch_drag_nm=float(getattr(hardware,'wheel_clutch_drag_nm',0.0))
             self.wheel_mass_kg=float(getattr(hardware,'wheel_mass_kg',0.009))
             self.wheel_patch_radius=float(getattr(hardware,'wheel_patch_radius_m',0.0))
             self.wheel_pivot_mu=float(getattr(hardware,'wheel_pivot_mu',0.65))
@@ -248,7 +249,7 @@ class GPUCore:
             self.ground_kn=5000.;self.ground_cn=8.
             self.ground_hc_k=1.6e5;self.ground_hc_alpha=3.5;self.ground_soil_exp=1.5
             self.ground_soil_unload_ratio=1.;self.ground_rut_relax_m=.025;self.ground_rut_lat_k=400.
-            self.wheel_mu_lat_ratio=1.;self.wheel_rolling=.06;self.wheel_mass_kg=.009
+            self.wheel_mu_lat_ratio=1.;self.wheel_rolling=.06;self.wheel_clutch_drag_nm=0.0;self.wheel_mass_kg=.009
             self.wheel_patch_radius=0.;self.wheel_pivot_mu=.65;self.ratchet_backlash=0.
             self.wheel_static_mu_ratio=1.0
             self.rayleigh_alpha=0.05;self.rayleigh_beta=0.002
@@ -284,8 +285,8 @@ class GPUCore:
         self.env_terrain[:,2]=self.ground_soil_unload_ratio
         self.env_terrain[:,3]=self.ground_rut_lat_k
         self.env_terrain[:,4]=self.wheel_mu_lat_ratio
-        # Per-env contact/tendon/gearbox dynamics: [backlash, static_mu_r, patch_r, capstan_mt, slack, yaw_sf, sv_db]
-        self.env_dynamics=torch.empty((batch,7),device=self.device,dtype=dtype)
+        # Per-env contact/tendon/gearbox dynamics: [backlash, static_mu_r, patch_r, capstan_mt, slack, yaw_sf, sv_db, clutch_drag_nm]
+        self.env_dynamics=torch.empty((batch,8),device=self.device,dtype=dtype)
         self.env_dynamics[:,0]=self.ratchet_backlash
         self.env_dynamics[:,1]=self.wheel_static_mu_ratio
         self.env_dynamics[:,2]=self.wheel_patch_radius
@@ -293,6 +294,7 @@ class GPUCore:
         self.env_dynamics[:,4]=self.tendon_slack
         self.env_dynamics[:,5]=self.yaw_static_friction
         self.env_dynamics[:,6]=self.servo_deadband
+        self.env_dynamics[:,7]=self.wheel_clutch_drag_nm
         # Per-env per-plate asymmetric rigid mass (B, 2*count) in kg
         if self._plate_masses_cfg is not None and len(self._plate_masses_cfg)>=2*count:
             pm_base=torch.tensor(self._plate_masses_cfg[:2*count],device=self.device,dtype=dtype)
@@ -583,24 +585,31 @@ class GPUCore:
         derivative = radius[...,None]*(dy*signs*torch.cos(angle[...,None]) + dz*torch.sin(angle[...,None])) / length
         return length.mean(-1), derivative.mean(-1)
 
-    def external(self):
-        h=self.dt;x=self.x[:,:self.P];v=self.v[:,:self.P];q=x[...,3:];R=matrix(q);f=torch.zeros_like(self.v)
-        radius=self.horn_radius;guide=self.guide_dist
-        chord=torch.sqrt(guide**2+radius**2-2*guide*radius*torch.cos(self.servo)).clamp_min(1e-9)
+    def tendon_servo_load(self):
+        """Pulling torque from both rope branches at each current horn position."""
+        radius, guide = self.horn_radius, self.guide_dist
         if self.mechanical is not None:
             _, slope = self._cad_lead(self.servo)
             lever = slope.abs()
-        elif self.tendon_crank_mode:
-            lever=(radius*guide*torch.sin(self.servo).abs()/chord).clamp_max(radius)
         else:
-            alpha=math.acos(radius/guide)
-            lever=torch.where(self.servo<=alpha,radius*guide*torch.sin(self.servo)/chord,radius)
+            chord = torch.sqrt(guide**2 + radius**2 - 2*guide*radius*torch.cos(self.servo)).clamp_min(1e-9)
+            if self.tendon_crank_mode:
+                lever = (radius*guide*torch.sin(self.servo).abs()/chord).clamp_max(radius)
+            else:
+                alpha = math.acos(radius/guide)
+                lever = torch.where(self.servo <= alpha, radius*guide*torch.sin(self.servo)/chord, radius)
+        capstan = self.env_dynamics[:, 3:4].clamp(0.0, 0.6).exp()
+        return self.tension.reshape(self.batch, 2*self.count, 2).sum(-1) * lever * capstan
+
+    def external(self):
+        h=self.dt;x=self.x[:,:self.P];v=self.v[:,:self.P];q=x[...,3:];R=matrix(q);f=torch.zeros_like(self.v)
+        radius=self.horn_radius;guide=self.guide_dist
         cap_mt=self.env_dynamics[:,3:4].clamp(0.0,0.6)
         sv_db=self.env_dynamics[:,6:7].clamp_min(0.0)
         if self.mechanical is not None:
             # The vertical release datum must be reachable from the pulling side.
             sv_db = torch.where(self.target == 0.0, 0.0, sv_db)
-        load=self.tension.reshape(self.batch,2*self.count,2).sum(-1)*lever*torch.exp(cap_mt)
+        load=self.tendon_servo_load()
         s_max=self.servo_speed_limit[:,None]*h
         raw_err=self.target-self.servo
         eff_err=torch.sign(raw_err)*(raw_err.abs()-sv_db).clamp_min(0.0)
@@ -741,6 +750,7 @@ class GPUCore:
             env_backlash=self.env_dynamics[:,0:1,None]
             env_static_mu_r=self.env_dynamics[:,1:2,None]
             env_patch_r=self.env_dynamics[:,2:3,None]
+            env_clutch_drag=self.env_dynamics[:,7:8,None].clamp_min(0.0)
             tang,omega,mem,new_play,reaction,slip,tau_z,ct_fwd_tan,ct_lat_tan,c_piv_tan=arpc_tangential_contact(
                 tangent_v,self.spin,original_mem,self.ratchet_play,normal,new_rut,wz_plate,h,
                 radius=wheel_radius,mu_fwd=mu_fwd,mu_lat=mu_lat,rolling=w_roll,
@@ -748,12 +758,31 @@ class GPUCore:
                 pivot_mu=self.wheel_pivot_mu,rut_lat_k=rut_lat_k,
                 static_mu_ratio=env_static_mu_r,
                 wheel_mass=self.wheel_mass_kg,
+                clutch_drag_nm=env_clutch_drag,
             )
             self.last_slip=slip
             self.memory.copy_(torch.where(active[...,None],torch.einsum('bpsk,bpskc->bpsc',mem,basis),0.0))
-            self.spin.copy_(torch.where(active,omega,self.spin*max(0.0,1.0-h*2e-6/inertia)))
+            inv_dt_I=inertia/h
+            denom_sat_air=inv_dt_I+2e-6
+            spin_air_legacy=self.spin*max(0.0,1.0-h*2e-6/inertia)
+            has_bl_air=env_backlash>0.0
+            omega_min_air=torch.where(has_bl_air,-self.ratchet_play/h,torch.zeros_like(self.spin))
+            n_air=inv_dt_I*self.spin
+            spin_air_t0=torch.maximum(
+                torch.sign(n_air)*(n_air.abs()-env_clutch_drag).clamp_min(0.0)/denom_sat_air,
+                omega_min_air,
+            )
+            has_t0_air=env_clutch_drag>0.0
+            spin_air=torch.where(has_t0_air,spin_air_t0,spin_air_legacy)
+            play_air_t0=torch.where(
+                has_bl_air,
+                torch.minimum((self.ratchet_play+spin_air*h).clamp_min(0.0),env_backlash),
+                torch.zeros_like(self.ratchet_play),
+            )
+            play_air=torch.where(has_t0_air,play_air_t0,self.ratchet_play)
+            self.spin.copy_(torch.where(active,omega,spin_air))
             self.angle.add_(h*self.spin)
-            self.ratchet_play.copy_(torch.where(active,new_play,self.ratchet_play))
+            self.ratchet_play.copy_(torch.where(active,new_play,play_air))
             self.support.copy_(normal)
             force=torch.einsum('bpsk,bpskc->bpsc',tang,basis)+normal[...,None]*up_g;force=torch.where(active[...,None],force,0.0)
             rt=cross(rim[...,None,:].expand_as(force),force)

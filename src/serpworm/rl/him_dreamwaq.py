@@ -58,7 +58,6 @@ __all__ = [
     'sinkhorn_knopp',
 ]
 
-_PAIR_SWAP_10 = (1, 0, 3, 2, 5, 4, 7, 6, 9, 8)
 
 
 class ContextOutput(NamedTuple):
@@ -148,12 +147,29 @@ class _RightAlignedCausalConv1d(_CausalConv1d):
     """Right-aligned causal strided 1D conv extending ``_CausalConv1d`` so the newest frame ``t=H-1``
     always lands on the final output slot (zero future leakage, zero dropped recent frames for even ``H``)."""
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
+    def __init__(self, *args, fixed_input_len: int | None = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._fixed_left_pad: int | None = None
+        if fixed_input_len is not None:
+            self.set_fixed_input_len(fixed_input_len)
+
+    def set_fixed_input_len(self, input_len: int | None) -> None:
+        if input_len is None:
+            self._fixed_left_pad = None
+            return
         stride = self.stride[0]
         k = self.kernel_size[0]
-        # Align stride grid to x[..., -1]: for stride=2 & even length, left_pad = k - 2 preserves
-        # exact output length ceil(L / 2) while ensuring the rightmost window ends at t = L - 1.
-        left_pad = self._left_pad - 1 if (stride == 2 and k >= 2 and (x.shape[-1] % 2 == 0)) else self._left_pad
+        self._fixed_left_pad = self._left_pad - 1 if (stride == 2 and k >= 2 and (int(input_len) % 2 == 0)) else self._left_pad
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self._fixed_left_pad is not None:
+            left_pad = self._fixed_left_pad
+        else:
+            stride = self.stride[0]
+            k = self.kernel_size[0]
+            # Align stride grid to x[..., -1]: for stride=2 & even length, left_pad = k - 2 preserves
+            # exact output length ceil(L / 2) while ensuring the rightmost window ends at t = L - 1.
+            left_pad = self._left_pad - 1 if (stride == 2 and k >= 2 and (int(x.shape[-1]) % 2 == 0)) else self._left_pad
         return F.conv1d(F.pad(x, (left_pad, 0)), self.weight, self.bias, self.stride, 0, self.dilation, self.groups)
 
 
@@ -666,89 +682,58 @@ def build_obs_mirror_spec(
     layout: str = 'auto',
     action_size: int | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Build exact y -> -y reflection involution ``(perm_idx, sign_vec)`` for any SerpWorm obs layout.
-
-    Supported layouts (matching ``autonomous_env.py:91-149`` and ``unified_env.py:36-82`` identically):
-      - ``autonomous_51`` (``frame_size=51``): ``q(14), dq(14), gyro(3), proj_g(3), prev_act(14), cmd(3)``
-      - ``autonomous_65`` (``frame_size=65``): ``q(14), dq(14), q_err(14), gyro(3), proj_g(3), prev_act(14), cmd(3)``
-      - ``unified_54`` (``frame_size=54``): ``q(14), dq(14), gyro(3), proj_g(3), prev_act(14), mode(3), cmd(3)``
-      - ``unified_49`` (``frame_size=49``): ``q(14), dq(14), gyro(3), proj_g(3), prev_act(9), mode(3), cmd(3)``
-    """
+    """Reflect an autonomous or legacy unified proprioceptive frame across y=0."""
     f = int(frame_size)
-    if layout == 'auto':
-        if f == 65 or (include_q_err is True and f == 65):
-            resolved = 'autonomous_65'
-        elif f == 51:
-            resolved = 'autonomous_51'
-        elif f == 54:
-            resolved = 'unified_54'
-        elif f == 49:
-            resolved = 'unified_49'
-        else:
-            raise ValueError(
-                f'Unsupported frame_size={f} for automatic Z2 mirror spec; expected one of (49, 51, 54, 65).'
-            )
+    unified = layout.startswith('unified_') or (layout == 'auto' and f in (49, 54))
+    if unified:
+        angle_size = 14
+        prev_size = action_size if action_size is not None else (9 if f == 49 else 14)
+        n_joint_blocks = 2
     else:
-        resolved = layout
+        angle_size = action_size if action_size is not None else {51: 14, 65: 14, 60: 17, 77: 17}.get(f)
+        if angle_size is None:
+            raise ValueError(f'Cannot infer actuator count for frame_size={f}.')
+        prev_size = angle_size
+        n_joint_blocks = 3 if (include_q_err if include_q_err is not None else f == 4 * angle_size + 9) else 2
 
-    perm = list(range(f))
-    sign = [1.0] * f
+    mode_size = 3 if unified else 0
+    if n_joint_blocks * angle_size + 6 + prev_size + mode_size + 3 != f:
+        raise ValueError(f'Mirror layout {layout!r} does not match frame_size={f}, action_size={action_size}.')
 
-    def _apply_14d_block(start: int) -> None:
-        for i, src_i in enumerate(_PAIR_SWAP_10):
-            perm[start + i] = start + src_i
-        for i in range(10, 14):
-            sign[start + i] = -1.0
+    perm = torch.arange(f, dtype=torch.long)
+    sign = torch.ones(f, dtype=torch.float32)
+    joint_perm, joint_sign = build_action_mirror_spec(angle_size)
+    for i in range(n_joint_blocks):
+        start = i * angle_size
+        perm[start:start + angle_size] = start + joint_perm
+        sign[start:start + angle_size] = joint_sign
 
-    # q(0:14) and dq(14:28) are identical across all layouts
-    _apply_14d_block(0)
-    _apply_14d_block(14)
-
-    off = 28
-    if resolved == 'autonomous_65':
-        _apply_14d_block(off)
-        off += 14
-
-    # Gyro pseudo-vector (wx, wy, wz) -> (-wx, +wy, -wz)
-    sign[off + 0] = -1.0
-    sign[off + 2] = -1.0
-    # Projected gravity polar vector (gx, gy, gz) -> (+gx, -gy, +gz)
-    sign[off + 4] = -1.0
+    off = n_joint_blocks * angle_size
+    # Gyro is an axial vector; projected gravity is a polar vector.
+    sign[[off, off + 2, off + 4]] = -1.0
     off += 6
-
-    if resolved == 'unified_49' or (action_size == 9 and resolved.startswith('unified')):
-        # Paired 5D tendons invariant; 4D yaw negated
-        for i in range(5, 9):
-            sign[off + i] = -1.0
-        off += 9
-    else:
-        _apply_14d_block(off)
-        off += 14
-
-    if resolved.startswith('unified'):
-        # 3D mode one-hot invariant
-        off += 3
-
-    # Trailing 3D command [vx, wz, stop] -> [+vx, -wz, +stop]
-    if off + 3 != f:
-        raise ValueError(f'Layout {resolved!r} offset mismatch: expected {f}, reached {off + 3}')
-    sign[off + 1] = -1.0
-
-    return torch.tensor(perm, dtype=torch.long), torch.tensor(sign, dtype=torch.float32)
+    prev_perm, prev_sign = build_action_mirror_spec(prev_size)
+    perm[off:off + prev_size] = off + prev_perm
+    sign[off:off + prev_size] = prev_sign
+    sign[off + prev_size + mode_size + 1] = -1.0  # Commanded yaw rate.
+    return perm, sign
 
 
 def build_action_mirror_spec(action_size: int) -> tuple[torch.Tensor, torch.Tensor]:
-    """Build exact y -> -y action reflection involution ``K_g`` (``K_g^{-1} = K_g``)."""
+    """Swap independent left/right tendons and negate every inter-segment yaw."""
     a = int(action_size)
-    if a == 14:
-        perm = list(_PAIR_SWAP_10) + [10, 11, 12, 13]
-        sign = [1.0] * 10 + [-1.0] * 4
-    elif a == 9:
-        perm = list(range(9))
-        sign = [1.0] * 5 + [-1.0] * 4
+    perm = torch.arange(a, dtype=torch.long)
+    sign = torch.ones(a, dtype=torch.float32)
+    if a == 9:  # Legacy five-segment paired tendon policy.
+        sign[5:] = -1.0
     else:
-        raise ValueError(f'Unsupported action_size={a}; expected 14 (independent_10d) or 9 (paired_5d).')
-    return torch.tensor(perm, dtype=torch.long), torch.tensor(sign, dtype=torch.float32)
+        segments, remainder = divmod(a + 1, 3)
+        if remainder or segments < 2:
+            raise ValueError(f'Unsupported action_size={a} for independent tendon/yaw reflection.')
+        n_tendons = 2 * segments
+        perm[:n_tendons] = perm[:n_tendons].view(-1, 2).flip(-1).reshape(-1)
+        sign[n_tendons:] = -1.0
+    return perm, sign
 
 
 def build_est_mirror_spec(est_size: int = 7) -> torch.Tensor:

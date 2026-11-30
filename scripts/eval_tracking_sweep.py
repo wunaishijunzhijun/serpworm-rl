@@ -29,7 +29,7 @@ if str(SRC) not in sys.path:
 from serpworm.config import DomainRandConfig, HardwareConfig
 from serpworm.envs.autonomous_env import AutonomousPhaseEnv, AutonomousTaskConfig
 from serpworm.rl.him_dreamwaq import GroupEquivariantPolicyWrapper
-from serpworm.rl.models import ProprioceptiveEstimatorActorCritic
+from serpworm.rl.world_model import build_autonomous_model_from_ckpt
 
 
 def build_steady_tracks() -> list[dict]:
@@ -85,15 +85,7 @@ def load_ckpt_and_model(ckpt_path: Path, device: str):
     t_fields = {f.name for f in dc_fields(AutonomousTaskConfig)}
     td = {k: v for k, v in ckpt['task'].items() if k in t_fields}
 
-    model = ProprioceptiveEstimatorActorCritic(
-        frame_size=int(ckpt['frame_size']),
-        history_len=int(ckpt['history_len']),
-        privileged_size=int(ckpt['privileged_size']),
-        est_size=int(ckpt.get('est_size', 7)),
-        action_size=int(ckpt['action_size']),
-    ).to(device)
-    model.load_state_dict(ckpt['model'])
-    model.eval()
+    model = build_autonomous_model_from_ckpt(ckpt, device=device)
     return ckpt, hw, td, model
 
 
@@ -108,8 +100,9 @@ def make_env(hw: HardwareConfig, td: dict, n: int, episode_s: float, device: str
         task=task,
         dr=DomainRandConfig(enabled=False),
         device=device,
-        plate_solver=plate_solver if device == 'cuda' else 'segment_lu',
+        plate_solver=plate_solver if device.startswith('cuda') else 'segment_lu',
         noise=False,
+        lock_commands=True,
         forced_regime=0,  # open_hard
     )
     return env
@@ -127,7 +120,7 @@ def set_env_commands(env: AutonomousPhaseEnv, cmd_tensor: torch.Tensor, *, reset
 
 
 def compute_heading(env: AutonomousPhaseEnv) -> torch.Tensor:
-    head = env.c.x[:, 9, :2] - env.c.x[:, 0, :2]
+    head = env.c.x[:, env.n_plates - 1, :2] - env.c.x[:, 0, :2]
     return torch.atan2(head[:, 1], head[:, 0])
 
 
@@ -185,7 +178,7 @@ def run_steady_sweep(
     first_fail_step = np.full(n, -1, dtype=np.int32)
     fail_reasons: list[str | None] = [None] * n
 
-    com_xy_hist[0] = env.c.x[:, :10, :2].mean(dim=1).detach().cpu().numpy()
+    com_xy_hist[0] = env.c.x[:, :env.n_plates, :2].mean(dim=1).detach().cpu().numpy()
     heading_hist[0] = compute_heading(env).detach().cpu().numpy()
 
     for s in range(steps):
@@ -208,7 +201,7 @@ def run_steady_sweep(
         bvel = info['body_vel'].detach().cpu().numpy()
         fvel = info['filtered_vel'].detach().cpu().numpy()
         est_np = est_p.detach().cpu().numpy()
-        com_now = env.c.x[:, :10, :2].mean(dim=1).detach().cpu().numpy()
+        com_now = env.c.x[:, :env.n_plates, :2].mean(dim=1).detach().cpu().numpy()
         head_now = compute_heading(env).detach().cpu().numpy()
         yaw_now = info['yaw_rms_deg'].detach().cpu().numpy()
         slip_now = info['slip'].detach().cpu().numpy() * 1000.0
@@ -375,7 +368,7 @@ def run_dynamic_profile(
     first_fail_step: int | None = None
     fail_reason: str | None = None
 
-    com_xy[0] = env.c.x[0, :10, :2].mean(dim=0).detach().cpu().numpy()
+    com_xy[0] = env.c.x[0, :env.n_plates, :2].mean(dim=0).detach().cpu().numpy()
 
     def cmd_for_time(t_s: float) -> tuple[float, float, float]:
         for t0, t1, vx_m, wz_r, st in DYNAMIC_SEGMENTS:
@@ -430,7 +423,7 @@ def run_dynamic_profile(
         est_np = est_p[0].detach().cpu().numpy()
         est_vx[s] = float(est_np[0] * vx_scale_mm)
         est_wz[s] = float(est_np[2] * wz_scale)
-        com_xy[s + 1] = env.c.x[0, :10, :2].mean(dim=0).detach().cpu().numpy()
+        com_xy[s + 1] = env.c.x[0, :env.n_plates, :2].mean(dim=0).detach().cpu().numpy()
 
     # Segment-level steady metrics strictly on alive pre-failure steps
     seg_stats = []

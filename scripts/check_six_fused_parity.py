@@ -30,10 +30,13 @@ TOLERANCES = {
 }
 
 
-def make_env(urdf, solver, graph):
-    hardware = hardware_for_urdf(
-        urdf, base=HardwareConfig.v5_realistic(tendon_pairing='independent_10d', terrain='hard', ratchet_backlash_deg=10.0),
+def make_env(urdf, solver, graph, needle_clutch):
+    base = (
+        HardwareConfig.v9_needle_clutch(tendon_pairing='independent_10d', terrain='hard')
+        if needle_clutch else
+        HardwareConfig.v5_realistic(tendon_pairing='independent_10d', terrain='hard', ratchet_backlash_deg=10.0)
     )
+    hardware = hardware_for_urdf(urdf, base=base)
     hardware.strip_node_contact = True
     env = AutonomousPhaseEnv(
         n=len(CASES), hardware=hardware,
@@ -92,11 +95,11 @@ def sample(env, output):
     }
 
 
-def compare(urdf, steps):
+def compare(urdf, steps, needle_clutch=False):
     torch.set_num_threads(1)
-    ref = make_env(urdf, 'segment_lu', graph=True)
-    fused = make_env(urdf, 'fused_cuda', graph=True)
-    eager = make_env(urdf, 'fused_cuda', graph=False)
+    ref = make_env(urdf, 'segment_lu', graph=True, needle_clutch=needle_clutch)
+    fused = make_env(urdf, 'fused_cuda', graph=True, needle_clutch=needle_clutch)
+    eager = make_env(urdf, 'fused_cuda', graph=False, needle_clutch=needle_clutch)
     errors = {name: ref.c.tensor([0.0] * len(CASES)) for name in TOLERANCES}
     graph_errors = {name: err.clone() for name, err in errors.items()}
     peak_wall = 0.0
@@ -125,7 +128,7 @@ def compare(urdf, steps):
         peak_wheel = max(peak_wheel, x['wheel_support_n'].amax().item())
 
     return {
-        'steps': steps, 'tolerances': TOLERANCES, 'graph_atol': 1e-12,
+        'steps': steps, 'needle_clutch': needle_clutch, 'tolerances': TOLERANCES, 'graph_atol': 1e-12,
         'max_abs_error': {k: dict(zip(CASES, v.tolist())) for k, v in errors.items()},
         'max_graph_abs_error': {k: dict(zip(CASES, v.tolist())) for k, v in graph_errors.items()},
         'reference_peak_pipe_n': peak_wall, 'reference_peak_tension_n': peak_tension,
@@ -140,8 +143,9 @@ def main():
     parser.add_argument('--urdf', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--steps', type=int, default=30)
+    parser.add_argument('--needle-clutch', action='store_true', help='Use the v9 calibrated contact preset')
     args = parser.parse_args()
-    result = compare(args.urdf, args.steps)
+    result = compare(args.urdf, args.steps, args.needle_clutch)
     args.out.write_text(json.dumps(result, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     assert not result['physics_failed']
     assert result['release_servo_rad'] == 0.0
