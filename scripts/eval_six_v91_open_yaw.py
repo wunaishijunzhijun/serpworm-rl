@@ -134,7 +134,7 @@ def _dynamic_metrics(case: Case, motion: np.ndarray, cmds: np.ndarray, xy: np.nd
 
 def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, solver: str,
                   require_solver: bool, smoke: bool = False, long_diagnostic: bool = False,
-                  long_dynamic: bool = False) -> dict:
+                  long_dynamic: bool = False, archive_raw: bool = False, holdout_floor: bool = False) -> dict:
     ckpt = torch.load(path, map_location=device, weights_only=False)
     if ckpt['arch'] != 'flexwm' or ckpt['action_size'] != 17 or ckpt['frame_size'] != 77:
         raise ValueError('Expected the six-segment FlexWM experiment checkpoint')
@@ -163,6 +163,16 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     for lane, c in enumerate(suite):
         if c.ground is not None:
             env.c.ground_geom[lane] = env.c.x.new_tensor(c.ground)
+    floor_settings = None
+    if holdout_floor:
+        # Draw by case name so the same case receives the same floor in long and formal suites.
+        hard = terrain == 0
+        seeds = [int.from_bytes(hashlib.sha256(f'{seed}:{c.name}'.encode()).digest()[:8], 'little') for c in suite]
+        multipliers = env.c.x.new_tensor([np.random.default_rng(s).uniform(.90, 1.10) for s in seeds])
+        env.dr_mu_scale.copy_(torch.where(hard, multipliers, env.dr_mu_scale))
+        env._apply_terrain_ids(hard, terrain)
+        actual_mu = (env.base_wheel_mu*env.dr_mu_scale).clamp(.35, 1.25).cpu().tolist()
+        floor_settings = {c.name: float(mu) for c, mu in zip(suite, actual_mu) if c.terrain == 0}
     env.c.align_pose_to_ground(terrain != 0)
     schedule = lambda c, t: next(p[1:] for p in reversed(c.phases) if p[0] <= t + 1e-8)
     dt = env.policy_dt
@@ -176,6 +186,7 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     used_cmds = torch.full_like(cmds, torch.nan)
     angles = env.c.x.new_full((steps, n, 17), torch.nan)
     efforts = torch.full_like(angles, torch.nan)
+    raw_actions = torch.full_like(angles, torch.nan) if archive_raw else None
     estimate = env.c.x.new_full((steps, n, model.est_size), torch.nan)
     pose = env.c.x.new_empty((steps + 1, n, env.n_plates, 3))
     pose[0].copy_(env.c.x[:, :env.n_plates, :3])
@@ -208,6 +219,8 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
             pose[k + 1] = torch.where(alive[:, None, None], info['plate_xyz_m'], pose[k])
             angles[k, alive] = torch.cat((env.c.servo, env._geometry()[3]), dim=-1)[alive]
             efforts[k, alive] = env.prev_action[alive]
+            if raw_actions is not None:
+                raw_actions[k, alive] = act[alive].to(raw_actions.dtype)
             estimate[k, alive] = pred[alive].to(estimate.dtype)
     valid, motion, used, pose, angles, efforts, estimate, first_fail = (
         x.cpu().numpy() for x in (valid, motion, used_cmds, pose, angles, efforts, estimate, first_failure)
@@ -271,11 +284,15 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
                'stage': ckpt['stage'], 'seed': seed, 'plate_solver_actual': env.c.plate_solver,
                'reward_arm': 'B' if ckpt['reward'].get('open_yaw_tracking') else 'A', 'policy_dt_s': dt,
                'noise': False, 'long_diagnostic': long_diagnostic, 'steady_seconds': steady_seconds, 'results': rows}
+    if floor_settings is not None:
+        summary['heldout_hard_floor_wheel_mu'] = floor_settings
     out.mkdir(parents=True, exist_ok=True)
     (out/'open_summary.json').write_text(json.dumps(summary, indent=2, allow_nan=False), encoding='utf-8')
     np.savez_compressed(out/'open_traces.npz', track_names=[c.name for c in suite], plate_xyz_m=pose,
                         valid=valid, motion=motion, cmd_applied=used, angle_rad=angles, applied_actions=efforts,
-                        estimate=estimate, motion_channels=['vx_m_s','vy_m_s','wz_rad_s','power_w','slip_m_s','wall_n','clearance_m'], time_s=np.arange(1, steps+1)*dt)
+                        estimate=estimate, motion_channels=['vx_m_s','vy_m_s','wz_rad_s','power_w','slip_m_s','wall_n','clearance_m'],
+                        time_s=np.arange(1, steps+1)*dt,
+                        **({'raw_actions': raw_actions.cpu().numpy()} if raw_actions is not None else {}))
     return summary
 
 
@@ -288,6 +305,8 @@ def main():
     p.add_argument('--device', default='cuda')
     p.add_argument('--plate-solver', default='fused_cuda', choices=('fused_cuda', 'segment_lu'))
     p.add_argument('--require-plate-solver', action='store_true')
+    p.add_argument('--archive-raw', action='store_true', help='Also save the exact policy output before action mapping')
+    p.add_argument('--holdout-floor', action='store_true', help='Draw seeded hard-floor friction for final verification')
     p.add_argument('--smoke', action='store_true')
     p.add_argument('--long-diagnostic', action='store_true', help='40 s hard-floor checkpoint trend; skip pipe suite')
     p.add_argument('--long-dynamic', action='store_true', help='Also run both 30 s reversal and stop profiles in long replay')
@@ -300,7 +319,7 @@ def main():
         p.error('CAD URDF hash does not match the experiment protocol')
     s = evaluate_open(a.checkpoint, a.out, urdf, seed=a.seed, device=a.device, solver=a.plate_solver,
                       require_solver=a.require_plate_solver, smoke=a.smoke, long_diagnostic=a.long_diagnostic,
-                      long_dynamic=a.long_dynamic)
+                      long_dynamic=a.long_dynamic, archive_raw=a.archive_raw, holdout_floor=a.holdout_floor)
     if not (a.smoke or a.long_diagnostic):
         for label, pipe_set, offset in (('pipe_standard', STANDARD_PIPES, None), ('pipe_offset_minus20', OFFSET_PIPES, -20),
                                        ('pipe_offset_plus20', OFFSET_PIPES, 20)):
