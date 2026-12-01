@@ -164,7 +164,11 @@ def compute_risk_targets(
     w_n = (wall_mean_n / 4.0).clamp(0.0, 1.0)
     s_n = (slip_m_s / 0.08).clamp(0.0, 1.0)
     c_r = ((0.0065 - clearance_m) / 0.0045).clamp(0.0, 1.0)
-    return torch.stack((w_n, s_n, c_r), dim=-1).float()
+    measured = torch.stack((wall_mean_n, slip_m_s, clearance_m), dim=-1)
+    normalized = torch.stack((w_n, s_n, c_r), dim=-1).float()
+    # At a numerical physics guard, some terminal channels are unmeasurable.
+    # Keep an explicit missing target, never infer safe (or severe) risk for it.
+    return normalized.masked_fill(~torch.isfinite(measured), torch.nan)
 
 
 def extract_valid_sequence_chunks(
@@ -1000,13 +1004,15 @@ class ProprioWorldModelActorCritic(nn.Module):
 
     def _weighted_risk_loss(self, pred: torch.Tensor, tgt: torch.Tensor) -> torch.Tensor:
         """Spike-weighted + asymmetric under-prediction SmoothL1 loss on 3D safety risks."""
+        observed = torch.isfinite(tgt)
+        tgt = torch.where(observed, tgt, 0.0)
         elem = F.smooth_l1_loss(pred, tgt, beta=0.10, reduction='none')
         w = 1.0 + float(self.cfg.risk_spike_alpha) * tgt
         if self.cfg.risk_underpred_alpha > 0.0 and pred.shape[-1] == 3:
             under = (pred < tgt).to(dtype=pred.dtype)
             ch_mask = pred.new_tensor([1.0, 0.0, 1.0])
             w = w * (1.0 + float(self.cfg.risk_underpred_alpha) * under * ch_mask)
-        return (elem * w).mean(dim=-1)
+        return torch.where(observed, elem * w, 0.0).sum(dim=-1) / observed.sum(dim=-1).clamp_min(1)
 
     def compute_world_model_losses(
         self,
@@ -1104,33 +1110,31 @@ class ProprioWorldModelActorCritic(nn.Module):
 
         # 5. Spike-weighted, failure-inclusive 3D safety risk supervision (wall force, slip, clearance)
         fut_risk_tgt: torch.Tensor | None = None
-        risk_step_w = step_w
-        risk_w_sum = w_sum
         risk_valid = valid
         if next_risk_targets is not None:
             fut_risk_tgt = next_risk_targets.float()
-            risk_step_w = step_w_term
-            risk_w_sum = w_term_sum
             risk_valid = valid_term
-            if risk_targets is not None and risk_targets.shape[1] == kp1:
-                risk0_loss = self._weighted_risk_loss(risk0.float(), risk_targets[:, 0].float()).mean()
-            else:
-                risk0_loss = torch.zeros((), device=device, dtype=torch.float32)
-            fut_risk_per = self._weighted_risk_loss(imag.risk_seq.float(), fut_risk_tgt)
-            fut_risk_loss = 0.25 * risk0_loss + (fut_risk_per * risk_step_w).sum() / risk_w_sum
         elif risk_targets is not None:
             if risk_targets.shape[1] == kp1:
-                risk0_loss = self._weighted_risk_loss(risk0.float(), risk_targets[:, 0].float()).mean()
                 fut_risk_tgt = risk_targets[:, 1:].float()
             elif risk_targets.shape[1] == k_steps:
-                risk0_loss = torch.zeros((), device=device, dtype=torch.float32)
                 fut_risk_tgt = risk_targets.float()
             else:
                 raise ValueError(f'Expected risk_targets.shape[1] in ({k_steps}, {kp1}), got {risk_targets.shape[1]}')
+        fut_risk_loss = torch.zeros((), device=device, dtype=torch.float32)
+        if fut_risk_tgt is not None:
+            # Valid terminal channels still teach the model impending contact or low
+            # clearance; only unavailable channels (and wholly missing rows) drop out.
+            risk_valid = risk_valid * torch.isfinite(fut_risk_tgt).any(-1)
+            risk_step_w = risk_valid * discounts[None, :]
+            risk_w_sum = risk_step_w.sum().clamp_min(1.0)
             fut_risk_per = self._weighted_risk_loss(imag.risk_seq.float(), fut_risk_tgt)
-            fut_risk_loss = 0.25 * risk0_loss + (fut_risk_per * risk_step_w).sum() / risk_w_sum
-        else:
-            fut_risk_loss = torch.zeros((), device=device, dtype=torch.float32)
+            fut_risk_loss = (fut_risk_per * risk_step_w).sum() / risk_w_sum
+            if risk_targets is not None and risk_targets.shape[1] == kp1:
+                risk0_tgt = risk_targets[:, 0].float()
+                observed0 = torch.isfinite(risk0_tgt).any(-1)
+                risk0_per = self._weighted_risk_loss(risk0.float(), risk0_tgt)
+                fut_risk_loss = fut_risk_loss + 0.25 * risk0_per.sum() / observed0.sum().clamp_min(1)
 
         # 6. Multi-step reward supervision (failure-inclusive via step_w_term)
         if rew_targets is not None:
@@ -1233,15 +1237,15 @@ class ProprioWorldModelActorCritic(nn.Module):
                 (imag_cl_eval.est_seq.float()[:, -1, 0] - est_targets[:, -1, 0].float()).abs() * valid[:, -1]
             ).sum() / valid_per_k[-1]
             if fut_risk_tgt is not None:
-                r_err = (imag.risk_seq.float() - fut_risk_tgt).abs()  # [M, K, R]
-                vm3 = risk_valid.unsqueeze(-1).expand_as(r_err)
-                spike_mask = (fut_risk_tgt >= 0.30) & (vm3 > 0.5)
+                observed = torch.isfinite(fut_risk_tgt) & (risk_valid.unsqueeze(-1) > 0.5)
+                r_err = torch.where(observed, (imag.risk_seq.float() - fut_risk_tgt).abs(), 0.0)
+                spike_mask = observed & (fut_risk_tgt >= 0.30)
                 risk_spike_mae = (
                     r_err[spike_mask].mean()
                     if bool(spike_mask.any())
                     else torch.zeros((), device=device, dtype=torch.float32)
                 )
-                clr_mae = (r_err[..., 2] * risk_valid).sum() / risk_valid.sum().clamp_min(1.0)
+                clr_mae = r_err[..., 2].sum() / observed[..., 2].sum().clamp_min(1)
             else:
                 risk_spike_mae = torch.zeros((), device=device, dtype=torch.float32)
                 clr_mae = torch.zeros((), device=device, dtype=torch.float32)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from contextlib import nullcontext
 from dataclasses import asdict, dataclass, field
+import json
 import math
 from pathlib import Path
 import time
@@ -269,6 +270,9 @@ def train_autonomous(
             for key in ('open_yaw_tau_s', 'open_yaw_huber_rad_s', 'open_yaw_loss_scale_rad_s'):
                 if saved_reward.get(key) != getattr(cfg.reward, key):
                     raise ValueError(f'--resume cannot change {key}')
+        bad = [key for key, value in ckpt['model'].items() if not bool(torch.isfinite(value).all())]
+        if bad:
+            raise ValueError(f'--resume checkpoint has non-finite model tensors, including {bad[:5]}')
         model.load_state_dict(ckpt['model'])
         if 'optimizer' in ckpt:
             optimizer.load_state_dict(ckpt['optimizer'])
@@ -411,6 +415,7 @@ def train_autonomous(
         min_strip_z_roll = 1.0
         guard_totals = torch.zeros(len(guard_names), device=device, dtype=torch.long)
         invalid_telemetry = torch.zeros((), device=device, dtype=torch.long)
+        invalid_risk_values = torch.zeros((), device=device, dtype=torch.long)
         regime_samples = torch.zeros(len(task_names), device=device, dtype=torch.long)
         open_yaw_samples = torch.zeros((), device=device, dtype=torch.long)
 
@@ -447,6 +452,7 @@ def train_autonomous(
                     mu_buf[t] = det_act
                     risk_buf[t] = cur_risk
                     next_risk = compute_risk_targets(info['wall_mean_n'], info['slip'], info['clearance'])
+                    invalid_risk_values.add_((~torch.isfinite(next_risk)).sum())
                     next_risk_buf[t] = next_risk
                     cur_risk = torch.where((term | trunc)[:, None], 0.0, next_risk)
                 rew_buf[t] = rew
@@ -793,7 +799,7 @@ def train_autonomous(
                         )
                     wm_optimizer.zero_grad(set_to_none=True)
                     wm_loss.backward()
-                    nn.utils.clip_grad_norm_(wm_params, cfg.max_grad_norm)
+                    nn.utils.clip_grad_norm_(wm_params, cfg.max_grad_norm, error_if_nonfinite=True)
                     wm_optimizer.step()
                     model.update_ema_target(momentum=ema_m)
                     wm_acc.add_(torch.stack((
@@ -894,6 +900,7 @@ def train_autonomous(
             'guards': total_guards,
             'guard_breakdown': guard_counts,
             'invalid_telemetry_steps': int(invalid_telemetry.item()),
+            'unavailable_world_model_risk_values': int(invalid_risk_values.item()),
             'task_sample_counts': dict(zip(task_names, regime_samples.tolist())),
             'open_yaw_eligible_samples': int(open_yaw_samples.item()),
             'open_yaw_replacement_enabled': cfg.reward.open_yaw_tracking,
@@ -947,6 +954,8 @@ def train_autonomous(
             flush=True,
         )
 
+        # Do not replace the last usable checkpoint with an update whose metrics failed validation.
+        json.dumps(rec, allow_nan=False)
         save_v6_checkpoint(out / 'latest.pt', model, optimizer, cfg, rollout, total_samples, env.stage, rec, wm_optimizer=wm_optimizer)
         if mean_rew > best_reward:
             best_reward = mean_rew

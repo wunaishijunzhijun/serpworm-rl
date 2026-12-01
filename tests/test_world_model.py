@@ -652,3 +652,30 @@ def test_v91_cl_vx_mae_logged_during_zero_cl_warmup():
     assert float(metrics['cl_loss'].item()) == 0.0
     assert torch.isfinite(metrics['cl_vx_mae_kend'])
     assert float(metrics['cl_vx_mae_kend'].item()) > 0.01
+
+
+def test_v91_unobservable_terminal_risk_does_not_poison_world_update():
+    torch.manual_seed(613)
+    model = ProprioWorldModelActorCritic(frame_size=65, history_len=16, privileged_size=108)
+    terminal_risk = compute_risk_targets(torch.tensor([float('nan'), 4.0]),
+                                         torch.tensor([float('inf'), float('nan')]),
+                                         torch.tensor([0.002, float('nan')]))
+    assert torch.equal(torch.isfinite(terminal_risk), torch.tensor([[False, False, True], [True, False, False]]))
+    target = torch.zeros(2, 3, 3)
+    target[:, 1] = terminal_risk
+    target[:, 2] = torch.nan
+    live = torch.tensor([[1., 0., 0.], [1., 0., 0.]])
+    terminal = torch.tensor([[1., 1., 0.], [1., 1., 0.]])
+    reward = torch.tensor([[0., -3., 0.], [0., -3., 0.]])
+    obs = torch.randn(2, 4, 16, 65)
+    act = torch.randn(2, 3, 14).tanh()
+    est = torch.randn(2, 4, 7)
+    loss, m = model.compute_world_model_losses(obs, act, est, rew_targets=reward, valid_mask=live,
+                                               valid_incl_term=terminal, next_risk_targets=target)
+    assert torch.isfinite(loss) and all(torch.isfinite(v) for v in m.values())
+    assert m['fut_risk_loss'] > 0 and m['fut_rew_loss'] > 0
+    loss.backward()
+    assert all(torch.isfinite(p.grad).all() for p in model.parameters() if p.grad is not None)
+    pred = torch.full((2, 3), 0.2, requires_grad=True)
+    model._weighted_risk_loss(pred, terminal_risk).sum().backward()
+    assert torch.equal(pred.grad == 0, ~torch.isfinite(terminal_risk))
