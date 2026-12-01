@@ -40,7 +40,9 @@ def plot_flexwm_1s(bench_dir: Path, out_png: Path) -> None:
     cl_wf = np.array([r['cl_wall_force_mae_n'] for r in rows], dtype=np.float64)
     pers_wf = np.array([r['persist_wall_force_mae_n'] for r in rows], dtype=np.float64)
 
-    plt.rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei', 'DejaVu Sans']
+    plt.rcParams['font.sans-serif'] = [
+        'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans CJK JP', 'SimHei', 'DejaVu Sans',
+    ]
     plt.rcParams['axes.unicode_minus'] = False
 
     # Morandi pastel scientific palette
