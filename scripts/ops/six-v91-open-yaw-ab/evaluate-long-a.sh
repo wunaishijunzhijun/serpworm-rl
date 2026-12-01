@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
+cd "${SERPWORM_EVAL_SOURCE:-$(dirname "${BASH_SOURCE[0]}")/../../..}"
 run=$(realpath -e "${1:?existing A/B run required}")
 P=${PYTHON:-python}
 : "${URDF:?point URDF at the validated model}"
@@ -29,7 +29,8 @@ run_video_cases() {
     printf 'ok\n' > "$dest/finished"
   fi
 }
-for round in 150 250 400 600; do
+read -ra rounds <<< "${AB_LONG_ROUNDS:-150 250 400 600}"
+for round in "${rounds[@]}"; do
   if (( round <= 250 )); then
     samples=$(( round*196608 ))
     model="$run/A/checkpoints/samples_$samples.pt"

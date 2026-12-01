@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render matched, real-time A/B replays from independent evaluation traces."""
+"""Render real-time single or matched A/B replays from independent evaluation traces."""
 from __future__ import annotations
 
 import argparse
@@ -55,8 +55,9 @@ def load(folder: Path, group: str, track: str) -> Replay:
         raise ValueError('Replay requires the 12 plates of the six-segment CAD body')
     if not all(np.isfinite(x).all() for x in (body, cmd, motion)):
         raise ValueError(f'Invalid data in valid prefix for {track}')
-    if group == 'open' and 'dynamic' not in row:
-        time = time[:round(meta.get('steady_seconds',20.0) / meta['policy_dt_s'])+1]
+    if group == 'open':
+        seconds = 30.0 if 'dynamic' in row else meta.get('steady_seconds', 20.0)
+        time = time[:round(seconds/meta['policy_dt_s'])+1]
     return Replay(time, body, motion, cmd, row, {k: meta[k] for k in ('cumulative_samples', 'seed')}, pipe)
 
 
@@ -69,27 +70,33 @@ def pipe_points(pipe: np.ndarray | None) -> np.ndarray:
     return np.array([np.fromstring(g.attrib['pos'], sep=' ')[:2] for g in xml.findall('geom')]).reshape(-1, 2)
 
 
-def render(a: Replay, b: Replay, track: str, out: Path) -> None:
-    if a.meta != b.meta or not np.array_equal(a.time, b.time):
-        raise ValueError('Replay requires matched sample count, evaluation seed and frame timing')
-    if not np.array_equal(a.body[0], b.body[0]):
-        raise ValueError('Starting plate layouts differ')
-    if not np.array_equal(a.pipe, b.pipe):
-        raise ValueError('Pipe geometry differs')
+def render(replays: dict[str, Replay], track: str, out: Path) -> None:
+    a, *remaining = replays.values()
+    for b in remaining:
+        if a.meta != b.meta or not np.array_equal(a.time, b.time):
+            raise ValueError('Replay requires matched sample count, evaluation seed and frame timing')
+        if not np.array_equal(a.body[0], b.body[0]):
+            raise ValueError('Starting plate layouts differ')
+        if not np.array_equal(a.pipe, b.pipe):
+            raise ValueError('Pipe geometry differs')
+        shared_steps = min(len(a.cmd), len(b.cmd))
+        if a.pipe is None and not np.array_equal(a.cmd[:shared_steps], b.cmd[:shared_steps]):
+            raise ValueError('Applied commands differ in the shared valid prefix')
     if len(a.time) < 2:
         raise ValueError('Empty replay clock')
     dt = a.time[1]
     if not np.allclose(np.diff(a.time), dt):
         raise ValueError('Nonuniform replay clock')
     guide = pipe_points(a.pipe)
-    xy = np.concatenate((a.body[..., :2].reshape(-1, 2), b.body[..., :2].reshape(-1, 2), guide))
+    xy = np.concatenate([r.body[..., :2].reshape(-1, 2) for r in replays.values()] + [guide])
     lo, hi = xy.min(axis=0)-.08, xy.max(axis=0)+.08
-    fig = plt.figure(figsize=(10.4, 5.8), layout='constrained')
-    grid = fig.add_gridspec(3, 2, height_ratios=(3, 1, 1))
+    columns = len(replays)
+    fig = plt.figure(figsize=(10.4 if columns==2 else 8.4, 5.8), layout='constrained')
+    grid = fig.add_gridspec(3, columns, height_ratios=(3, 1, 1))
     title = fig.suptitle('')
     state = []
     colors = ('#157d86', '#ae631b')
-    for col, (r, color) in enumerate(zip((a,b), colors)):
+    for col, ((label, r), color) in enumerate(zip(replays.items(), colors)):
         ax = fig.add_subplot(grid[0, col])
         ax.set(xlim=(lo[0],hi[0]), ylim=(lo[1],hi[1]), xlabel='World X (m)', ylabel='World Y (m)')
         ax.set_aspect('equal', adjustable='box')
@@ -104,12 +111,12 @@ def render(a: Replay, b: Replay, track: str, out: Path) -> None:
         head, = ax.plot([], [], 'o', color='#a92a32', ms=4)
         status = ax.set_title('', loc='left', fontsize=9)
         markers = []
-        for j, (label, scale) in enumerate((('Forward (mm/s)',1000), ('Yaw (rad/s)',1))):
+        for j, (channel, scale) in enumerate((('Forward (mm/s)',1000), ('Yaw (rad/s)',1))):
             chart = fig.add_subplot(grid[j+1, col])
-            fixed = np.concatenate((a.cmd[:,j], b.cmd[:,j], a.motion[:,j], b.motion[:,j]))*scale
+            fixed = np.concatenate([series[:,j] for case in replays.values() for series in (case.cmd,case.motion)])*scale
             lo_v, hi_v = min(0.,fixed.min(initial=0.)), max(0.,fixed.max(initial=0.))
             pad = .06*max(hi_v-lo_v,1. if j==0 else .03)
-            chart.set(xlim=(0, r.time[-1]), ylim=(lo_v-pad,hi_v+pad), ylabel=label)
+            chart.set(xlim=(0, r.time[-1]), ylim=(lo_v-pad,hi_v+pad), ylabel=channel)
             ts = r.time[1:len(r.motion)+1]
             if len(ts):
                 chart.step(np.r_[0.,ts], np.r_[r.cmd[:1,j],r.cmd[:,j]]*scale,
@@ -121,11 +128,11 @@ def render(a: Replay, b: Replay, track: str, out: Path) -> None:
             if j == 0 and col == 0 and len(ts):
                 chart.legend(loc='best', fontsize=7, ncols=2)
             markers.append(chart.axvline(0,color='0.15',lw=1))
-        state.append((r, path, spine, segments, head, markers, status))
+        state.append((label, r, path, spine, segments, head, markers, status))
 
     def update(frame: int):
-        title.set_text(f'{track}  |  {a.meta["cumulative_samples"]:,} samples each  |  t = {a.time[frame]:.1f} s')
-        for arm, (r, path, spine, segments, head, markers, status) in zip('AB', state):
+        title.set_text(f'{track}  |  {a.meta["cumulative_samples"]:,} samples  |  t = {a.time[frame]:.1f} s')
+        for label, r, path, spine, segments, head, markers, status in state:
             k = min(frame, len(r.body)-1)
             pts = r.body[k,:,:2]
             path.set_data(*r.body[:k+1,:,:2].mean(axis=1).T)
@@ -146,25 +153,30 @@ def render(a: Replay, b: Replay, track: str, out: Path) -> None:
                     note = '  |  Distance failed'
                 if frame > k:
                     note += f'  |  Held at {r.time[k]:.1f} s'
-            status.set_text(arm + note)
+            status.set_text(label + note)
 
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
         movie = animation.FuncAnimation(fig, update, frames=len(a.time), interval=dt*1000)
         if out.suffix == '.mp4':
-            writer = animation.FFMpegWriter(fps=1/dt, codec='h264', extra_args=['-pix_fmt', 'yuv420p'])
+            writer = animation.FFMpegWriter(fps=1/dt, codec='h264', extra_args=['-threads', '1', '-pix_fmt', 'yuv420p'])
         elif out.suffix == '.gif':
             writer = animation.PillowWriter(fps=1/dt)
         else:
             raise ValueError('Output must be .mp4 or .gif')
-        movie.save(out, writer=writer, dpi=100)
+        temp = out.with_stem(out.stem + '.partial')
+        movie.save(temp, writer=writer, dpi=100)
+        temp.replace(out)
     finally:
         plt.close(fig)
 
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('pair', type=Path, help='A/B evaluation directory containing A and B')
+    p.add_argument('pair', type=Path, help='Trace directory, or the parent of the A and B trace directories')
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument('--single', metavar='LABEL', help='Render one replay')
+    mode.add_argument('--peer', type=Path, help='Render A from the supplied directory and B from this directory')
     p.add_argument('--group', default='open', choices=('open','pipe_standard','pipe_offset_minus20','pipe_offset_plus20'))
     p.add_argument('--track', required=True)
     p.add_argument('--out', required=True, type=Path)
@@ -172,7 +184,13 @@ def main() -> None:
     args = p.parse_args()
     if args.ffmpeg:
         matplotlib.rcParams['animation.ffmpeg_path'] = str(args.ffmpeg.resolve(strict=True))
-    render(*(load(args.pair / arm,args.group,args.track) for arm in 'AB'),args.track,args.out)
+    if args.single:
+        replays = {args.single: load(args.pair, args.group, args.track)}
+    elif args.peer:
+        replays = {arm: load(folder, args.group, args.track) for arm, folder in zip('AB', (args.pair, args.peer))}
+    else:
+        replays = {arm: load(args.pair / arm, args.group, args.track) for arm in 'AB'}
+    render(replays,args.track,args.out)
 
 
 if __name__ == '__main__':

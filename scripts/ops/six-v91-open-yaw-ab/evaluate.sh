@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PYTHON and URDF must point to the same environment and model used for training.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
+cd "${SERPWORM_EVAL_SOURCE:-$(dirname "${BASH_SOURCE[0]}")/../../..}"
 run=$(realpath -e "${1:?A/B run directory required}")
 P=${PYTHON:-python}
 : "${URDF:?set URDF to the validated six-segment CAD model}"
@@ -10,7 +10,8 @@ export MAX_JOBS=${MAX_JOBS:-4} OMP_NUM_THREADS=1 PYTHONPATH="$PWD/src${PYTHONPAT
 mkdir -p "$run/evaluation"
 exec 9>"$run/evaluation/launcher.lock"
 flock -n 9 || { echo 'An evaluator already holds this run lock' >&2; exit 1; }
-for target in 9830400 29491200 49152000; do
+read -ra targets <<< "${AB_FORMAL_SAMPLES:-9830400 29491200 49152000}"
+for target in "${targets[@]}"; do
   stage="$run/evaluation/samples_$target"
   mkdir -p "$stage"
   [[ ! -s "$stage/paired.json" ]] || continue

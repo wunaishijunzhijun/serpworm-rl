@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only 15-minute A baseline poll; safe across SSH disconnects."""
+"""Read-only A baseline poll; safe across SSH disconnects."""
 import argparse
 from datetime import datetime
 import json
@@ -47,11 +47,14 @@ def poll(run: Path):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("run",type=Path)
+    p.add_argument("--interval-seconds",type=int,default=900)
     args=p.parse_args()
+    if args.interval_seconds <= 0:
+        p.error("--interval-seconds must be positive")
     while True:
         try:
             if poll(args.run):
                 break
         except Exception as exc:
             print(json.dumps({"time":datetime.now().astimezone().isoformat(),"error":str(exc)}),flush=True)
-        time.sleep(900)
+        time.sleep(args.interval_seconds)
