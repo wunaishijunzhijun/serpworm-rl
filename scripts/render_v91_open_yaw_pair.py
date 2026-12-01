@@ -56,7 +56,7 @@ def load(folder: Path, group: str, track: str) -> Replay:
     if not all(np.isfinite(x).all() for x in (body, cmd, motion)):
         raise ValueError(f'Invalid data in valid prefix for {track}')
     if group == 'open' and 'dynamic' not in row:
-        time = time[:round(20.0 / meta['policy_dt_s'])+1]
+        time = time[:round(meta.get('steady_seconds',20.0) / meta['policy_dt_s'])+1]
     return Replay(time, body, motion, cmd, row, {k: meta[k] for k in ('cumulative_samples', 'seed')}, pipe)
 
 

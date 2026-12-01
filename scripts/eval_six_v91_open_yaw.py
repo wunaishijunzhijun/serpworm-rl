@@ -133,14 +133,20 @@ def _dynamic_metrics(case: Case, motion: np.ndarray, cmds: np.ndarray, xy: np.nd
 
 
 def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, solver: str,
-                  require_solver: bool, smoke: bool = False) -> dict:
+                  require_solver: bool, smoke: bool = False, long_diagnostic: bool = False) -> dict:
     ckpt = torch.load(path, map_location=device, weights_only=False)
     if ckpt['arch'] != 'flexwm' or ckpt['action_size'] != 17 or ckpt['frame_size'] != 77:
         raise ValueError('Expected the six-segment FlexWM experiment checkpoint')
     hw = HardwareConfig(**ckpt['hardware'])
     hw.mechanical_urdf = str(urdf)
     suite = cases(smoke=smoke)
-    seconds = 1.2 if smoke else 30.0
+    if long_diagnostic:
+        if smoke:
+            raise ValueError('Smoke and long-trajectory diagnostic are separate modes')
+        suite = tuple(c for c in suite if c.terrain == 0 and len(c.phases)==1 and
+                      (c.phases[0][2]==0 or (c.phases[0][1]==.10 and 0 < abs(c.phases[0][2]) <= .10)))
+    seconds = 1.2 if smoke else 40.0 if long_diagnostic else 30.0
+    steady_seconds = seconds if long_diagnostic else 20.0
     td = dict(ckpt['task'], episode_seconds=seconds + 5.0, command_switch_s=1e6)
     task = AutonomousTaskConfig(**td)
     n = len(suite)
@@ -171,7 +177,7 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     estimate = env.c.x.new_full((steps, n, model.est_size), torch.nan)
     pose = env.c.x.new_empty((steps + 1, n, env.n_plates, 3))
     pose[0].copy_(env.c.x[:, :env.n_plates, :3])
-    lane_steps = torch.tensor([steps if smoke or len(c.phases) > 1 else round(20.0/dt) for c in suite], device=device)
+    lane_steps = torch.tensor([steps if smoke or len(c.phases) > 1 else round(steady_seconds/dt) for c in suite], device=device)
     alive = torch.ones(n, device=device, dtype=torch.bool)
     valid = torch.zeros((steps, n), device=device, dtype=torch.bool)
     first_failure = torch.full((n,), -1, device=device, dtype=torch.long)
@@ -209,7 +215,7 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     for i, c in enumerate(suite):
         nvalid = int(valid[:, i].sum())
         dynamic = len(c.phases) > 1
-        expected = min(steps, round((seconds if dynamic or smoke else 20.0) / dt))
+        expected = min(steps, round((seconds if dynamic or smoke else steady_seconds) / dt))
         guard = 0 <= first_fail[i] < expected
         end = min(expected, nvalid)
         start = min(end, 0 if smoke else round(6.0 / dt))
@@ -233,6 +239,15 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
             row['body_forward_mm'] = body_forward_mm
             if not wz:
                 row.update(_first_metre(forward, lateral, heading))
+            if long_diagnostic:
+                residual_deg = np.degrees(dt*np.cumsum(motion[:end,i,2]-used[:end,i,1]))
+                row.update(final_heading_change_deg=float(heading[-1]),
+                           final_heading_error_deg=float(residual_deg[-1]) if len(residual_deg) else None,
+                           max_abs_heading_error_deg=float(np.abs(residual_deg).max()) if len(residual_deg) else None)
+                if not wz:
+                    two = _first_metre(forward/2.,lateral,heading)
+                    row.update(reached_2m=two['reached_1m'], max_abs_drift_first_2m_mm=two['max_abs_drift_first_1m_mm'],
+                               heading_at_2m_deg=two['heading_at_1m_deg'])
             enough_distance = row['reached_1m'] if not wz else body_forward_mm >= 1000.
             if not smoke and not enough_distance:
                 row['failed'] = True
@@ -252,7 +267,7 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     summary = {'checkpoint': str(path), 'cumulative_samples': ckpt['samples'], 'rollout': ckpt['rollout'],
                'stage': ckpt['stage'], 'seed': seed, 'plate_solver_actual': env.c.plate_solver,
                'reward_arm': 'B' if ckpt['reward'].get('open_yaw_tracking') else 'A', 'policy_dt_s': dt,
-               'noise': False, 'results': rows}
+               'noise': False, 'long_diagnostic': long_diagnostic, 'steady_seconds': steady_seconds, 'results': rows}
     out.mkdir(parents=True, exist_ok=True)
     (out/'open_summary.json').write_text(json.dumps(summary, indent=2, allow_nan=False), encoding='utf-8')
     np.savez_compressed(out/'open_traces.npz', track_names=[c.name for c in suite], plate_xyz_m=pose,
@@ -271,14 +286,15 @@ def main():
     p.add_argument('--plate-solver', default='fused_cuda', choices=('fused_cuda', 'segment_lu'))
     p.add_argument('--require-plate-solver', action='store_true')
     p.add_argument('--smoke', action='store_true')
+    p.add_argument('--long-diagnostic', action='store_true', help='40 s hard-floor checkpoint trend; skip pipe suite')
     a = p.parse_args()
     torch.set_num_threads(1)
     urdf = a.urdf.resolve(strict=True)
     if hashlib.sha256(urdf.read_bytes()).hexdigest() != CAD_SHA256:
         p.error('CAD URDF hash does not match the experiment protocol')
     s = evaluate_open(a.checkpoint, a.out, urdf, seed=a.seed, device=a.device, solver=a.plate_solver,
-                      require_solver=a.require_plate_solver, smoke=a.smoke)
-    if not a.smoke:
+                      require_solver=a.require_plate_solver, smoke=a.smoke, long_diagnostic=a.long_diagnostic)
+    if not (a.smoke or a.long_diagnostic):
         for label, pipe_set, offset in (('pipe_standard', STANDARD_PIPES, None), ('pipe_offset_minus20', OFFSET_PIPES, -20),
                                        ('pipe_offset_plus20', OFFSET_PIPES, 20)):
             evaluate_autonomous_v6(a.checkpoint, a.out/label, seconds=36.0, plate_solver=a.plate_solver,
