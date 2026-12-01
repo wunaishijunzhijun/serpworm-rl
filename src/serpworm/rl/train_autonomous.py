@@ -60,6 +60,7 @@ class AutonomousTrainConfig:
     horizon: int = 48
     rollouts: int = 200
     target_samples: int | None = None
+    entropy_schedule_samples: int | None = None
     curriculum_samples_per_update: int | None = None
     epochs: int = 5
     minibatches: int = 24
@@ -384,10 +385,11 @@ def train_autonomous(
             best_stage = env.stage
             best_reward = -1e9
 
-        if cfg.target_samples is None:
+        entropy_horizon = cfg.entropy_schedule_samples or cfg.target_samples
+        if entropy_horizon is None:
             progress = (rollout - start_rollout - 1) / max(1, cfg.rollouts - 1)
         else:
-            progress = total_samples / max(1, cfg.target_samples - samples_per_update)
+            progress = total_samples / max(1, entropy_horizon - samples_per_update)
         progress = min(1.0, max(0.0, progress))
         ent_floor = 0.16 * cfg.entropy_coef
         ent_coef = ent_floor + 0.5 * (cfg.entropy_coef - ent_floor) * (1.0 + math.cos(math.pi * progress))
@@ -889,6 +891,7 @@ def train_autonomous(
             'peak_reserved_gib': round(torch.cuda.max_memory_reserved() / 2**30, 3) if device == 'cuda' else None,
             'kl': round(mean_kl, 5),
             'lr': current_lr,
+            'entropy_coef_actual': ent_coef,
             'entropy': round(mean_ent, 3),
             'std_mean': round(float(model.logstd.exp().mean().item()), 3),
             'est_loss': round(mean_el, 4),
@@ -975,6 +978,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p = argparse.ArgumentParser(description='SerpWorm-RL Mode-Free Pure-Proprioceptive Autonomous Phase-Transition Trainer (v6-v9.1)')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--resume', type=Path, default=None)
+    p.add_argument('--entropy-schedule-samples', type=int, default=None,
+                   help='Keep the original entropy decay horizon when extending an existing run')
     p.add_argument('--init-from', type=Path, default=None, help='Warm-start Actor+EstNet+Critic prefix from prior checkpoint')
     p.add_argument('--hardware-preset', choices=('v5_realistic', 'v9_needle_clutch'), default='v5_realistic',
                    help='Hardware physics profile (v5_realistic legacy vs v9_needle_clutch Option-1 calibrated)')
@@ -1110,6 +1115,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     reward = AutonomousRewardConfig(open_yaw_tracking=args.open_yaw_tracking)
     if args.work_weight is not None:
         reward.work_weight = float(args.work_weight)
+    if args.entropy_schedule_samples is not None and args.entropy_schedule_samples < 1:
+        p.error('--entropy-schedule-samples must be positive')
     cfg = AutonomousTrainConfig(
         hardware=hw, task=task, dr=dr, reward=reward,
         arch=args.arch, wm_horizon=args.wm_horizon, plan_horizon=args.plan_horizon,
@@ -1118,6 +1125,7 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
         wm_chunks=args.wm_chunks, wm_mb_size=args.wm_mb_size, wm_rec_coef=args.wm_rec_coef,
         envs=args.envs, horizon=args.horizon, epochs=args.epochs, minibatches=args.minibatches, rollouts=args.rollouts,
         target_samples=args.target_samples, curriculum_samples_per_update=args.curriculum_samples_per_update,
+        entropy_schedule_samples=args.entropy_schedule_samples,
         stage2_rollout=args.stage2_rollout, stage3_rollout=args.stage3_rollout,
         eval_every=args.eval_every, est_coef=args.est_coef,
         lr=args.lr, target_kl=args.target_kl, initial_std=args.initial_std, seed=args.seed,

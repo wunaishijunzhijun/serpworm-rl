@@ -133,7 +133,8 @@ def _dynamic_metrics(case: Case, motion: np.ndarray, cmds: np.ndarray, xy: np.nd
 
 
 def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, solver: str,
-                  require_solver: bool, smoke: bool = False, long_diagnostic: bool = False) -> dict:
+                  require_solver: bool, smoke: bool = False, long_diagnostic: bool = False,
+                  long_dynamic: bool = False) -> dict:
     ckpt = torch.load(path, map_location=device, weights_only=False)
     if ckpt['arch'] != 'flexwm' or ckpt['action_size'] != 17 or ckpt['frame_size'] != 77:
         raise ValueError('Expected the six-segment FlexWM experiment checkpoint')
@@ -143,8 +144,9 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     if long_diagnostic:
         if smoke:
             raise ValueError('Smoke and long-trajectory diagnostic are separate modes')
-        suite = tuple(c for c in suite if c.terrain == 0 and len(c.phases)==1 and
-                      (c.phases[0][2]==0 or (c.phases[0][1]==.10 and 0 < abs(c.phases[0][2]) <= .10)))
+        suite = tuple(c for c in suite if c.terrain == 0 and
+                      ((len(c.phases)>1 and long_dynamic) or (len(c.phases)==1 and
+                       (c.phases[0][2]==0 or (c.phases[0][1]==.10 and 0 < abs(c.phases[0][2]) <= .10)))))
     seconds = 1.2 if smoke else 40.0 if long_diagnostic else 30.0
     steady_seconds = seconds if long_diagnostic else 20.0
     td = dict(ckpt['task'], episode_seconds=seconds + 5.0, command_switch_s=1e6)
@@ -177,7 +179,8 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     estimate = env.c.x.new_full((steps, n, model.est_size), torch.nan)
     pose = env.c.x.new_empty((steps + 1, n, env.n_plates, 3))
     pose[0].copy_(env.c.x[:, :env.n_plates, :3])
-    lane_steps = torch.tensor([steps if smoke or len(c.phases) > 1 else round(steady_seconds/dt) for c in suite], device=device)
+    lane_steps = torch.tensor([steps if smoke else round((30.0 if len(c.phases)>1 else steady_seconds)/dt)
+                               for c in suite], device=device)
     alive = torch.ones(n, device=device, dtype=torch.bool)
     valid = torch.zeros((steps, n), device=device, dtype=torch.bool)
     first_failure = torch.full((n,), -1, device=device, dtype=torch.long)
@@ -215,7 +218,7 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     for i, c in enumerate(suite):
         nvalid = int(valid[:, i].sum())
         dynamic = len(c.phases) > 1
-        expected = min(steps, round((seconds if dynamic or smoke else steady_seconds) / dt))
+        expected = min(steps, round((seconds if smoke else 30.0 if dynamic else steady_seconds) / dt))
         guard = 0 <= first_fail[i] < expected
         end = min(expected, nvalid)
         start = min(end, 0 if smoke else round(6.0 / dt))
@@ -287,13 +290,17 @@ def main():
     p.add_argument('--require-plate-solver', action='store_true')
     p.add_argument('--smoke', action='store_true')
     p.add_argument('--long-diagnostic', action='store_true', help='40 s hard-floor checkpoint trend; skip pipe suite')
+    p.add_argument('--long-dynamic', action='store_true', help='Also run both 30 s reversal and stop profiles in long replay')
     a = p.parse_args()
+    if a.long_dynamic and not a.long_diagnostic:
+        p.error('--long-dynamic requires --long-diagnostic')
     torch.set_num_threads(1)
     urdf = a.urdf.resolve(strict=True)
     if hashlib.sha256(urdf.read_bytes()).hexdigest() != CAD_SHA256:
         p.error('CAD URDF hash does not match the experiment protocol')
     s = evaluate_open(a.checkpoint, a.out, urdf, seed=a.seed, device=a.device, solver=a.plate_solver,
-                      require_solver=a.require_plate_solver, smoke=a.smoke, long_diagnostic=a.long_diagnostic)
+                      require_solver=a.require_plate_solver, smoke=a.smoke, long_diagnostic=a.long_diagnostic,
+                      long_dynamic=a.long_dynamic)
     if not (a.smoke or a.long_diagnostic):
         for label, pipe_set, offset in (('pipe_standard', STANDARD_PIPES, None), ('pipe_offset_minus20', OFFSET_PIPES, -20),
                                        ('pipe_offset_plus20', OFFSET_PIPES, 20)):
