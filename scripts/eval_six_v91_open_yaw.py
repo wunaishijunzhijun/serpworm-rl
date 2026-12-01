@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import json
 from pathlib import Path
@@ -134,7 +134,8 @@ def _dynamic_metrics(case: Case, motion: np.ndarray, cmds: np.ndarray, xy: np.nd
 
 def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, solver: str,
                   require_solver: bool, smoke: bool = False, long_diagnostic: bool = False,
-                  long_dynamic: bool = False, archive_raw: bool = False, holdout_floor: bool = False) -> dict:
+                  long_dynamic: bool = False, archive_raw: bool = False, holdout_floor: bool = False,
+                  oracle_yaw_pair: bool = False, oracle_yaw_all: bool = False) -> dict:
     ckpt = torch.load(path, map_location=device, weights_only=False)
     if ckpt['arch'] != 'flexwm' or ckpt['action_size'] != 17 or ckpt['frame_size'] != 77:
         raise ValueError('Expected the six-segment FlexWM experiment checkpoint')
@@ -147,6 +148,12 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
         suite = tuple(c for c in suite if c.terrain == 0 and
                       ((len(c.phases)>1 and long_dynamic) or (len(c.phases)==1 and
                        (c.phases[0][2]==0 or (c.phases[0][1]==.10 and 0 < abs(c.phases[0][2]) <= .10)))))
+    nominal_cases = len(suite)
+    oracle = oracle_yaw_pair or oracle_yaw_all
+    if oracle and (not long_diagnostic or holdout_floor or ckpt['reward']['open_yaw_tracking']):
+        raise ValueError('The yaw-feature diagnostic requires the nominal long A suite')
+    if oracle_yaw_pair:
+        suite = suite + tuple(replace(c, name=f'oracle_{c.name}') for c in suite)
     seconds = 1.2 if smoke else 40.0 if long_diagnostic else 30.0
     steady_seconds = seconds if long_diagnostic else 20.0
     td = dict(ckpt['task'], episode_seconds=seconds + 5.0, command_switch_s=1e6)
@@ -158,6 +165,20 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     if require_solver and env.c.plate_solver != solver:
         raise RuntimeError(f'Required solver {solver}, got {env.c.plate_solver}')
     model = build_autonomous_model_from_ckpt(ckpt, device=device)
+    activate_oracle = False
+    if oracle:
+        original_input = model._actor_input_from_parts
+        yaw_fed = env.cmd.new_empty((n,))
+        replace_lanes = slice(nominal_cases if oracle_yaw_pair else 0, None)
+
+        def yaw_feature_input(ctx_enc, h, latent, est_pred, f_wm, raw_skip):
+            if activate_oracle:
+                est_pred = est_pred.clone()
+                est_pred[replace_lanes, 2] = env._build_est_target()[replace_lanes, 2]
+            yaw_fed.copy_(est_pred[:, 2])
+            return original_input(ctx_enc, h, latent, est_pred, f_wm, raw_skip)
+
+        model._actor_input_from_parts = yaw_feature_input
     terrain = torch.tensor([c.terrain for c in suite], device=device)
     env._apply_terrain_ids(terrain != 0, terrain)
     for lane, c in enumerate(suite):
@@ -188,6 +209,7 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     efforts = torch.full_like(angles, torch.nan)
     raw_actions = torch.full_like(angles, torch.nan) if archive_raw else None
     estimate = env.c.x.new_full((steps, n, model.est_size), torch.nan)
+    yaw_feature = env.c.x.new_full((steps, n), torch.nan) if oracle else None
     pose = env.c.x.new_empty((steps + 1, n, env.n_plates, 3))
     pose[0].copy_(env.c.x[:, :env.n_plates, :3])
     lane_steps = torch.tensor([steps if smoke else round((30.0 if len(c.phases)>1 else steady_seconds)/dt)
@@ -202,6 +224,7 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
         for k in range(steps):
             env.cmd.copy_(cmds[k])
             env.history[:, -1, -3:] = cmds[k] / cmds.new_tensor((vx_scale, wz_scale, 1.0))
+            activate_oracle = oracle and k >= round(6.0/dt)
             act, pred = model.action_with_estimate(env.history)
             _, _, _, _, term, trunc, _, _, info = env.step(act)
             alive &= k < lane_steps
@@ -222,6 +245,8 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
             if raw_actions is not None:
                 raw_actions[k, alive] = act[alive].to(raw_actions.dtype)
             estimate[k, alive] = pred[alive].to(estimate.dtype)
+            if yaw_feature is not None:
+                yaw_feature[k, alive] = yaw_fed[alive]
     valid, motion, used, pose, angles, efforts, estimate, first_fail = (
         x.cpu().numpy() for x in (valid, motion, used_cmds, pose, angles, efforts, estimate, first_failure)
     )
@@ -286,13 +311,23 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
                'noise': False, 'long_diagnostic': long_diagnostic, 'steady_seconds': steady_seconds, 'results': rows}
     if floor_settings is not None:
         summary['heldout_hard_floor_wheel_mu'] = floor_settings
+    if oracle_yaw_pair:
+        prefix = slice(None, round(6.0/dt)+1)
+        before = float(np.abs(pose[prefix, :nominal_cases]-pose[prefix, nominal_cases:]).max())
+        if before > 1e-7:
+            raise RuntimeError(f'Oracle pair diverged before the feature replacement: {before:g} m')
+        summary['oracle_yaw_pair'] = {'active_from_s': 6.0, 'before_max_plate_coordinate_difference_m': before,
+                                      'replaced_feature': 'current filtered whole-body yaw estimate, actor input only'}
+    if oracle_yaw_all:
+        summary['oracle_yaw_all'] = {'active_from_s': 6.0, 'replaced_feature': 'current filtered whole-body yaw estimate, actor input only'}
     out.mkdir(parents=True, exist_ok=True)
     (out/'open_summary.json').write_text(json.dumps(summary, indent=2, allow_nan=False), encoding='utf-8')
     np.savez_compressed(out/'open_traces.npz', track_names=[c.name for c in suite], plate_xyz_m=pose,
                         valid=valid, motion=motion, cmd_applied=used, angle_rad=angles, applied_actions=efforts,
                         estimate=estimate, motion_channels=['vx_m_s','vy_m_s','wz_rad_s','power_w','slip_m_s','wall_n','clearance_m'],
                         time_s=np.arange(1, steps+1)*dt,
-                        **({'raw_actions': raw_actions.cpu().numpy()} if raw_actions is not None else {}))
+                        **({'raw_actions': raw_actions.cpu().numpy()} if raw_actions is not None else {}),
+                        **({'actor_yaw_feature_normalized': yaw_feature.cpu().numpy()} if yaw_feature is not None else {}))
     return summary
 
 
@@ -307,6 +342,9 @@ def main():
     p.add_argument('--require-plate-solver', action='store_true')
     p.add_argument('--archive-raw', action='store_true', help='Also save the exact policy output before action mapping')
     p.add_argument('--holdout-floor', action='store_true', help='Draw seeded hard-floor friction for final verification')
+    oracle = p.add_mutually_exclusive_group()
+    oracle.add_argument('--oracle-yaw-pair', action='store_true', help='Pair a closed-loop yaw-feature replacement with native inference')
+    oracle.add_argument('--oracle-yaw-all', action='store_true', help='Run the replacement in the original nominal lane layout')
     p.add_argument('--smoke', action='store_true')
     p.add_argument('--long-diagnostic', action='store_true', help='40 s hard-floor checkpoint trend; skip pipe suite')
     p.add_argument('--long-dynamic', action='store_true', help='Also run both 30 s reversal and stop profiles in long replay')
@@ -319,7 +357,8 @@ def main():
         p.error('CAD URDF hash does not match the experiment protocol')
     s = evaluate_open(a.checkpoint, a.out, urdf, seed=a.seed, device=a.device, solver=a.plate_solver,
                       require_solver=a.require_plate_solver, smoke=a.smoke, long_diagnostic=a.long_diagnostic,
-                      long_dynamic=a.long_dynamic, archive_raw=a.archive_raw, holdout_floor=a.holdout_floor)
+                      long_dynamic=a.long_dynamic, archive_raw=a.archive_raw, holdout_floor=a.holdout_floor,
+                      oracle_yaw_pair=a.oracle_yaw_pair, oracle_yaw_all=a.oracle_yaw_all)
     if not (a.smoke or a.long_diagnostic):
         for label, pipe_set, offset in (('pipe_standard', STANDARD_PIPES, None), ('pipe_offset_minus20', OFFSET_PIPES, -20),
                                        ('pipe_offset_plus20', OFFSET_PIPES, 20)):
