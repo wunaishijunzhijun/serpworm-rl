@@ -65,6 +65,15 @@ def _rolling_mean(values: np.ndarray, width: int) -> np.ndarray:
     return np.convolve(values, np.ones(width) / width, mode='valid')
 
 
+def _first_confirmed_entry(ok: np.ndarray, window_steps: int, dwell_steps: int) -> int | None:
+    """Samples to the first qualifying entry; require subsequent continuous dwell."""
+    if len(ok) < dwell_steps:
+        return None
+    hits = np.flatnonzero(np.convolve(ok.astype(np.int32), np.ones(dwell_steps, dtype=np.int32),
+                                     mode='valid') == dwell_steps)
+    return int(hits[0]) + window_steps if len(hits) else None
+
+
 def _sample_metrics(sample: np.ndarray, command: np.ndarray) -> dict:
     if not len(sample):
         return {}
@@ -87,6 +96,7 @@ def _sample_metrics(sample: np.ndarray, command: np.ndarray) -> dict:
 def _dynamic_metrics(case: Case, motion: np.ndarray, cmds: np.ndarray, xy: np.ndarray, dt: float) -> list[dict]:
     out = []
     w = max(1, round(0.5 / dt))
+    dwell = w + 1  # timestamps of the first and last qualifying windows span 0.5 s
     for j, (t0, vx, wz, stop) in enumerate(case.phases):
         i0 = round(t0 / dt)
         i1 = round(case.phases[j+1][0] / dt) if j+1 < len(case.phases) else len(motion)
@@ -96,7 +106,8 @@ def _dynamic_metrics(case: Case, motion: np.ndarray, cmds: np.ndarray, xy: np.nd
         row = {
             'start_s': t0, 'valid_steps': len(sample), 'command_vx_mm_s': vx * 1000, 'command_wz_rad_s': wz,
             'stop': bool(stop), **(_sample_metrics(sample[-tail_steps:], command[-tail_steps:]) if tail_steps else {}),
-            'wz_response_s': None, 'vx_response_s': None, 'extra_signed_turn_deg': None, 'stop_path_mm': None,
+            'wz_response_s': None, 'vx_response_s': None, 'joint_response_s': None,
+            'extra_signed_turn_deg': None, 'stop_path_mm': None,
         }
         if len(sample):
             actual_wz = _rolling_mean(sample[:, 2], w)
@@ -109,12 +120,12 @@ def _dynamic_metrics(case: Case, motion: np.ndarray, cmds: np.ndarray, xy: np.nd
                 vx_ok = np.abs(actual_vx - vx) <= max(0.005, 0.15 * abs(vx))
                 wz_ok = np.abs(actual_wz - wz) <= max(0.010, 0.15 * abs(wz))
             for name, ok in (('vx_response_s', vx_ok), ('wz_response_s', wz_ok), ('joint_response_s', vx_ok & wz_ok)):
-                hits = np.flatnonzero(ok)
-                row[name] = float((hits[0] + w) * dt) if len(hits) else None
+                steps = _first_confirmed_entry(ok, w, dwell)
+                row[name] = float(steps * dt) if steps is not None else None
             if len(actual_wz):
                 row['yaw_overshoot_rad_s'] = float(max(0, ((actual_wz - wz) * np.sign(wz)).max())) if wz else float(np.abs(actual_wz).max())
-            hits = np.flatnonzero(wz_ok)
-            thru = hits[0] + w if len(hits) else len(sample)
+            steps = _first_confirmed_entry(wz_ok, w, dwell)
+            thru = steps if steps is not None else len(sample)
             row['extra_signed_turn_deg'] = float(np.degrees((sample[:thru, 2] - command[:thru, 1]).sum()*dt))
             row['extra_absolute_turn_deg'] = float(np.degrees(np.abs(sample[:thru, 2] - command[:thru, 1]).sum()*dt))
         out.append(row)

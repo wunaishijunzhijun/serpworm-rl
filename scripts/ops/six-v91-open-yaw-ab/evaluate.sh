@@ -32,6 +32,8 @@ for target in 9830400 29491200 49152000; do
       touch "$stage/$arm/finished"
     fi
   done
+  "$P" -u scripts/audit_v91_rollout_coverage.py "$run" "$target" --out "$stage/coverage.tmp.json"
+  mv "$stage/coverage.tmp.json" "$stage/coverage.json"
   "$P" -u scripts/compare_v91_open_yaw.py "$stage/A" "$stage/B" --out "$stage/paired.tmp.json"
   mv "$stage/paired.tmp.json" "$stage/paired.json"
 done
