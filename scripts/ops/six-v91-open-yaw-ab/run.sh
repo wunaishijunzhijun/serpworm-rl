@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Usage: PYTHON=/path/to/venv/bin/python URDF=/path/to/model.urdf run.sh RUN_DIR [SEED] [ENVS]
+# Set AB_TRAIN_ARM=A or B to run only that arm without changing experiment identity.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/../../.."
+cd "${AB_TRAIN_SOURCE_DIR:-$(dirname "${BASH_SOURCE[0]}")/../../..}"
 source_dir=$(pwd)
+case ${AB_TRAIN_ARM:-both} in
+  both) arms=(A B) ;;
+  A|B) arms=("$AB_TRAIN_ARM") ;;
+  *) echo 'AB_TRAIN_ARM must be A, B or both' >&2; exit 1 ;;
+esac
 P=${PYTHON:-python}
 seed=${2:-7}
 envs=${3:-4096}
@@ -34,7 +40,7 @@ fi
 printf '%s\n' "$identity" > "$run/identity.txt"
 
 for target in "${checkpoints[@]}"; do
-  for arm in A B; do
+  for arm in "${arms[@]}"; do
     d="$run/$arm"
     mkdir -p "$d/train" "$d/checkpoints"
     mark="$d/checkpoints/samples_$target.pt"
@@ -62,5 +68,7 @@ for target in "${checkpoints[@]}"; do
     mv "$mark.tmp" "$mark"
     (cd "$d/checkpoints"; sha256sum "$(basename "$mark")" > "$(basename "$mark").sha256")
   done
-  printf '%s\n' "$target" >> "$run/paired_milestones.txt"
+  if [[ -s "$run/A/checkpoints/samples_$target.pt.sha256" && -s "$run/B/checkpoints/samples_$target.pt.sha256" ]]; then
+    grep -Fxq "$target" "$run/paired_milestones.txt" 2>/dev/null || printf '%s\n' "$target" >> "$run/paired_milestones.txt"
+  fi
 done
