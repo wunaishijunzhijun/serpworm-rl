@@ -298,6 +298,8 @@ def evaluate_autonomous_v6(
     settle_ticks: int | None = None,
     mechanical_urdf: Path | None = None,
     action_group: str = 'all',
+    require_plate_solver: bool = False,
+    pipe_lateral_offset_mm: float | None = None,
 ) -> dict:
     """Evaluate any morphology recorded in an autonomous checkpoint."""
     if not math.isfinite(seconds) or seconds <= 0:
@@ -326,6 +328,12 @@ def evaluate_autonomous_v6(
     command_scale = min(1.0, float(task.vx_max_mm_s) / 175.0) if hw.wheel_clutch_drag_nm > 0.0 else 1.0
     tracks = tuple(replace(track, speed_mm_s=track.speed_mm_s * command_scale) for track in _tracks(use_v8, use_curved))
     cases = _select_tracks(tracks, track_names, forward_speed_mm_s)
+    if pipe_lateral_offset_mm is not None:
+        if not math.isfinite(pipe_lateral_offset_mm) or any(c.pipe is None for c in cases):
+            raise ValueError('A finite pipe offset requires analytical pipe tracks only.')
+        offset = pipe_lateral_offset_mm * 1e-3
+        cases = tuple(replace(c, name=f'{c.name}_pipe_offset_{pipe_lateral_offset_mm:+g}mm',
+                              pipe=[c.pipe[0], c.pipe[1] + offset, *c.pipe[2:]]) for c in cases)
     n = len(cases)
     steps = round(seconds / task.policy_dt_s)
     if steps < 1:
@@ -339,6 +347,8 @@ def evaluate_autonomous_v6(
         device=device, plate_solver=solver, noise=False, forced_regime=0, seed=seed,
         settle_ticks=settling, lock_commands=True,
     )
+    if require_plate_solver and env.c.plate_solver != solver:
+        raise RuntimeError(f'Required solver {solver}, got {env.c.plate_solver}')
     plates = env.c.P
     model = build_autonomous_model_from_ckpt(ckpt, device=device)
     if model.frame_size != env.frame_size or model.action_size != env.action_size:
@@ -383,6 +393,7 @@ def evaluate_autonomous_v6(
     est_targets = torch.full_like(estimates, torch.nan)
     alive = torch.ones(n, device=device, dtype=torch.bool)
     valid = torch.zeros((steps, n), device=device, dtype=torch.bool)
+    applied_commands = torch.full((steps, n, 3), torch.nan, dtype=torch.float64, device=device)
     entered = torch.zeros_like(valid)
     membership_left = torch.zeros_like(valid)
     first_failure = torch.full((n,), -1, device=device, dtype=torch.long)
@@ -410,6 +421,7 @@ def evaluate_autonomous_v6(
             first_failure[failed] = k
             alive &= ~failed
             valid[k] = alive
+            applied_commands[k, alive] = info['cmd_applied'][alive]
             entered[k] = info['in_pipe'] & alive
             membership_left[k] = info['post_pipe'] & alive
             x_rec[k + 1].copy_(torch.where(
@@ -514,6 +526,8 @@ def evaluate_autonomous_v6(
                 in_pipe_ratchet_lock_fraction=average('ratchet_lock_fraction', inp),
                 post_pipe_vx_mm_s=average('vx_mm_s', post),
                 post_pipe_yaw_deg=average('yaw_rms_deg', post),
+                post_pipe_wz_rad_s=average('wz_rad_s', post),
+                post_pipe_seconds=round(float(post.sum()) * task.policy_dt_s, 3),
                 phases={
                     key: _channel_ranges(yaw[:, i], length[:, i], selected)
                     for key, selected in (('pre_pipe', pre), ('in_pipe', inp), ('post_exit', post))
@@ -545,6 +559,8 @@ def evaluate_autonomous_v6(
         'seed': seed,
         'device': str(device),
         'plate_solver': env.c.plate_solver,
+        'pipe_lateral_offset_mm': pipe_lateral_offset_mm,
+        'cumulative_samples': int(ckpt.get('samples', 0)),
         'noise': False,
         'action_group': action_group,
         'exit_definition': 'All plate centers pass both apertures forward, all model nodes reach 5 mm past the outlet, and no guard fails.',
@@ -559,6 +575,7 @@ def evaluate_autonomous_v6(
             time_s=np.arange(1, steps + 1) * task.policy_dt_s,
             track_names=np.array([case.name for case in cases]),
             command=np.array([case.command for case in cases]),
+            cmd_applied=applied_commands.cpu().numpy(),
             pipe_cfg=np.array([case.pipe or make_off_pipe() for case in cases]),
             wall_cfg=np.array([case.wall or (0.0, 1e6, 1e6, -1e6, 0.0) for case in cases]),
             valid=valid_h, in_pipe=in_pipe_h, post_pipe=post_membership_h,
@@ -586,6 +603,8 @@ def main(argv=None) -> None:
     parser.add_argument('--curved', action=argparse.BooleanOptionalAction, default=None)
     parser.add_argument('--device')
     parser.add_argument('--plate-solver', choices=('segment_lu', 'fused_cuda'))
+    parser.add_argument('--require-plate-solver', action='store_true')
+    parser.add_argument('--pipe-lateral-offset-mm', type=float)
     parser.add_argument('--threads', type=int)
     parser.add_argument('--settle-ticks', type=int)
     parser.add_argument('--mechanical-urdf', type=Path, help='Path to the same URDF if it has moved since training')
@@ -601,6 +620,7 @@ def main(argv=None) -> None:
         device=args.device, plate_solver=args.plate_solver, track_names=args.tracks, seed=args.seed,
         forward_speed_mm_s=args.forward_speed_mm_s, settle_ticks=args.settle_ticks,
         mechanical_urdf=args.mechanical_urdf, action_group=args.action_group,
+        require_plate_solver=args.require_plate_solver, pipe_lateral_offset_mm=args.pipe_lateral_offset_mm,
     )
     print(json.dumps(res, indent=2))
 
