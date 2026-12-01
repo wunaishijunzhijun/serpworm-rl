@@ -2,6 +2,7 @@
 """Reproduce the archived R558 fixed actions and intervene on target channels only."""
 import argparse
 from dataclasses import fields
+import inspect
 import json
 from pathlib import Path
 from statistics import mean
@@ -20,6 +21,31 @@ def allowed(cls, values):
     return {f.name: values[f.name] for f in fields(cls) if f.name in values}
 
 
+def capture_reward_terms():
+    """Expose local components of the archived reward without changing its return value."""
+    from serpworm.envs import autonomous_env as env_module
+    fn = env_module.autonomous_phase_reward
+    source = inspect.getsource(fn)
+    needle = "    return total, terms"
+    assert source.count(needle)==1
+    detail = """
+    terms = {
+        'forward': policy_dt*r_vx, 'yaw': policy_dt*r_wz, 'lateral': policy_dt*r_vy,
+        'wall': policy_dt*r_wall, 'slip': policy_dt*r_slip, 'posture': policy_dt*r_posture,
+        'clearance_barrier': policy_dt*r_barrier, 'shock': policy_dt*r_shock,
+        'actuator_limit': policy_dt*r_edge, 'joint_mean_yaw': policy_dt*r_sym,
+        'action_rate': -policy_dt*rate_w*action_rate_sq.clamp_max(6.0),
+        'action_acceleration': -policy_dt*acc_w*action_acc_sq.clamp_max(6.0),
+        'electrical_work': -policy_dt*cfg.work_weight*work_rate.clamp_max(cfg.work_clamp_w),
+        'alive': policy_dt*r_alive,
+    }
+"""
+    namespace = dict(fn.__globals__)
+    exec(compile(source.replace(needle, detail+needle),fn.__code__.co_filename,"exec"),namespace)
+    env_module.autonomous_phase_reward = namespace[fn.__name__]
+    return env_module.AutonomousRewardConfig
+
+
 @torch.no_grad()
 def run(args):
     torch.set_num_threads(1)
@@ -29,6 +55,14 @@ def run(args):
     task = AutonomousTaskConfig(**(allowed(AutonomousTaskConfig, ck["task"]) |
                                    {"episode_seconds": 31., "command_switch_s": 1e6}))
     assert task.action_mode == "delta"
+    extra = {}
+    reward_gamma = None
+    if args.score_full_reward:
+        cls = capture_reward_terms()
+        assert set(ck["reward"]) <= {f.name for f in fields(cls)}
+        extra["reward_config"] = cls(**ck["reward"])
+        profile = json.loads(args.score_full_reward.read_text())
+        reward_gamma = float(profile["train"]["gamma"])
     with np.load(args.reference) as z:
         lane = z["track_names"].tolist().index("hard_140_native")
         old_valid = z["valid"][:,lane]
@@ -49,7 +83,7 @@ def run(args):
     n = len(NAMES)
     env = AutonomousPhaseEnv(n=n,hardware=hw,task=task,dr=DomainRandConfig(enabled=False),device="cuda",
                              plate_solver="fused_cuda",noise=False,forced_regime=0,seed=41,lock_commands=True,
-                             settle_ticks=int(ck["settle_ticks"]))
+                             settle_ticks=int(ck["settle_ticks"]),**extra)
     assert env.c.plate_solver=="fused_cuda"
     assert env.c.implicit_contact, "The wheel probe is defined for the archived implicit-contact path"
     diag = hasattr(env.c,"replay_wheel_impulse")
@@ -66,6 +100,8 @@ def run(args):
     raw_t = env.cmd.new_tensor(raw)
     alive = torch.ones(n,device="cuda",dtype=torch.bool)
     failed = [None]*n
+    scores = []
+    components = []
     for i, base in enumerate(actions):
         aim=base.repeat(n,1)
         aim[1]=base[perm]*sign
@@ -75,7 +111,11 @@ def run(args):
         delta[4]=raw_t[i]
         if diag:
             env.c.replay_wheel_impulse.zero_()
-        _,_,_,_,term,trunc,_,_,info=env.step(delta)
+        _,_,_,reward,term,trunc,_,_,info=env.step(delta)
+        if reward_gamma is not None:
+            parts=env.last_reward_terms
+            scores.append(reward.cpu().numpy())
+            components.append(torch.stack(tuple(parts.values()),dim=-1).cpu().numpy())
         for j in (alive & (term | trunc)).nonzero().flatten().tolist():
             failed[j]={"time_s":(i+1)*dt,"reasons":[k for k,v in env.last_guard_reasons.items() if bool(v[j])]}
         alive &= ~(term | trunc)
@@ -90,6 +130,12 @@ def run(args):
             print(f"{i+1}/260 fixed target steps",flush=True)
     pose, valid, body, applied, aims = map(np.asarray,(poses,valid,body,applied,aims))
     impulse=np.asarray(wheel) if diag else None
+    if reward_gamma is not None:
+        scores = np.asarray(scores,dtype=np.float64)
+        components = np.asarray(components,dtype=np.float64)
+        terms = list(env.last_reward_terms)
+        np.testing.assert_allclose(components.sum(-1)[valid],scores[valid],atol=1e-7,rtol=0)
+        discounts = reward_gamma ** np.arange(len(scores))
     reference_fwd, reference_lat, reference_yaw=_world_trajectory(old)
     # Result for a causal intervention is unusable unless its untouched control matches the archived event.
     max_plate_error_m=float(np.linalg.norm(pose[:,0]-old,axis=-1).max())
@@ -113,6 +159,16 @@ def run(args):
             row |= dict(total_applied_wheel_yaw_impulse_about_plate_center_nms=float(w[...,3].sum()),
                         wheel_yaw_impulse_nms=w[...,3].tolist(),
                         wheel_world_force_impulse_ns=w[...,:3].tolist())
+        if reward_gamma is not None:
+            # Include the actual terminal penalty (if any), never the reset episode.
+            end = k + (failed[j] is not None)
+            row["score"] = dict(
+                actual_total=float(scores[:end,j].sum()),
+                discounted_total=float(discounts[:end]@scores[:end,j]),
+                valid_component_sums=dict(zip(terms,components[:k,j].sum(axis=0).tolist())),
+                discounted_valid_components=dict(zip(terms,(discounts[:k]@components[:k,j]).tolist())),
+                terminal_reward=float(scores[k,j]) if end>k else None,
+            )
         rows.append(row)
     args.out.mkdir(parents=True,exist_ok=True)
     summary=dict(rollout=558,solver=env.c.plate_solver,seed=41,command=cmd.tolist(),reproduced=bool(reproduce),
@@ -122,6 +178,10 @@ def run(args):
                  contact_diagnostic=("Explicit wheel wrench integrated at each physics substep, about instantaneous mean of plates. "
                                      "Includes wheel tangential and normal forces and applied couple; excludes implicit tangent correction "
                                      "and non-wheel contacts." if diag else None), results=rows)
+    if reward_gamma is not None:
+        summary["reward_discount"] = reward_gamma
+        summary["maximum_valid_component_reconstruction_error"] = float(np.abs(components.sum(-1)-scores)[valid].max())
+        np.savez_compressed(args.out/"reward_traces.npz",names=NAMES,terms=terms,reward=scores,components=components,valid=valid)
     (args.out/"summary.json").write_text(json.dumps(summary,indent=2,allow_nan=False))
     np.savez_compressed(args.out/"traces.npz",names=NAMES,poses=pose,body_vel=body,valid=valid,
                         target=aims,applied=applied,archived_poses=old, wheel_impulse=impulse if diag else np.zeros(0),
@@ -136,4 +196,5 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for name in ("checkpoint","reference","urdf","out"):
         p.add_argument("--"+name,required=True,type=Path)
+    p.add_argument("--score-full-reward",type=Path,metavar="TRAIN_CONFIG_JSON")
     run(p.parse_args())
