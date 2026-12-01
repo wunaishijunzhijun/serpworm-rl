@@ -22,6 +22,8 @@ for target in 9830400 29491200 49152000; do
     fi
     sleep 20
   done
+  "$P" -u scripts/audit_v91_checkpoint_pair.py "$run" "$target" --out "$stage/checkpoints.tmp.json"
+  mv "$stage/checkpoints.tmp.json" "$stage/checkpoints.json"
   for arm in A B; do
     ckpt="$run/$arm/checkpoints/$mark"
     (cd "$(dirname "$ckpt")"; sha256sum -c "$(basename "$ckpt").sha256")
