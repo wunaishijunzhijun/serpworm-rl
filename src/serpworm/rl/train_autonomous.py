@@ -15,6 +15,9 @@ from serpworm.config import DomainRandConfig, HardwareConfig
 from serpworm.envs.autonomous_env import (
     AutonomousPhaseEnv,
     AutonomousTaskConfig,
+    REGIME_NAMES,
+    REGIME_NAMES_V7,
+    REGIME_NAMES_V8,
     autonomous_action_mirror,
     mirror_autonomous_batch,
 )
@@ -259,6 +262,13 @@ def train_autonomous(
     if resume is not None:
         ckpt = torch.load(resume, map_location=device, weights_only=False)
         _validate_checkpoint_arch(ckpt, cfg.arch.lower(), '--resume')
+        saved_reward = ckpt.get('reward') or {}
+        if bool(saved_reward.get('open_yaw_tracking', False)) != cfg.reward.open_yaw_tracking:
+            raise ValueError('--resume cannot change the open-yaw reward experiment arm')
+        if cfg.reward.open_yaw_tracking:
+            for key in ('open_yaw_tau_s', 'open_yaw_huber_rad_s', 'open_yaw_loss_scale_rad_s'):
+                if saved_reward.get(key) != getattr(cfg.reward, key):
+                    raise ValueError(f'--resume cannot change {key}')
         model.load_state_dict(ckpt['model'])
         if 'optimizer' in ckpt:
             optimizer.load_state_dict(ckpt['optimizer'])
@@ -311,6 +321,8 @@ def train_autonomous(
     })
 
     H, N = cfg.horizon, cfg.envs
+    task_names = REGIME_NAMES_V8 if cfg.task.diverse_v8 else REGIME_NAMES_V7 if cfg.task.curved_pipes else REGIME_NAMES
+    sample_ones = torch.ones(N, device=device, dtype=torch.long)
     obs_buf = torch.empty((H, N, env.history_len, env.frame_size), device=device, dtype=torch.float32)
     priv_buf = torch.empty((H, N, env.privileged_size), device=device, dtype=torch.float32)
     est_buf = torch.empty((H, N, env.est_size), device=device, dtype=torch.float32)
@@ -399,6 +411,8 @@ def train_autonomous(
         min_strip_z_roll = 1.0
         guard_totals = torch.zeros(len(guard_names), device=device, dtype=torch.long)
         invalid_telemetry = torch.zeros((), device=device, dtype=torch.long)
+        regime_samples = torch.zeros(len(task_names), device=device, dtype=torch.long)
+        open_yaw_samples = torch.zeros((), device=device, dtype=torch.long)
 
         with torch.no_grad():
             for t in range(H):
@@ -450,7 +464,9 @@ def train_autonomous(
                 finite_telemetry = torch.isfinite(telemetry).all(0)
                 invalid_telemetry.add_((~finite_telemetry).sum())
                 valid = ~term & finite_telemetry
-                moving = (info['cmd'][:, 2] < 0.5) & valid
+                moving = (info['cmd_applied'][:, 2] < 0.5) & valid
+                regime_samples.scatter_add_(0, info['regime_id'], sample_ones)
+                open_yaw_samples.add_((info['open_yaw_eligible'] & ~term).sum())
                 in_pipe = info['in_pipe']
                 on_soil = (info['terrain_id'] == 2) & (~in_pipe)
                 if cfg.task.diverse_v8:
@@ -852,6 +868,8 @@ def train_autonomous(
                     'ratchet_lock_pct': round(brl[bi] / bc[bi], 1) if has_rlock else None,
                 }
 
+        if cfg.require_plate_solver and env.c.plate_solver != cfg.plate_solver:
+            raise RuntimeError(f'Required plate solver {cfg.plate_solver}, got {env.c.plate_solver}')
         rec: dict = {
             'rollout': rollout,
             'samples': total_samples,
@@ -876,6 +894,11 @@ def train_autonomous(
             'guards': total_guards,
             'guard_breakdown': guard_counts,
             'invalid_telemetry_steps': int(invalid_telemetry.item()),
+            'task_sample_counts': dict(zip(task_names, regime_samples.tolist())),
+            'open_yaw_eligible_samples': int(open_yaw_samples.item()),
+            'open_yaw_replacement_enabled': cfg.reward.open_yaw_tracking,
+            'open_yaw_replacement_fraction': float(open_yaw_samples.item() / samples_per_update) if cfg.reward.open_yaw_tracking else 0.0,
+            'plate_solver_actual': env.c.plate_solver,
             'regimes': regimes,
         }
         if is_flexwm and isinstance(model, ProprioWorldModelActorCritic) and moe_usage_acc is not None:
@@ -978,6 +1001,7 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p.add_argument('--settle-ticks', type=int, default=120, help='Number of 50 Hz sensor ticks to settle the neutral pose')
     p.add_argument('--forced-regime', type=int, default=None, help='Use one configured training regime (0 is open hard ground)')
     p.add_argument('--lock-commands', action='store_true', help='Keep each episode’s initial command through its full duration')
+    p.add_argument('--open-yaw-tracking', action='store_true', help='Use symmetric open-terrain yaw tracking (A/B arm B)')
     p.add_argument('--straight-cross-track-weight', type=float, default=0.0, help='Reward cost per second for 50 mm cross-track error on straight open-terrain commands')
     p.add_argument('--straight-heading-weight', type=float, default=0.0, help='Reward cost per second for 10 degrees of heading error on straight open-terrain commands')
     p.add_argument('--curved-probs', type=str, default=None, help='Comma-separated 6 regime probabilities for --curved-pipes')
@@ -1074,7 +1098,7 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
         if len(vp) != 10:
             raise ValueError('--v8-probs expects 10 comma-separated floats')
         task.diverse_v8_probs = vp
-    reward = AutonomousRewardConfig()
+    reward = AutonomousRewardConfig(open_yaw_tracking=args.open_yaw_tracking)
     if args.work_weight is not None:
         reward.work_weight = float(args.work_weight)
     cfg = AutonomousTrainConfig(

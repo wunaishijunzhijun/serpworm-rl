@@ -374,6 +374,12 @@ class AutonomousRewardConfig:
     alive_bonus: float = 0.05
     failure_penalty: float = 3.0
 
+    # Paired open-terrain tracking experiment; disabled for legacy checkpoints/configs.
+    open_yaw_tracking: bool = False
+    open_yaw_tau_s: float = 0.60
+    open_yaw_huber_rad_s: float = 0.007
+    open_yaw_loss_scale_rad_s: float = 0.13
+
 
 def autonomous_phase_reward(
     velocity: torch.Tensor,          # [B, 3]: short-window filtered (vx, vy, wz)
@@ -396,6 +402,7 @@ def autonomous_phase_reward(
     edge_sat_sq: torch.Tensor | None = None,
     long_mean_yaw_sq: torch.Tensor | None = None,
     free_heading: torch.Tensor | None = None,
+    open_yaw: tuple[torch.Tensor, torch.Tensor] | None = None,  # (task mask, filtered signed residual in rad/s)
     yaw_angle_sq: torch.Tensor | None = None,
     stop_tendon_sq: torch.Tensor | None = None,
     policy_dt: float = 0.1,
@@ -461,6 +468,15 @@ def autonomous_phase_reward(
         - stop_act_pen
         - stop_posture_pen
     )
+    open_yaw_mask = None
+    if open_yaw is not None:
+        open_yaw_mask, open_yaw_residual = open_yaw
+        open_yaw_mask = open_yaw_mask & ~is_stop
+        move_score = torch.where(
+            open_yaw_mask,
+            cfg.vx_track_weight * vx_track_move + cfg.vx_progress_weight * vx_progress - cfg.vx_overshoot_weight * vx_overshoot,
+            move_score,
+        )
     r_vx = torch.where(is_stop, stop_score, move_score)
 
     # 2. Yaw steering & heading tracking (relaxed when blindly navigating curved/right-angle pipes!)
@@ -478,6 +494,14 @@ def autonomous_phase_reward(
         r_wz = torch.where(is_stop, zeros, torch.where(free_heading, cfg.wz_track_weight * progress_gate, r_wz_raw))
     else:
         r_wz = torch.where(is_stop, zeros, r_wz_raw)
+
+    if open_yaw_mask is not None:
+        # Huber in rad/s (quadratic near zero, linear for larger errors). An exact
+        # match has the old tracking score ceiling, without a progress multiplier.
+        ae = open_yaw_residual.abs()
+        beta = cfg.open_yaw_huber_rad_s
+        loss = torch.where(ae <= beta, 0.5 * ae.square() / beta, ae - 0.5 * beta)
+        r_wz = torch.where(open_yaw_mask, cfg.wz_track_weight * (1.0 - loss / cfg.open_yaw_loss_scale_rad_s), r_wz)
 
     # 3. Lateral drift & quadratic pipe-wall impact penalty
     # Straight pipes keep strict 2.5 N penalty; curved/L-duct pipes (free_heading) permit glancing wall guidance!

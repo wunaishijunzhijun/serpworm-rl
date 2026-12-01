@@ -330,6 +330,13 @@ class AutonomousPhaseEnv:
         self.long_filtered_vel = torch.zeros((self.n, 3), device=self.device, dtype=self.dtype)
         self.long_mean_yaw = torch.zeros_like(self.yaw_targets)
         self.last_body_vel = torch.zeros((self.n, 3), device=self.device, dtype=self.dtype)
+        self.open_yaw_error = torch.zeros(self.n, device=self.device, dtype=self.dtype)
+        if self.reward_config.open_yaw_tracking:
+            scales = (self.reward_config.open_yaw_tau_s, self.reward_config.open_yaw_huber_rad_s,
+                      self.reward_config.open_yaw_loss_scale_rad_s)
+            if any(not math.isfinite(v) or v <= 0 for v in scales):
+                raise ValueError('Open yaw tracking requires positive finite time and error scales')
+            self.open_yaw_alpha = -math.expm1(-self.policy_dt / self.reward_config.open_yaw_tau_s)
         self.last_clearance = torch.full((self.n,), 0.03, device=self.device, dtype=self.dtype)
         self.wall_ema = torch.zeros(self.n, device=self.device, dtype=self.dtype)
         self.wall_signed_ema = torch.zeros(self.n, device=self.device, dtype=self.dtype)
@@ -1267,6 +1274,7 @@ class AutonomousPhaseEnv:
         in_pipe0 = self._in_pipe_mask(self.c.x[:, :self.n_plates])
         self.last_in_pipe.copy_(torch.where(mask, in_pipe0, self.last_in_pipe))
         self.last_min_strip_z.copy_(torch.where(mask, 0.05, self.last_min_strip_z))
+        self.open_yaw_error.masked_fill_(mask, 0.0)
         self.step_count.copy_(torch.where(mask, 0, self.step_count))
         if self.straight_reference_pos is not None:
             self.straight_reference_cmd.masked_fill_(mask[:, None], float('nan'))
@@ -1285,14 +1293,14 @@ class AutonomousPhaseEnv:
         self.history.copy_(torch.where(mask[:, None, None], frame[:, None, :], self.history))
         return self.history.clone(), self._build_privileged(x, R), self._build_est_target()
 
-    def _straight_line_penalty(self, before: torch.Tensor, after: torch.Tensor) -> torch.Tensor:
+    def _straight_line_penalty(self, before: torch.Tensor, after: torch.Tensor, command: torch.Tensor) -> torch.Tensor:
         """Track the start pose of each straight command on open terrain in the reward only."""
-        changed = (self.cmd != self.straight_reference_cmd).any(-1)
+        changed = (command != self.straight_reference_cmd).any(-1)
         start_axis = before[:, -1, :2] - before[:, 0, :2]
         start_axis = start_axis / start_axis.norm(dim=-1, keepdim=True).clamp_min(1e-9)
         self.straight_reference_pos.copy_(torch.where(changed[:, None], before[..., :2].mean(1), self.straight_reference_pos))
         self.straight_reference_axis.copy_(torch.where(changed[:, None], start_axis, self.straight_reference_axis))
-        self.straight_reference_cmd.copy_(self.cmd)
+        self.straight_reference_cmd.copy_(command)
 
         axis = self.straight_reference_axis
         offset = after[..., :2].mean(1) - self.straight_reference_pos
@@ -1303,12 +1311,17 @@ class AutonomousPhaseEnv:
             self.task.straight_cross_track_weight * (cross_track / 0.05).square().clamp_max(4.0)
             + self.task.straight_heading_weight * (heading_error / math.radians(10.0)).square().clamp_max(4.0)
         )
-        straight = (self.cmd[:, 0] > 0.0) & (self.cmd[:, 1].abs() < 1e-3) & (self.cmd[:, 2] < 0.5)
+        straight = (command[:, 0] > 0.0) & (command[:, 1].abs() < 1e-3) & (command[:, 2] < 0.5)
         return torch.where(straight & ~self._is_pipe_regime(), cost * self.policy_dt, 0.0)
 
     @torch.no_grad()
     def step(self, action: torch.Tensor):
         c = self.c
+        # Exit and periodic transitions may change the instruction for the next action.
+        cmd_applied = self.cmd.clone()
+        terrain_applied = self.terrain_id.clone()
+        pipe_task = self._is_pipe_regime()
+        open_yaw_eligible = ~pipe_task & (cmd_applied[:, 2] <= 0.5)
         x0 = c.x[:, :self.n_plates, :3].clone()
         old_servo_tgt = self.servo_targets.clone()
         old_yaw_tgt = self.yaw_targets.clone()
@@ -1419,7 +1432,7 @@ class AutonomousPhaseEnv:
         in_pipe_now = self._in_pipe_mask(x)
         self.last_in_pipe.copy_(in_pipe_now)
         self.has_entered_pipe.logical_or_(in_pipe_now)
-        just_exited = self.has_entered_pipe & (~in_pipe_now) & (~self.has_exited_pipe) & self._is_pipe_regime()
+        just_exited = self.has_entered_pipe & (~in_pipe_now) & (~self.has_exited_pipe) & pipe_task
         if bool(just_exited.any()):
             self.has_exited_pipe.logical_or_(just_exited)
             # Pipe exits enter soft soil / gravel / grass or fast open hard floor!
@@ -1494,8 +1507,16 @@ class AutonomousPhaseEnv:
         if bool(free_heading.any()):
             vel_for_rew = self.filtered_vel.clone()
             vel_for_rew[:, 0] = torch.where(free_heading, self.filtered_v_arc, self.filtered_vel[:, 0])
+        open_yaw = None
+        if self.reward_config.open_yaw_tracking:
+            signed_error = self.last_body_vel[:, 2] - cmd_applied[:, 1]
+            active = open_yaw_eligible & ~failed & torch.isfinite(signed_error)
+            self.open_yaw_error.copy_(torch.where(
+                active, self.open_yaw_error + self.open_yaw_alpha * (signed_error - self.open_yaw_error), 0.0,
+            ))
+            open_yaw = (open_yaw_eligible, self.open_yaw_error)
         reward, terms = autonomous_phase_reward(
-            vel_for_rew, self.cmd, wall_max, wall_mean,
+            vel_for_rew, cmd_applied, wall_max, wall_mean,
             rate_sq, acc_sq, slip, work / self.policy_dt,
             clearance, yaw_act, ten_act, failed,
             long_velocity=self.long_filtered_vel,
@@ -1505,6 +1526,7 @@ class AutonomousPhaseEnv:
             edge_sat_sq=edge_sat_sq,
             long_mean_yaw_sq=long_mean_yaw_sq,
             free_heading=free_heading,
+            open_yaw=open_yaw,
             yaw_angle_sq=yaw_angle_sq,
             stop_tendon_sq=stop_tendon_sq,
             policy_dt=self.policy_dt,
@@ -1513,7 +1535,7 @@ class AutonomousPhaseEnv:
             config=self.reward_config,
         )
         if self.straight_reference_pos is not None:
-            penalty = self._straight_line_penalty(x0, x)
+            penalty = self._straight_line_penalty(x0, x, cmd_applied)
             reward = reward - penalty
             terms['r_straight_line'] = -penalty
         self.last_reward_terms = terms
@@ -1561,18 +1583,19 @@ class AutonomousPhaseEnv:
             torch.nan_to_num(reward, nan=0.0, posinf=0.0, neginf=0.0),
         )
 
-        reset_obs, reset_priv, reset_est = self.reset(done)
-        self.obs = torch.where(done[:, None, None], reset_obs, terminal_obs)
-        self.critic_obs = torch.where(done[:, None], reset_priv, terminal_priv)
-        self.est_target = torch.where(done[:, None], reset_est, terminal_est)
-
+        # Snapshot the transition before reset() overwrites per-lane state.
         info = {
             'body_vel': self.last_body_vel.detach().clone(),
             'arc_vel': self.last_v_arc.detach().clone(),
             'filtered_vel': self.filtered_vel.detach().clone(),
-            'cmd': self.cmd.detach().clone(),
+            'cmd_applied': cmd_applied,
+            'plate_xyz_m': x[:, :, :3].detach().clone(),
+            'guard_reasons': self.last_guard_reasons,
             'regime_id': self.regime_id.detach().clone(),
-            'terrain_id': self.terrain_id.detach().clone(),
+            'terrain_id': terrain_applied,
+            'pipe_task': pipe_task,
+            'open_yaw_eligible': open_yaw_eligible,
+            'open_yaw_error_rad_s': self.open_yaw_error.clone(),
             'pipe_type': c.pipe_cfg[:, 0].round().to(torch.long).detach().clone(),
             'in_pipe': in_pipe_now.detach().clone(),
             'post_pipe': self.has_exited_pipe.detach().clone(),
@@ -1588,4 +1611,11 @@ class AutonomousPhaseEnv:
             'ratchet_lock_pct': ratchet_lock_pct.detach().clone(),
             'power_w': (work / self.policy_dt).detach().clone(),
         }
+        reset_obs, reset_priv, reset_est = self.reset(done)
+        self.obs = torch.where(done[:, None, None], reset_obs, terminal_obs)
+        self.critic_obs = torch.where(done[:, None], reset_priv, terminal_priv)
+        self.est_target = torch.where(done[:, None], reset_est, terminal_est)
+
+        info['cmd_next'] = self.cmd.detach().clone()
+        info['cmd'] = info['cmd_next']  # legacy alias: consumers of transitions use cmd_applied
         return self.obs, self.critic_obs, self.est_target, reward.float(), terminated, truncated, terminal_obs, terminal_priv, info
