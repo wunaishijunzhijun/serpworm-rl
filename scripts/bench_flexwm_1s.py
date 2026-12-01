@@ -94,7 +94,7 @@ def collect_trajectories(
         task=task,
         dr=DomainRandConfig(enabled=False),
         device=device,
-        plate_solver=plate_solver if device == 'cuda' else 'segment_lu',
+        plate_solver=plate_solver if device.startswith('cuda') else 'segment_lu',
         seed=seed,
         noise=obs_noise,
     )
@@ -180,10 +180,11 @@ def collect_showcase_scenarios(
         task=task,
         dr=DomainRandConfig(enabled=False),
         device=device,
-        plate_solver=plate_solver if device == 'cuda' else 'segment_lu',
+        plate_solver=plate_solver if device.startswith('cuda') else 'segment_lu',
         seed=999,
         noise=False,
         forced_regime=0,
+        lock_commands=True,
     )
     env.c.wall_cfg.zero_()
     env.c.wall_cfg[:, 1] = 1e6
@@ -481,7 +482,7 @@ def main(argv=None) -> None:
         device=device, plate_solver=args.plate_solver, seed=args.seed + 2026,
         action_noise_std=0.0, noise_frac=0.0, obs_noise=False,
     )
-    showcase = collect_showcase_scenarios(policy, hw, td, device=device, plate_solver=args.plate_solver, steps=160)
+    showcase = collect_showcase_scenarios(policy, hw, td, device=device, plate_solver=args.plate_solver, steps=args.traj_steps)
     t_collect = time.monotonic() - t0
     print(
         f'[collect] train={args.train_envs}x{args.traj_steps} ({args.train_envs*args.traj_steps} frames), '
@@ -595,7 +596,7 @@ def main(argv=None) -> None:
     # 4. Generate 1.0 s imagined trajectory fans on the 4 deterministic showcase tracks
     wm.eval()
     sc_obs = showcase['obs']    # [T, 4, H, F]
-    sc_act = showcase['act']    # [T, 4, 14]
+    sc_act = showcase['act']    # [T, 4, A]
     sc_est = showcase['est']    # [T, 4, 7]
     sc_risk = showcase['risk']  # [T, 4, 3]
     launch_steps = np.arange(15, sc_obs.shape[0] - args.horizon - 1, 10, dtype=np.int32)  # every 1.0 s
@@ -606,7 +607,7 @@ def main(argv=None) -> None:
     with torch.no_grad():
         for li, t_idx in enumerate(launch_steps):
             o0 = sc_obs[t_idx]  # [4, H, F]
-            fa = sc_act[t_idx : t_idx + args.horizon].transpose(0, 1)  # [4, K, 14]
+            fa = sc_act[t_idx : t_idx + args.horizon].transpose(0, 1)  # [4, K, A]
             fc = sc_obs[t_idx : t_idx + args.horizon, :, -1, -3:].transpose(0, 1)  # [4, K, 3]
             im_o = wm.imagine(o0, fa)
             im_c = wm.imagine_policy(o0, future_cmds=fc)

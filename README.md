@@ -246,6 +246,14 @@ python scripts/train_autonomous.py --mechanical-urdf "$urdf" --device cuda \
 
 `--target-samples` 以检查点中的累计环境步为准，`--rollouts` 限制单次调用的更新次数。以相同参数加 `--resume runs/six_fused_v8/latest.pt` 可继续到原样本目标，并沿用绝对样本进度的学习率上限与熵调度。训练恢复会重新初始化仿真回合。
 
+### 六节 v9.1
+
+通过 `--hardware-preset v9_needle_clutch` 选择针滚单向离合器预设，通过 `--arch flexwm` 选择带多步预测与四个专家的控制策略。两项可以独立开关，做同样本量的对照。离合器默认阻力矩为 1.8 mN·m，空程为 1.5°。六节仍使用 URDF 的轮组几何、装配、质量与惯量，舵机拉绳力臂随 CAD 几何变化。预设默认将前进指令上限设为 135 mm/s，拉绳和偏航的目标变化率上限分别为 5.0、4.5 rad/s。同时开启位置误差观测时，策略每帧输入 77 维，输出 12 路拉绳与 5 路偏航。
+
+在上面的 CUDA 训练命令中添加这两个参数，使用新的输出目录并从头学习 FlexWM。需要恢复进度时，传入同配置的 FlexWM 检查点和原样本目标。已有六节 V8 权重仍可用评测、TorchScript 和部署入口加载。评测 `--forward-speed-mm-s` 可覆盖无转向开阔场景的默认速度，用于统一两组的指令。
+
+使用 `scripts/check_six_fused_parity.py --needle-clutch` 对比六节的新接触模型。使用 `scripts/bench_flexwm_1s.py --policy-ckpt <检查点>` 获取 0.1–1.0 s 的预测指标，配合 `scripts/plot_flexwm_1s_eval.py` 绘图。真实六节的离合器阻力、空程和负载功率仍需按实机测量校准。
+
 行为克隆为可选初始化。用 `eval_six_segment_baselines.py --save-teacher` 在默认偏航范围内记录 V8 的 16 帧观测历史与 17 路增量动作。记录至少四个完整波形周期，再用 `pretrain_autonomous_teacher.py <teacher_delta.npz> <同配置V8权重> --out <目录>` 拟合并验证留出的周期。通过独立闭环回放后，可把 `teacher_init.pt` 传给 `train_autonomous.py --init-from`。
 
 ## 文档与索引

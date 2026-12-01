@@ -517,7 +517,8 @@ def test_group_equivariant_saddle_point_gate_behaviors():
         assert torch.allclose(a_off_fg, fg_naive(tok_off, glob_off, active_mask=mask_off).action_mean, atol=1e-6)
 
 
-def test_eval_tracking_sweep_post_failure_masking_and_summary():
+@pytest.mark.parametrize('n_plates', [10, 12])
+def test_eval_tracking_sweep_post_failure_masking_and_summary(n_plates: int):
     """Verify eval_tracking_sweep.py excludes post-failure auto-reset steps from all metrics."""
     import importlib.util
     import types
@@ -533,18 +534,20 @@ def test_eval_tracking_sweep_post_failure_masking_and_summary():
 
     class _FakeCore:
         def __init__(self, batch: int):
-            self.x = torch.zeros((batch, 10, 7), dtype=torch.float32)
-            self.x[:, 9, 0] = 1.0
+            self.x = torch.zeros((batch, n_plates + 1, 7), dtype=torch.float32)
+            self.x[:, n_plates - 1, :2] = torch.tensor([1.0, 1.0])
+            self.x[:, n_plates, :2] = 100.0  # Flexible node, excluded from plate geometry.
 
     class _FakeEnv:
         def __init__(self, batch: int, fail_idx: int | None, fail_step: int):
             self.n = batch
+            self.n_plates = n_plates
             self.device = torch.device('cpu')
             self.dtype = torch.float32
             self.policy_dt = 0.1
             self.task = types.SimpleNamespace(vx_max_mm_s=175.0, wz_max_rad_s=0.25)
             self.cmd = torch.zeros((batch, 3), dtype=torch.float32)
-            self.history = torch.zeros((batch, 4, 65), dtype=torch.float32)
+            self.history = torch.zeros((batch, 4, 6 * n_plates + 5), dtype=torch.float32)
             self.c = _FakeCore(batch)
             self.last_guard_reasons: dict[str, torch.Tensor] = {}
             self._fail_idx = fail_idx
@@ -577,7 +580,7 @@ def test_eval_tracking_sweep_post_failure_masking_and_summary():
                 bvel[self._fail_idx, 0] = 0.002  # pre-failure velocity
                 self._failed_already[self._fail_idx] = True
             self.last_guard_reasons = {'wheel_clearance': wc_mask}
-            self.c.x[:, :10, 0] += bvel[:, 0:1] * self.policy_dt
+            self.c.x[:, :self.n_plates, 0] += bvel[:, 0:1] * self.policy_dt
             self._step += 1
             info = {
                 'body_vel': bvel,
@@ -591,11 +594,13 @@ def test_eval_tracking_sweep_post_failure_masking_and_summary():
     class _DummyPolicy:
         def action_with_estimate(self, obs: torch.Tensor):
             b = obs.shape[0]
-            return torch.zeros((b, 14)), torch.zeros((b, 7))
+            return torch.zeros((b, 3 * (n_plates // 2) - 1)), torch.zeros((b, 7))
 
     # Steady sweep: track 0 (vx_0, stop=1.0) fails at step 5 (t=0.6s < steady_start_s=1.0s)
     env_s = _FakeEnv(n, fail_idx=0, fail_step=5)
     rows, arr_s = mod.run_steady_sweep(env_s, _DummyPolicy(), tracks, seconds=3.0, steady_start_s=1.0)
+    assert mod.compute_heading(env_s)[0].item() == pytest.approx(np.pi / 4)
+    assert arr_s['com_xy'][0, 0] == pytest.approx([1.0 / n_plates, 1.0 / n_plates])
     r0 = rows[0]
     assert r0['name'] == 'vx_0' and r0['failed'] is True
     assert r0['fail_step'] == 5 and r0['fail_time_s'] == pytest.approx(0.6, abs=1e-5)
