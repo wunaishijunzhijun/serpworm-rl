@@ -82,6 +82,7 @@ class AutonomousTaskConfig:
     wz_max_rad_s: float = 0.26
     stop_fraction: float = 0.08
     straight_fraction: float = 0.45
+    open_mid_turn_fraction: float = 0.0  # Share of nonzero hard-ground commands drawn near |wz|=0.10.
     command_switch_s: float = 6.0
 
     # Regime mixture: (open_hard, pipe_entry_exit, pipe_direct_exit, soft_terrain)
@@ -206,6 +207,10 @@ class AutonomousPhaseEnv:
             raise ValueError('AutonomousPhaseEnv requires independent left/right tendon control')
         self.hw = hardware
         self.task = task or AutonomousTaskConfig()
+        if not 0.0 <= self.task.open_mid_turn_fraction < 1.0:
+            raise ValueError('open_mid_turn_fraction must be in [0, 1)')
+        if self.task.open_mid_turn_fraction and self.task.wz_max_rad_s < 0.115:
+            raise ValueError('Mid-turn sampling requires a yaw command range of at least ±0.115 rad/s')
         self.dr = dr or DomainRandConfig()
         self.reward_config = reward_config or AutonomousRewardConfig()
         self.noise = bool(noise)
@@ -852,7 +857,16 @@ class AutonomousPhaseEnv:
 
         wz = torch.zeros_like(vx)
         if self.stage >= 2:
-            raw_wz = (2.0 * self._rand(self.n) - 1.0) * self.task.wz_max_rad_s
+            signed_draw = 2.0 * self._rand(self.n) - 1.0
+            raw_wz = signed_draw * self.task.wz_max_rad_s
+            focus = self.task.open_mid_turn_fraction
+            if focus:
+                # Remap the magnitude quantile without consuming extra random draws or changing the sign.
+                quantile = signed_draw.abs()
+                focused_wz = 0.085 + 0.030 * (quantile / focus)
+                uniform_wz = self.task.wz_max_rad_s * (quantile - focus) / (1.0 - focus)
+                hard_wz = signed_draw.sign() * torch.where(quantile < focus, focused_wz, uniform_wz)
+                raw_wz = torch.where(self.regime_id == 0, hard_wz, raw_wz)
             straight = self._rand(self.n) < self.task.straight_fraction
             can_steer = (~is_stop) & (~straight) & (~in_or_before_pipe)
             wz = torch.where(can_steer, raw_wz, wz)

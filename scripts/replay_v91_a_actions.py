@@ -19,14 +19,14 @@ TRACKS = ('hard_130_wz+0.00', 'hard_100_wz+0.00')
 FRACTIONS = (0.10, 0.25, 0.50)
 
 
-def read_input(path):
+def read_input(path, tracks=TRACKS):
     with np.load(path) as source:
         trace = {key: source[key] for key in ('track_names', 'plate_xyz_m', 'valid', 'cmd_applied',
                                                'applied_actions', 'angle_rad', 'time_s')}
         if 'raw_actions' in source:
             trace['raw_actions'] = source['raw_actions']
     names = trace['track_names'].tolist()
-    indices = [names.index(track) for track in TRACKS]
+    indices = [names.index(track) for track in tracks]
     assert trace['valid'].all(), 'The original batch must have a complete target sequence'
     assert np.allclose(trace['cmd_applied'], trace['cmd_applied'][0], rtol=0, atol=0)
     assert np.isfinite(trace['applied_actions']).all()
@@ -111,7 +111,7 @@ def run(args):
     assert not checkpoint['reward']['open_yaw_tracking']
     profile = json.loads(args.config.read_text(encoding='utf-8'))
     gamma = float(profile['train']['gamma'])
-    source, indices = read_input(args.reference)
+    source, indices = read_input(args.reference, args.tracks)
     time_s = source['time_s']
     originals = source['applied_actions']
     count = originals.shape[1]
@@ -229,7 +229,7 @@ def run(args):
     (args.out/'summary.json').write_text(json.dumps(report, indent=2, allow_nan=False), encoding='utf-8')
     if not reproduced:
         raise SystemExit('Archived controls failed replay acceptance: intervention results are unverified')
-    print(f'Reproduced the two archived tracks; saved {len(rows)} replay lanes to {args.out}', flush=True)
+    print(f'Reproduced {len(indices)} archived tracks; saved {len(rows)} replay lanes to {args.out}', flush=True)
 
 
 if __name__ == '__main__':
@@ -238,5 +238,7 @@ if __name__ == '__main__':
         parser.add_argument('--'+key, type=Path, required=True)
     parser.add_argument('--source', default='96c8c958a97c1df5cc8755ea730974c4a2038334')
     parser.add_argument('--seed', type=int, default=907)
+    parser.add_argument('--tracks', nargs='+', default=TRACKS,
+                        help='Archived tracks to reproduce and optionally intervene on')
     parser.add_argument('--intervene', action='store_true')
     run(parser.parse_args())

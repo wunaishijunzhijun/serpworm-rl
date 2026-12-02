@@ -1035,6 +1035,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p.add_argument('--vx-max-mm-s', type=float, default=None,
                    help='Max forward speed command (mm/s); defaults to preset value (175.0 for v5_realistic, 135.0 for v9_needle_clutch)')
     p.add_argument('--wz-max-rad-s', type=float, default=0.26)
+    p.add_argument('--open-mid-turn-fraction', type=float, default=0.0,
+                   help='Share of hard-ground nonzero yaw commands sampled at |wz| in [0.085, 0.115] rad/s')
     p.add_argument('--delta-step-scale', type=float, default=None,
                    help='Per-step delta action scale; defaults to preset value (0.50 for v5_realistic, 0.35 for v9_needle_clutch)')
     p.add_argument('--yaw-slew-rad-s', type=float, default=None,
@@ -1094,6 +1096,7 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
         vx_min_mm_s=float(args.vx_min_mm_s),
         vx_max_mm_s=float(vx_max_default if args.vx_max_mm_s is None else args.vx_max_mm_s),
         wz_max_rad_s=float(args.wz_max_rad_s),
+        open_mid_turn_fraction=args.open_mid_turn_fraction,
         delta_step_scale=float(delta_step_default if args.delta_step_scale is None else args.delta_step_scale),
         stage=int(args.start_stage),
         n_segments=n_segments,
