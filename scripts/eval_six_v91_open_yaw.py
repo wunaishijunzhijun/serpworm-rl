@@ -135,14 +135,21 @@ def _dynamic_metrics(case: Case, motion: np.ndarray, cmds: np.ndarray, xy: np.nd
 def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, solver: str,
                   require_solver: bool, smoke: bool = False, long_diagnostic: bool = False,
                   long_dynamic: bool = False, archive_raw: bool = False, holdout_floor: bool = False,
-                  oracle_yaw_pair: bool = False, oracle_yaw_all: bool = False) -> dict:
+                  oracle_yaw_pair: bool = False, oracle_yaw_all: bool = False, speed_step: bool = False) -> dict:
     ckpt = torch.load(path, map_location=device, weights_only=False)
     if ckpt['arch'] != 'flexwm' or ckpt['action_size'] != 17 or ckpt['frame_size'] != 77:
         raise ValueError('Expected the six-segment FlexWM experiment checkpoint')
     hw = HardwareConfig(**ckpt['hardware'])
     hw.mechanical_urdf = str(urdf)
     suite = cases(smoke=smoke)
-    if long_diagnostic:
+    if speed_step:
+        if smoke or not long_diagnostic or oracle_yaw_pair or oracle_yaw_all:
+            raise ValueError('Speed-step diagnostics require a full long replay without oracle intervention')
+        suite = (
+            Case('hard_100_130_100', ((0., .100, 0., 0.), (8., .130, 0., 0.), (28., .100, 0., 0.))),
+            Case('hard_130_direct', ((0., .130, 0., 0.),)),
+        )
+    elif long_diagnostic:
         if smoke:
             raise ValueError('Smoke and long-trajectory diagnostic are separate modes')
         suite = tuple(c for c in suite if c.terrain == 0 and
@@ -188,7 +195,8 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     if holdout_floor:
         # Draw by case name so the same case receives the same floor in long and formal suites.
         hard = terrain == 0
-        seeds = [int.from_bytes(hashlib.sha256(f'{seed}:{c.name}'.encode()).digest()[:8], 'little') for c in suite]
+        seeds = [int.from_bytes(hashlib.sha256(f'{seed}:{"speed_step_pair" if speed_step else c.name}'.encode()).digest()[:8], 'little')
+                 for c in suite]
         multipliers = env.c.x.new_tensor([np.random.default_rng(s).uniform(.90, 1.10) for s in seeds])
         env.dr_mu_scale.copy_(torch.where(hard, multipliers, env.dr_mu_scale))
         env._apply_terrain_ids(hard, terrain)
@@ -208,11 +216,12 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     angles = env.c.x.new_full((steps, n, 17), torch.nan)
     efforts = torch.full_like(angles, torch.nan)
     raw_actions = torch.full_like(angles, torch.nan) if archive_raw else None
+    yaw_targets = env.c.x.new_full((steps, n, 5), torch.nan) if speed_step else None
     estimate = env.c.x.new_full((steps, n, model.est_size), torch.nan)
     yaw_feature = env.c.x.new_full((steps, n), torch.nan) if oracle else None
     pose = env.c.x.new_empty((steps + 1, n, env.n_plates, 3))
     pose[0].copy_(env.c.x[:, :env.n_plates, :3])
-    lane_steps = torch.tensor([steps if smoke else round((30.0 if len(c.phases)>1 else steady_seconds)/dt)
+    lane_steps = torch.tensor([steps if smoke or speed_step else round((30.0 if len(c.phases)>1 else steady_seconds)/dt)
                                for c in suite], device=device)
     alive = torch.ones(n, device=device, dtype=torch.bool)
     valid = torch.zeros((steps, n), device=device, dtype=torch.bool)
@@ -242,6 +251,8 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
             pose[k + 1] = torch.where(alive[:, None, None], info['plate_xyz_m'], pose[k])
             angles[k, alive] = torch.cat((env.c.servo, env._geometry()[3]), dim=-1)[alive]
             efforts[k, alive] = env.prev_action[alive]
+            if yaw_targets is not None:
+                yaw_targets[k, alive] = env.yaw_targets[alive]
             if raw_actions is not None:
                 raw_actions[k, alive] = act[alive].to(raw_actions.dtype)
             estimate[k, alive] = pred[alive].to(estimate.dtype)
@@ -256,7 +267,7 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
     for i, c in enumerate(suite):
         nvalid = int(valid[:, i].sum())
         dynamic = len(c.phases) > 1
-        expected = min(steps, round((seconds if smoke else 30.0 if dynamic else steady_seconds) / dt))
+        expected = min(steps, round((seconds if smoke or speed_step else 30.0 if dynamic else steady_seconds) / dt))
         guard = 0 <= first_fail[i] < expected
         end = min(expected, nvalid)
         start = min(end, 0 if smoke else round(6.0 / dt))
@@ -311,6 +322,8 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
                'noise': False, 'long_diagnostic': long_diagnostic, 'steady_seconds': steady_seconds, 'results': rows}
     if floor_settings is not None:
         summary['heldout_hard_floor_wheel_mu'] = floor_settings
+    if speed_step:
+        summary['speed_step'] = True
     if oracle_yaw_pair:
         prefix = slice(None, round(6.0/dt)+1)
         before = float(np.abs(pose[prefix, :nominal_cases]-pose[prefix, nominal_cases:]).max())
@@ -326,6 +339,7 @@ def evaluate_open(path: Path, out: Path, urdf: Path, *, seed: int, device: str, 
                         valid=valid, motion=motion, cmd_applied=used, angle_rad=angles, applied_actions=efforts,
                         estimate=estimate, motion_channels=['vx_m_s','vy_m_s','wz_rad_s','power_w','slip_m_s','wall_n','clearance_m'],
                         time_s=np.arange(1, steps+1)*dt,
+                        **({'yaw_target_rad': yaw_targets.cpu().numpy()} if yaw_targets is not None else {}),
                         **({'raw_actions': raw_actions.cpu().numpy()} if raw_actions is not None else {}),
                         **({'actor_yaw_feature_normalized': yaw_feature.cpu().numpy()} if yaw_feature is not None else {}))
     return summary
@@ -348,9 +362,10 @@ def main():
     p.add_argument('--smoke', action='store_true')
     p.add_argument('--long-diagnostic', action='store_true', help='40 s hard-floor checkpoint trend; skip pipe suite')
     p.add_argument('--long-dynamic', action='store_true', help='Also run both 30 s reversal and stop profiles in long replay')
+    p.add_argument('--speed-step', action='store_true', help='Compare 100→130→100 mm/s to a direct 130 mm/s start')
     a = p.parse_args()
-    if a.long_dynamic and not a.long_diagnostic:
-        p.error('--long-dynamic requires --long-diagnostic')
+    if (a.long_dynamic or a.speed_step) and not a.long_diagnostic:
+        p.error('--long-dynamic and --speed-step require --long-diagnostic')
     torch.set_num_threads(1)
     urdf = a.urdf.resolve(strict=True)
     if hashlib.sha256(urdf.read_bytes()).hexdigest() != CAD_SHA256:
@@ -358,7 +373,7 @@ def main():
     s = evaluate_open(a.checkpoint, a.out, urdf, seed=a.seed, device=a.device, solver=a.plate_solver,
                       require_solver=a.require_plate_solver, smoke=a.smoke, long_diagnostic=a.long_diagnostic,
                       long_dynamic=a.long_dynamic, archive_raw=a.archive_raw, holdout_floor=a.holdout_floor,
-                      oracle_yaw_pair=a.oracle_yaw_pair, oracle_yaw_all=a.oracle_yaw_all)
+                      oracle_yaw_pair=a.oracle_yaw_pair, oracle_yaw_all=a.oracle_yaw_all, speed_step=a.speed_step)
     if not (a.smoke or a.long_diagnostic):
         for label, pipe_set, offset in (('pipe_standard', STANDARD_PIPES, None), ('pipe_offset_minus20', OFFSET_PIPES, -20),
                                        ('pipe_offset_plus20', OFFSET_PIPES, 20)):
