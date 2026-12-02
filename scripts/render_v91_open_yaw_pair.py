@@ -56,7 +56,7 @@ def load(folder: Path, group: str, track: str) -> Replay:
     if not all(np.isfinite(x).all() for x in (body, cmd, motion)):
         raise ValueError(f'Invalid data in valid prefix for {track}')
     if group == 'open':
-        seconds = 30.0 if 'dynamic' in row else meta.get('steady_seconds', 20.0)
+        seconds = 30.0 if 'dynamic' in row and not meta.get('speed_step') else meta.get('steady_seconds', 20.0)
         time = time[:round(seconds/meta['policy_dt_s'])+1]
     return Replay(time, body, motion, cmd, row, {k: meta[k] for k in ('cumulative_samples', 'seed')}, pipe)
 
@@ -70,11 +70,13 @@ def pipe_points(pipe: np.ndarray | None) -> np.ndarray:
     return np.array([np.fromstring(g.attrib['pos'], sep=' ')[:2] for g in xml.findall('geom')]).reshape(-1, 2)
 
 
-def render(replays: dict[str, Replay], track: str, out: Path) -> None:
+def render(replays: dict[str, Replay], track: str, out: Path, *, compare_checkpoints: bool = False) -> None:
     a, *remaining = replays.values()
     for b in remaining:
-        if a.meta != b.meta or not np.array_equal(a.time, b.time):
-            raise ValueError('Replay requires matched sample count, evaluation seed and frame timing')
+        if a.meta['seed'] != b.meta['seed'] or not np.array_equal(a.time, b.time):
+            raise ValueError('Replay requires a matched evaluation seed and frame timing')
+        if not compare_checkpoints and a.meta['cumulative_samples'] != b.meta['cumulative_samples']:
+            raise ValueError('Paired A/B replay requires a matched sample count')
         if not np.array_equal(a.body[0], b.body[0]):
             raise ValueError('Starting plate layouts differ')
         if not np.array_equal(a.pipe, b.pipe):
@@ -131,7 +133,8 @@ def render(replays: dict[str, Replay], track: str, out: Path) -> None:
         state.append((label, r, path, spine, segments, head, markers, status))
 
     def update(frame: int):
-        title.set_text(f'{track}  |  {a.meta["cumulative_samples"]:,} samples  |  t = {a.time[frame]:.1f} s')
+        samples = '' if compare_checkpoints else f'  |  {a.meta["cumulative_samples"]:,} samples'
+        title.set_text(f'{track}{samples}  |  t = {a.time[frame]:.1f} s')
         for label, r, path, spine, segments, head, markers, status in state:
             k = min(frame, len(r.body)-1)
             pts = r.body[k,:,:2]
@@ -153,7 +156,8 @@ def render(replays: dict[str, Replay], track: str, out: Path) -> None:
                     note = '  |  Distance failed'
                 if frame > k:
                     note += f'  |  Held at {r.time[k]:.1f} s'
-            status.set_text(label + note)
+            count = f'  |  {r.meta["cumulative_samples"]:,} samples' if compare_checkpoints else ''
+            status.set_text(label + count + note)
 
     try:
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -177,6 +181,8 @@ def main() -> None:
     mode = p.add_mutually_exclusive_group()
     mode.add_argument('--single', metavar='LABEL', help='Render one replay')
     mode.add_argument('--peer', type=Path, help='Render A from the supplied directory and B from this directory')
+    mode.add_argument('--compare-checkpoints', type=Path, metavar='LATER_REPLAY',
+                      help='Compare two training milestones on the same evaluation case')
     p.add_argument('--group', default='open', choices=('open','pipe_standard','pipe_offset_minus20','pipe_offset_plus20'))
     p.add_argument('--track', required=True)
     p.add_argument('--out', required=True, type=Path)
@@ -186,11 +192,21 @@ def main() -> None:
         matplotlib.rcParams['animation.ffmpeg_path'] = str(args.ffmpeg.resolve(strict=True))
     if args.single:
         replays = {args.single: load(args.pair, args.group, args.track)}
+    elif args.compare_checkpoints:
+        replays = {}
+        for folder in (args.pair, args.compare_checkpoints):
+            replay = load(folder, args.group, args.track)
+            count = replay.meta['cumulative_samples']
+            steps, remainder = divmod(count, 196608)
+            label = f'A{steps}' if not remainder else str(folder.name)
+            if label in replays:
+                p.error('--compare-checkpoints requires two distinct checkpoints')
+            replays[label] = replay
     elif args.peer:
         replays = {arm: load(folder, args.group, args.track) for arm, folder in zip('AB', (args.pair, args.peer))}
     else:
         replays = {arm: load(args.pair / arm, args.group, args.track) for arm in 'AB'}
-    render(replays,args.track,args.out)
+    render(replays, args.track, args.out, compare_checkpoints=args.compare_checkpoints is not None)
 
 
 if __name__ == '__main__':
