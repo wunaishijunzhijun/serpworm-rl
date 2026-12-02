@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "${SERPWORM_EVAL_SOURCE:-$(dirname "${BASH_SOURCE[0]}")/../../..}"
+formal_source=$(realpath -e "${SERPWORM_FORMAL_EVAL_SOURCE:-$PWD}")
 run=$(realpath -e "${1:?existing A/B run required}")
 P=${PYTHON:-python}
 : "${URDF:?point URDF at the validated model}"
@@ -53,8 +54,9 @@ for round in "${rounds[@]}"; do
       dest="$root/r0600-formal-$seed"
       mkdir -p "$dest"
       if [[ ! -s "$dest/finished" ]]; then
-        "$P" -u scripts/eval_six_v91_open_yaw.py "$model" --out "$dest" --urdf "$URDF" \
-          --device cuda --plate-solver fused_cuda --require-plate-solver --seed "$seed" |& tee -a "$dest/eval.log"
+        (cd "$formal_source"; export PYTHONPATH="$formal_source/src";
+         "$P" -u scripts/eval_six_v91_open_yaw.py "$model" --out "$dest" --urdf "$URDF" \
+           --device cuda --plate-solver fused_cuda --require-plate-solver --seed "$seed") |& tee -a "$dest/eval.log"
         printf 'ok\n' > "$dest/finished"
       fi
     done
