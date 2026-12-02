@@ -83,6 +83,7 @@ class AutonomousTaskConfig:
     stop_fraction: float = 0.08
     straight_fraction: float = 0.45
     open_mid_turn_fraction: float = 0.0  # Share of nonzero hard-ground commands drawn near |wz|=0.10.
+    open_fast_straight_fraction: float = 0.0  # Share of open-hard straight starts assigned the 4+20 s profile.
     command_switch_s: float = 6.0
 
     # Regime mixture: (open_hard, pipe_entry_exit, pipe_direct_exit, soft_terrain)
@@ -238,6 +239,14 @@ class AutonomousPhaseEnv:
         self.substeps_per_sensor = round(self.sensor_dt / self.physics_dt)
         self.episode_policy_steps = round(self.task.episode_seconds / self.policy_dt)
         self.command_switch_steps = max(1, round(self.task.command_switch_s / self.policy_dt))
+        self.fast_straight_warmup_steps = round(4.0 / self.policy_dt)
+        self.fast_straight_end_steps = self.fast_straight_warmup_steps + math.ceil(20.0 / self.policy_dt)
+        focus = self.task.open_fast_straight_fraction
+        if not 0.0 <= focus <= 1.0:
+            raise ValueError('open_fast_straight_fraction must be in [0,1]')
+        if focus and (self.task.vx_min_mm_s > 100 or self.task.vx_max_mm_s < 135
+                      or self.episode_policy_steps < self.fast_straight_end_steps):
+            raise ValueError('Fast straight profile needs 100–135 mm/s and at least 24 s per episode')
         self.history_len = int(self.task.history_len)
         self.est_size = 7
 
@@ -299,6 +308,10 @@ class AutonomousPhaseEnv:
 
         self.device, self.dtype = self.c.device, self.c.dtype
         self.rng = torch.Generator(device=self.device).manual_seed(int(seed))
+        self.fast_straight_rng = (torch.Generator(device=self.device).manual_seed(int(seed) + 104729)
+                                  if focus and not self.lock_commands else None)
+        self.fast_straight_episode = torch.zeros(self.n, device=self.device, dtype=torch.bool)
+        self.fast_straight_speed = torch.zeros(self.n, device=self.device, dtype=self.dtype)
         self.wheel_active = getattr(self.c, 'wheel_active', None)
         self.wheel_slots = self.c.mounts.shape[1]
         if self.wheel_active is None:
@@ -873,6 +886,17 @@ class AutonomousPhaseEnv:
 
         return torch.stack((vx, wz, is_stop.to(self.dtype)), dim=-1)
 
+    def _assign_fast_straight(self, reset: torch.Tensor, command: torch.Tensor) -> torch.Tensor:
+        if self.fast_straight_rng is None or self.stage < 2:
+            return command
+        select, speed = torch.rand((2,self.n), generator=self.fast_straight_rng, device=self.device, dtype=self.dtype)
+        focused = (reset & (self.regime_id == 0) & (self.terrain_id == 0) & (command[:, 1] == 0)
+                   & (command[:, 2] == 0) & (select < self.task.open_fast_straight_fraction))
+        self.fast_straight_episode.copy_(torch.where(reset, focused, self.fast_straight_episode))
+        self.fast_straight_speed.copy_(torch.where(focused, (120.0 + 15.0 * speed)*1e-3, self.fast_straight_speed))
+        command[:, 0] = torch.where(focused, 0.100, command[:, 0])
+        return command
+
     def _apply_domain_rand(self, mask: torch.Tensor) -> None:
         scale = float(self.dr_scale) if self.dr.enabled else 0.0
         eye3 = torch.eye(3, device=self.device, dtype=self.dtype)[None]
@@ -1295,7 +1319,7 @@ class AutonomousPhaseEnv:
         self.last_clearance.copy_(torch.where(mask, 0.03, self.last_clearance))
 
         in_or_pre_pipe = self._is_pipe_regime()
-        new_cmds = self._sample_commands(in_or_pre_pipe)
+        new_cmds = self._assign_fast_straight(mask, self._sample_commands(in_or_pre_pipe))
         self.cmd.copy_(torch.where(mask[:, None], new_cmds, self.cmd))
 
         saved = (self.delayed_raw.clone(), self.prev_angles.clone(), self.dq.clone())
@@ -1563,6 +1587,14 @@ class AutonomousPhaseEnv:
 
         # Mid-episode command & terrain switching (for open/soil regimes; pipe regimes stay straight while inside pipe)
         switch = (self.step_count.remainder(self.command_switch_steps) == 0) & (~done)
+        fast_straight_age = None
+        if self.fast_straight_rng is not None:
+            age = self.step_count - self.fast_straight_warmup_steps
+            fast_straight_age = torch.where(self.fast_straight_episode & (age > 0)
+                                            & (self.step_count <= self.fast_straight_end_steps), age, 0)
+            enter_fast = self.fast_straight_episode & (age == 0) & (~done)
+            self.cmd[:, 0] = torch.where(enter_fast, self.fast_straight_speed, self.cmd[:, 0])
+            switch &= ~(self.fast_straight_episode & (self.step_count < self.fast_straight_end_steps))
         if not self.lock_commands and bool(switch.any()):
             in_or_pre = in_pipe_now | (self._is_pipe_regime() & (~self.has_entered_pipe))
             new_c = self._sample_commands(in_or_pre)
@@ -1625,6 +1657,8 @@ class AutonomousPhaseEnv:
             'ratchet_lock_pct': ratchet_lock_pct.detach().clone(),
             'power_w': (work / self.policy_dt).detach().clone(),
         }
+        if fast_straight_age is not None:
+            info['fast_straight_age'] = fast_straight_age
         reset_obs, reset_priv, reset_est = self.reset(done)
         self.obs = torch.where(done[:, None, None], reset_obs, terminal_obs)
         self.critic_obs = torch.where(done[:, None], reset_priv, terminal_priv)

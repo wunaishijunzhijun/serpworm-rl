@@ -420,6 +420,7 @@ def train_autonomous(
         invalid_risk_values = torch.zeros((), device=device, dtype=torch.long)
         regime_samples = torch.zeros(len(task_names), device=device, dtype=torch.long)
         open_yaw_samples = torch.zeros((), device=device, dtype=torch.long)
+        fast_counts = torch.zeros(5, device=device, dtype=torch.long)
 
         with torch.no_grad():
             for t in range(H):
@@ -475,6 +476,15 @@ def train_autonomous(
                 moving = (info['cmd_applied'][:, 2] < 0.5) & valid
                 regime_samples.scatter_add_(0, info['regime_id'], sample_ones)
                 open_yaw_samples.add_((info['open_yaw_eligible'] & ~term).sum())
+                if 'fast_straight_age' in info:
+                    age = info['fast_straight_age']
+                    high = age > 0
+                    vx_cmd, wz_cmd, stop_cmd = info['cmd_applied'].unbind(dim=1)
+                    wrong = high & ((info['regime_id'] != 0) | (info['terrain_id'] != 0)
+                                    | (vx_cmd < .120-1e-9) | (vx_cmd > .135+1e-9) | (wz_cmd != 0) | (stop_cmd != 0))
+                    fast_counts.add_(torch.stack(((high & valid).sum(), ((age > env.fast_straight_warmup_steps) & valid).sum(),
+                                                  (age == 1).sum(), ((age == env.fast_straight_end_steps-env.fast_straight_warmup_steps) & valid).sum(),
+                                                  wrong.sum())))
                 in_pipe = info['in_pipe']
                 on_soil = (info['terrain_id'] == 2) & (~in_pipe)
                 if cfg.task.diverse_v8:
@@ -923,6 +933,12 @@ def train_autonomous(
             else:
                 rec['wm_gate_abs_mean'] = None
                 rec['wm_gate_max'] = None
+        if cfg.task.open_fast_straight_fraction:
+            counts = dict(zip(('valid_high_steps','valid_beyond_4s_steps','starts','full_20s_finishes','wrong_command_steps'),
+                              fast_counts.cpu().tolist()))
+            if counts['wrong_command_steps']:
+                raise RuntimeError(f'Fast straight profile command mismatch at rollout {rollout}: {counts}')
+            rec['fast_straight'] = counts | {'valid_fraction': counts['valid_high_steps']/samples_per_update}
         history_log.append(rec)
 
         pipe_keys = {'pipe', 'straight', 'bend90', 'scurve', 'L_duct', 'str', 'b90', 'scv', 'L90', 'U180', 'tap', 'Z2L', 'W3'}
@@ -1037,6 +1053,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p.add_argument('--wz-max-rad-s', type=float, default=0.26)
     p.add_argument('--open-mid-turn-fraction', type=float, default=0.0,
                    help='Share of hard-ground nonzero yaw commands sampled at |wz| in [0.085, 0.115] rad/s')
+    p.add_argument('--open-fast-straight-fraction', type=float, default=0.0,
+                   help='Share of open-hard straight starts with 4 s at 100 then 20 s at 120–135 mm/s and zero yaw')
     p.add_argument('--delta-step-scale', type=float, default=None,
                    help='Per-step delta action scale; defaults to preset value (0.50 for v5_realistic, 0.35 for v9_needle_clutch)')
     p.add_argument('--yaw-slew-rad-s', type=float, default=None,
@@ -1097,6 +1115,7 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
         vx_max_mm_s=float(vx_max_default if args.vx_max_mm_s is None else args.vx_max_mm_s),
         wz_max_rad_s=float(args.wz_max_rad_s),
         open_mid_turn_fraction=args.open_mid_turn_fraction,
+        open_fast_straight_fraction=args.open_fast_straight_fraction,
         delta_step_scale=float(delta_step_default if args.delta_step_scale is None else args.delta_step_scale),
         stage=int(args.start_stage),
         n_segments=n_segments,
