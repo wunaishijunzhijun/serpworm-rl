@@ -1,0 +1,31 @@
+{
+  "anchor_rollout": 1200,
+  "sample_steps_per_update": 196608,
+  "comparison_rollout": 1300,
+  "continuation_milestones": [1450, 1700, 1950, 2200],
+  "command_pair_probability": 0.5,
+  "eligible_seconds": [6, 18],
+  "primary_speed_mm_s": 70,
+  "straight_speed_mm_s": [35, 50, 70, 85, 100, 115, 130, 135],
+  "fixed_time_lateral_s": 40,
+  "straight_duration": "max(40, ceil(2000 / (0.85 * speed_mm_s) + 6)) seconds",
+  "hard_floor_starting_cases": [
+    {"label": "nominal", "seed": 11023, "friction_multiplier": 1.0, "settle_cmd_s": 0.0},
+    {"label": "held_low_friction", "seed": 75131, "friction_multiplier": 0.82, "settle_cmd_s": 0.0},
+    {"label": "held_high_friction", "seed": 84511, "friction_multiplier": 1.15, "settle_cmd_s": 0.0},
+    {"label": "held_left_entry", "seed": 76343, "friction_multiplier": 0.88, "settle_cmd_s": 3.4, "entry_yaw_rad_s": 0.15},
+    {"label": "held_right_entry", "seed": 86353, "friction_multiplier": 1.10, "settle_cmd_s": 4.7, "entry_yaw_rad_s": -0.15}
+  ],
+  "snake": {
+    "prefix_speed_mm_s": [70, 100, 130],
+    "fork_times_s": [7.5, 8.1, 8.7, 9.3],
+    "instruction_yaw_rad_s": 0.0,
+    "minimum_cycles_for_estimate": 3,
+    "report": "Preserve each seed, speed and fork including non-snake prefixes and early switches. Report measured wave propagation and length variation per case."
+  },
+  "budget_gate": {
+    "scope": "Verify paired physical outcomes at A1300 before launching either longer stage.",
+    "required_metrics": ["completion", "guard", "projected_speed", "left_and_right_turn", "recenter", "stop", "natural_ground", "pipe"],
+    "rules": "Report both paired deltas and denominators. Preserve stop and guards. Confirmed major loss of completion or capability stops automatic extension. Direction change with preserved completion is reported together with velocity and timing. Later frozen-versus-long comparisons report trend."
+  }
+}
