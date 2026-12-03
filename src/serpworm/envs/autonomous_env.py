@@ -86,6 +86,7 @@ class AutonomousTaskConfig:
     open_mid_turn_fraction: float = 0.0  # Share of nonzero hard-ground commands drawn near |wz|=0.10.
     open_fast_straight_fraction: float = 0.0  # Share of open-hard straight starts assigned the 4+20 s profile.
     command_switch_s: float = 6.0
+    open_straight_pair_fraction: float = 0.0  # In eligible pairs, keep the first draw throughout 12 s.
 
     # Regime mixture: (open_hard, pipe_entry_exit, pipe_direct_exit, soft_terrain)
     regime_probs: tuple[float, float, float, float] = (0.25, 0.35, 0.15, 0.25)
@@ -201,6 +202,7 @@ class AutonomousPhaseEnv:
         forced_regime: int | None = None,
         settle_ticks: int = 120,
         lock_commands: bool = False,
+        audit_straight_pairs: bool = False,
     ):
         self.n = int(n)
         if hardware is None:
@@ -218,6 +220,7 @@ class AutonomousPhaseEnv:
         self.noise = bool(noise)
         self.forced_regime = forced_regime
         self.lock_commands = bool(lock_commands)
+        self.audit_straight_pairs = audit_straight_pairs
         self.stage = int(self.task.stage)
         self.include_q_err = bool(self.task.include_q_err)
         self.n_segments = int(self.task.n_segments)
@@ -242,6 +245,12 @@ class AutonomousPhaseEnv:
         self.command_switch_steps = max(1, round(self.task.command_switch_s / self.policy_dt))
         self.fast_straight_warmup_steps = round(4.0 / self.policy_dt)
         self.fast_straight_end_steps = self.fast_straight_warmup_steps + math.ceil(20.0 / self.policy_dt)
+        pair_fraction = self.task.open_straight_pair_fraction
+        if not 0. <= pair_fraction <= 1.:
+            raise ValueError('open_straight_pair_fraction must be in [0,1]')
+        if (pair_fraction or audit_straight_pairs) and not lock_commands and (
+                self.episode_policy_steps != 4 * self.command_switch_steps or self.task.command_switch_s != 6.0):
+            raise ValueError('Straight pairs require a 24 s episode with 6 s command switches')
         focus = self.task.open_fast_straight_fraction
         if not 0.0 <= focus <= 1.0:
             raise ValueError('open_fast_straight_fraction must be in [0,1]')
@@ -311,6 +320,10 @@ class AutonomousPhaseEnv:
         self.rng = torch.Generator(device=self.device).manual_seed(int(seed))
         self.fast_straight_rng = (torch.Generator(device=self.device).manual_seed(int(seed) + 104729)
                                   if focus and not self.lock_commands else None)
+        self.straight_pair_rng = (torch.Generator(device=self.device).manual_seed(int(seed)+132721)
+                                  if pair_fraction and not self.lock_commands else None)
+        self.straight_pair_active = (torch.zeros(self.n, device=self.device, dtype=torch.bool)
+                                     if self.straight_pair_rng is not None else None)
         self.fast_straight_episode = torch.zeros(self.n, device=self.device, dtype=torch.bool)
         self.fast_straight_speed = torch.zeros(self.n, device=self.device, dtype=self.dtype)
         self.wheel_active = getattr(self.c, 'wheel_active', None)
@@ -1327,6 +1340,8 @@ class AutonomousPhaseEnv:
         if self.ground_direction is not None:
             self.ground_direction.reset(mask)
         self.step_count.copy_(torch.where(mask, 0, self.step_count))
+        if self.straight_pair_active is not None:
+            self.straight_pair_active.masked_fill_(mask, False)
         if self.straight_reference_pos is not None:
             self.straight_reference_cmd.masked_fill_(mask[:, None], float('nan'))
         self.last_clearance.copy_(torch.where(mask, 0.03, self.last_clearance))
@@ -1370,6 +1385,7 @@ class AutonomousPhaseEnv:
         c = self.c
         # Exit and periodic transitions may change the instruction for the next action.
         cmd_applied = self.cmd.clone()
+        pair_applied = self.straight_pair_active.clone() if self.straight_pair_active is not None else None
         terrain_applied = self.terrain_id.clone()
         pipe_task = self._is_pipe_regime()
         open_yaw_eligible = ~pipe_task & (cmd_applied[:, 2] <= 0.5)
@@ -1619,6 +1635,10 @@ class AutonomousPhaseEnv:
         # Mid-episode command & terrain switching (for open/soil regimes; pipe regimes stay straight while inside pipe)
         switch = (self.step_count.remainder(self.command_switch_steps) == 0) & (~done)
         fast_straight_age = None
+        pair_boundary = None
+        pair_counts = None
+        pair_finished = (pair_applied & ~terminated & self.step_count.remainder(2*self.command_switch_steps).eq(0)
+                         if pair_applied is not None else None)
         if self.fast_straight_rng is not None:
             age = self.step_count - self.fast_straight_warmup_steps
             fast_straight_age = torch.where(self.fast_straight_episode & (age > 0)
@@ -1629,6 +1649,23 @@ class AutonomousPhaseEnv:
         if not self.lock_commands and bool(switch.any()):
             in_or_pre = in_pipe_now | (self._is_pipe_regime() & (~self.has_entered_pipe))
             new_c = self._sample_commands(in_or_pre)
+            if self.straight_pair_rng is not None or self.audit_straight_pairs:
+                first, second = self.cmd, new_c
+                eligible = (switch & self.step_count.remainder(2*self.command_switch_steps).eq(self.command_switch_steps)
+                            & (self.regime_id == 0) & (terrain_applied == 0) & ~in_or_pre
+                            & ~self.fast_straight_episode
+                            & (first[:,0] > 0.) & (first[:,1] == 0.) & (first[:,2] == 0.)
+                            & (second[:,0] > 0.) & (second[:,1] == 0.) & (second[:,2] == 0.))
+                if self.straight_pair_rng is not None:
+                    mark = torch.rand(self.n,device=self.device,dtype=self.dtype,generator=self.straight_pair_rng)
+                    take = eligible & (mark < self.task.open_straight_pair_fraction)
+                    self.straight_pair_active.copy_(torch.where(switch,take,self.straight_pair_active))
+                    new_c = torch.stack((torch.where(take,first[:,0],second[:,0]),second[:,1],second[:,2]),dim=-1)
+                    pair_counts = (eligible.sum(),take.sum())
+                else:
+                    take = torch.zeros_like(eligible)
+                if self.audit_straight_pairs:
+                    pair_boundary = (switch.clone(),eligible,take,second.clone(),new_c.clone(),self.step_count.clone())
             self.cmd.copy_(torch.where(switch[:, None], new_c, self.cmd))
             # Natural-terrain regime randomly transitions among hard / carpet / soft_soil / gravel / grass mid-episode!
             sw_terr = switch & self._is_soil_regime()
@@ -1690,6 +1727,13 @@ class AutonomousPhaseEnv:
         }
         if fast_straight_age is not None:
             info['fast_straight_age'] = fast_straight_age
+        if pair_applied is not None:
+            info['straight_pair_applied'] = pair_applied
+            info['straight_pair_finished'] = pair_finished
+            if pair_counts is not None:
+                info['straight_pair_decisions'] = pair_counts
+        if pair_boundary is not None:
+            info['straight_pair_boundary'] = pair_boundary
         if ground_info is not None:
             info['ground_direction'] = ground_info
         reset_obs, reset_priv, reset_est = self.reset(done)

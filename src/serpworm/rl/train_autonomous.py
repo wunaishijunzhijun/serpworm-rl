@@ -433,6 +433,8 @@ def train_autonomous(
         regime_samples = torch.zeros(len(task_names), device=device, dtype=torch.long)
         open_yaw_samples = torch.zeros((), device=device, dtype=torch.long)
         fast_counts = torch.zeros(5, device=device, dtype=torch.long)
+        pair_counts = torch.zeros(4, device=device, dtype=torch.long)
+        pair_binned = torch.zeros((3,4), device=device, dtype=torch.long)
         ground_names = ('eligible_steps','window_steps','segment_starts','signed_m_s_sum','abs_m_s_sum',
                         'squared_m_s_sum','nonzero_cost_steps','cost_sum','nonfinite_steps')
         ground_counts = torch.zeros(len(ground_names), device=device, dtype=torch.float64)
@@ -493,6 +495,18 @@ def train_autonomous(
                 moving = (info['cmd_applied'][:, 2] < 0.5) & valid
                 regime_samples.scatter_add_(0, info['regime_id'], sample_ones)
                 open_yaw_samples.add_((info['open_yaw_eligible'] & ~term).sum())
+                if 'straight_pair_applied' in info:
+                    vx, wz, stop = info['cmd_applied'].unbind(1)
+                    straight = valid & (info['regime_id']==0) & (info['terrain_id']==0) & (vx>0) & (wz==0) & (stop==0)
+                    applied = info['straight_pair_applied'] & straight
+                    finished = info['straight_pair_finished'] & straight
+                    if 'straight_pair_decisions' in info:
+                        decision = info['straight_pair_decisions']
+                        pair_counts[:2].add_(torch.stack(decision))
+                    pair_counts[2:].add_(torch.stack((applied.sum(),finished.sum())))
+                    bins = ((vx<.065), (vx>=.065)&(vx<.105),vx>=.105,(vx>=.065)&(vx<.075))
+                    for j,mask in enumerate(bins):
+                        pair_binned[:,j].add_(torch.stack(((mask&straight).sum(),(mask&applied).sum(),(mask&finished).sum())))
                 if 'fast_straight_age' in info:
                     age = info['fast_straight_age']
                     high = age > 0
@@ -984,6 +998,10 @@ def train_autonomous(
             if counts['wrong_command_steps']:
                 raise RuntimeError(f'Fast straight profile command mismatch at rollout {rollout}: {counts}')
             rec['fast_straight'] = counts | {'valid_fraction': counts['valid_high_steps']/samples_per_update}
+        if env.straight_pair_rng is not None:
+            rec['straight_pairs'] = dict(zip(('eligible','selected','second_half_valid_steps','completed_12s'),pair_counts.tolist()))
+            rec['straight_pairs']['bins'] = {k:dict(zip(('straight_steps','second_half_steps','completed_12s'),row))
+                for k,row in zip(('low','mid','high','v70'),pair_binned.T.tolist())}
         if env.ground_direction is not None:
             count=max(ground_rec['window_steps'],1)
             rec['ground_direction'] = ground_rec | dict(
@@ -1114,6 +1132,7 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p.add_argument('--wz-max-rad-s', type=float, default=0.26)
     p.add_argument('--open-mid-turn-fraction', type=float, default=0.0,
                    help='Share of hard-ground nonzero yaw commands sampled at |wz| in [0.085, 0.115] rad/s')
+    p.add_argument('--open-straight-pair-fraction', type=float, default=0.0)
     p.add_argument('--open-fast-straight-fraction', type=float, default=0.0,
                    help='Share of open-hard straight starts with 4 s at 100 then 20 s at 120–135 mm/s and zero yaw')
     p.add_argument('--delta-step-scale', type=float, default=None,
@@ -1177,6 +1196,7 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
         wz_max_rad_s=float(args.wz_max_rad_s),
         open_mid_turn_fraction=args.open_mid_turn_fraction,
         open_fast_straight_fraction=args.open_fast_straight_fraction,
+        open_straight_pair_fraction=args.open_straight_pair_fraction,
         delta_step_scale=float(delta_step_default if args.delta_step_scale is None else args.delta_step_scale),
         stage=int(args.start_stage),
         n_segments=n_segments,
