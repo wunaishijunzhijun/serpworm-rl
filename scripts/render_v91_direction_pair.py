@@ -19,12 +19,17 @@ def render(src, scene, out):
     ar=np.load(src/'primary_traces.npz')
     assert scene in m['scene_metadata'] and len(m['state_checks'][scene]['sha256'])==64
     axis=np.array(m['scene_metadata'][scene]['target_axis'])
+    p=[ar[f'{arm}_{scene}'] for arm in ARMS]
+    seed=m['seed']; mu=m['scene_metadata'][scene]['floor_mu']
+    render_poses(p,axis,NAMES,f'70 mm/s, zero turn | seed {seed}, friction {mu:.3f}, {scene}',out)
+
+
+def render_poses(poses, axis, labels, caption, out, duration_s=40):
     left=np.array([-axis[1],axis[0]])
-    origin=ar[f'frozen_{scene}'][0,:,:2].mean(axis=0)
-    base=ar[f'frozen_{scene}'][0]
+    base=poses[0][0]
+    origin=base[:,:2].mean(axis=0)
     xy=[]
-    for arm in ARMS:
-        p=ar[f'{arm}_{scene}']
+    for p in poses:
         np.testing.assert_array_equal(p[0],base)
         z=p[:,:,:2]-origin
         xy.append(np.stack((z@axis,z@left),axis=-1))
@@ -35,20 +40,19 @@ def render(src, scene, out):
     a.set_aspect('equal',adjustable='box')
     a.axhline(0,color='.55',lw=.7,ls='--')
     a.axvline(2,color='.7',lw=.7,ls=':')
-    b.set(xlim=(0,40),ylim=(1000*lo[1],1000*hi[1]),xlabel='Time after identical start (s)',ylabel='Lateral (mm)')
+    b.set(xlim=(0,duration_s),ylim=(1000*lo[1],1000*hi[1]),xlabel='Time after identical start (s)',ylabel='Lateral (mm)')
     b.axhline(0,color='.55',lw=.7,ls='--')
     for ax in (a,b): ax.grid(alpha=.2)
     artists=[]
-    for color,name in zip(COLORS,NAMES):
+    for color,name in zip(COLORS,labels):
         path,=a.plot([],[],'-',lw=1.25,color=color,alpha=.65,label=name)
         spine,=a.plot([],[],'o-',ms=3,lw=1.7,color=color)
         trace,=b.plot([],[],lw=1.65,color=color)
         artists.append((path,spine,trace))
     a.legend(loc='upper left',frameon=False,ncol=3,fontsize=8)
     title=f.suptitle('')
-    seed=m['seed']; mu=m['scene_metadata'][scene]['floor_mu']
     def update(tick):
-        title.set_text(f'70 mm/s, zero turn | seed {seed}, friction {mu:.3f}, {scene} | {tick/10:.1f} s')
+        title.set_text(f'{caption} | {tick/10:.1f} s')
         for z,(path,body,trace) in zip(xy,artists):
             j=min(tick,len(z)-1)
             q=z[:j+1].mean(axis=1)
@@ -57,9 +61,13 @@ def render(src, scene, out):
             body.set_data(*z[j].T)
             body.set_alpha(1. if tick<len(z) else .35)
         return [title]+[item for group in artists for item in group]
-    anim=animation.FuncAnimation(f,update,frames=401,blit=False)
-    anim.save(out,writer=animation.FFMpegWriter(fps=10,codec='h264',extra_args=['-pix_fmt','yuv420p','-movflags','+faststart']),dpi=106)
-    plt.close(f)
+    temp=out.with_stem(out.stem+'.partial')
+    try:
+        anim=animation.FuncAnimation(f,update,frames=round(duration_s*10)+1,blit=False)
+        anim.save(temp,writer=animation.FFMpegWriter(fps=10,codec='h264',extra_args=['-pix_fmt','yuv420p','-movflags','+faststart']),dpi=106)
+        temp.replace(out)
+    finally:
+        plt.close(f)
 
 
 def main():

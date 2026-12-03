@@ -18,13 +18,15 @@
   ],
   "snake": {
     "prefix_speed_mm_s": [70, 100, 130],
-    "fork_times_s": [7.5, 8.1, 8.7, 9.3],
+    "fork_times_s": [11.4, 12.0, 12.6, 13.2],
     "instruction_yaw_rad_s": 0.0,
     "minimum_cycles_for_estimate": 3,
     "report": "Preserve each seed, speed and fork including non-snake prefixes and early switches. Report measured wave propagation and length variation per case."
   },
   "budget_gate": {
     "scope": "Verify paired physical outcomes at A1300 before launching either longer stage.",
+    "projected_speed_mae_noninferiority_mm_s": 5,
+    "speed_tolerance_reference": "Prior A1200 direction comparison protocol, ENGINEERING_MEMORY.zh-CN.md.",
     "required_metrics": ["completion", "guard", "projected_speed", "left_and_right_turn", "recenter", "stop", "natural_ground", "pipe"],
     "rules": "Report both paired deltas and denominators. Preserve stop and guards. Confirmed major loss of completion or capability stops automatic extension. Direction change with preserved completion is reported together with velocity and timing. Later frozen-versus-long comparisons report trend."
   }
