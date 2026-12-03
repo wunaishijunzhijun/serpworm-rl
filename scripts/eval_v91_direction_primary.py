@@ -13,6 +13,7 @@ import torch
 import eval_six_v91_open_yaw as native
 from serpworm.config import DomainRandConfig, HardwareConfig
 from serpworm.envs.autonomous_env import AutonomousPhaseEnv, AutonomousTaskConfig
+from serpworm.physics.pipe_geometry import make_off_pipe
 
 ARMS=('frozen','control','direction')
 SCENES=('settled','after_left','after_right')
@@ -55,16 +56,19 @@ def verify_matched(env, lanes):
     n=env.n
     digest=hashlib.sha256()
     count=0
-    pools=(vars(env),vars(env.c))
-    for pool in pools:
+    diffs=[]
+    pools=(('env',vars(env)),('core',vars(env.c)))
+    for root,pool in pools:
         for name,a in sorted(pool.items()):
             if name=='_strip_buf' or not isinstance(a,torch.Tensor) or a.ndim==0 or a.size(0)!=n:
                 continue
             b=a[lanes].contiguous().cpu().numpy()
             if not np.array_equal(b,np.broadcast_to(b[0],b.shape),equal_nan=True):
-                raise RuntimeError(f'Unequal initial state: {name} lanes {lanes}')
+                diffs.append(f'{root}.{name}')
             digest.update(name.encode()+b[0].tobytes())
             count+=1
+    if diffs:
+        raise RuntimeError(f'Unequal initial state in lanes {lanes}: {diffs}')
     return dict(fields=count,sha256=digest.hexdigest())
 
 
@@ -82,6 +86,11 @@ def run(weights, urdf, seed, multiplier, out, prefix_only=False):
                           plate_solver='fused_cuda',noise=False,lock_commands=True,forced_regime=0,
                           seed=seed,settle_ticks=ckpts[0]['settle_ticks'])
     assert env.c.plate_solver=='fused_cuda' and env.policy_dt==DT
+    assert not env._is_pipe_regime().any() and not env.last_in_pipe.any()
+    # Forced open lanes still receive randomized dormant pipe-reset settings.
+    # Canonicalize that inactive configuration for bitwise scene pairing.
+    env.c.pipe_cfg.copy_(env.c.pipe_cfg.new_tensor(make_off_pipe()).expand_as(env.c.pipe_cfg))
+    env.post_pipe_soil.zero_()
     env.dr_mu_scale.fill_(multiplier)
     env._apply_terrain_ids(torch.ones(n,device='cuda',dtype=torch.bool), env.terrain_id)
     floor=(env.base_wheel_mu*env.dr_mu_scale).clamp(.35,1.25).cpu().tolist()
@@ -100,6 +109,9 @@ def run(weights, urdf, seed, multiplier, out, prefix_only=False):
     with torch.no_grad():
         *_,raw=env._read_sensors(torch.ones(n,device='cuda',dtype=torch.bool))
         env.history.copy_(env._build_frame(raw)[:,None,:])
+        x,_,R,_=env._geometry()
+        env.obs=env.history.clone()
+        env.critic_obs=env._build_privileged(x,R)
         for k in range(ticks):
             command=[(.10,phases[j],0.) if k<forks[j] else (.07,0.,0.) for j in range(3)]
             env.cmd.copy_(env.cmd.new_tensor(command*3))
