@@ -223,6 +223,11 @@ def replay(ckpts, models, args, setting, cases, directory):
         env.cmd.copy_(plan[0])
         *_, raw = env._read_sensors(full)
         env.history.copy_(env._build_frame(raw)[:, None, :])
+        # Reset cached observations to the deterministic replay command and geometry,
+        # so the first fork verifies the same logical state that the policy consumes.
+        x, _, rotation, _ = env._geometry()
+        env.obs = env.history.clone()
+        env.critic_obs = env._build_privileged(x, rotation)
         for k in range(ticks):
             env.cmd.copy_(plan[k])
             env.history[:, -1, -3:] = env.cmd / scale
