@@ -3,15 +3,66 @@
 import argparse
 import json
 from pathlib import Path
+import shlex
 
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 from report_v91_direction_pair import csv_out, load
+from train_v91_straight_pairs import FIXED_INPUTS, physics_config, sha
+from check_v91_direction_run import meta
 
 
 STEPS = 196608
+
+
+def lineage(root, original, paired_phases, target):
+    control = root / 'control-1250-1300'
+    first, second = paired_phases[:2]
+    baseline = physics_config(original / 'config.json')
+    assert baseline['train']['seed'] == 7
+    assert baseline['train']['entropy_schedule_samples'] == 49152000
+    config_paths = [original / 'config.json']
+    resumed = []
+    for phase, start, stop, fraction in [(first, 1200, 1250, .5), (control, 1250, 1300, 0.),
+                                         (second, 1250, 1300, .5)]:
+        assert (phase / 'finished.json').is_file(), phase
+        resumed.append((phase, start, stop, fraction))
+    if target > 1300:
+        resumed.append((paired_phases[-1], 1300, 2200, .5))
+    starts = []
+    for phase, start, stop, fraction in resumed:
+        cfg = phase / 'config.json'
+        config_paths.append(cfg)
+        assert physics_config(cfg) == baseline and load(cfg)['task']['open_straight_pair_fraction'] == fraction
+        record = load(phase / 'start.json')
+        assert (record['start'], record['target']) == (start, stop)
+        checkpoint = meta(Path(record['resume']), start)
+        assert record['resume_sha256'] == checkpoint['sha256']
+        args = shlex.split(record['command'])
+        assert args[args.index('--resume') + 1] == record['resume']
+        assert args[args.index('--seed') + 1] == '7'
+        assert args[args.index('--target-samples') + 1] == str(stop * STEPS)
+        starts.append(record)
+    anchor = Path(starts[0]['resume'])
+    reused_command = shlex.split((original / 'command.log').read_text())
+    assert Path(reused_command[reused_command.index('--resume') + 1]) == anchor
+    assert starts[0]['resume_sha256'] == FIXED_INPUTS['anchor']
+    assert Path(starts[1]['resume']) == original / 'ckpt_r1250.pt'
+    assert starts[1]['resume_sha256'] == FIXED_INPUTS['control1250']
+    assert Path(starts[2]['resume']) == first / 'ckpt_r1250.pt'
+    if target > 1300:
+        assert Path(starts[3]['resume']) == second / 'ckpt_r1300.pt'
+    original_digest, paired_digest = [load(p / 'direction-first-rollout.json')['first_rollout_paired_sha256']
+                                     for p in (original, first)]
+    assert len(original_digest) == 64 and original_digest == paired_digest
+    last = paired_phases[-1] / f'ckpt_r{target:04}.pt'
+    return dict(seed=7, entropy_schedule_samples=49152000, restored_checkpoints_include_both_optimizers=True,
+                reused_original_source=(original.parent / 'source_commit.txt').read_text().strip(),
+                matched_first_rollout_sha256=original_digest, starts=starts,
+                training_configuration_sha256={str(p): sha(p) for p in config_paths},
+                final_checkpoints=[meta(control / 'ckpt_r1300.pt', 1300), meta(last, target)])
 
 
 def history(arm, phases, target):
@@ -51,11 +102,13 @@ def main():
     paired_phases = [root / 'paired-1200-1250', root / 'paired-1250-1300']
     if target > 1300:
         paired_phases.append(root / 'paired-1300-2200')
+    evidence = lineage(root, args.reused_control, paired_phases, target)
     paired = history('paired', paired_phases, target)
     control = history('control', [args.reused_control, root / 'control-1250-1300'], 1300)
     csv_out(out / 'training-coverage.csv', control + paired)
     fields = ('eligible', 'selected', 'second_half_valid_steps', 'completed_12s')
     summary = dict(target_rollout=target, samples_from_a1200=(target - 1200) * STEPS,
+                   lineage=evidence,
                    paired={key: sum(row[key] for row in paired) for key in fields},
                    control_samples=100 * STEPS, control_last_rollout=1300,
                    original_control_path=str(args.reused_control),
