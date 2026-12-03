@@ -127,14 +127,46 @@ def wave_fit(yaw, length, min_cycles):
     return fit
 
 
+def measured_cycles(q, fork_tick, reference_period):
+    """Compare complete rising-to-rising cycles of the same physical joint after release."""
+    width = max(5, 2 * round(reference_period / DT / 2) + 1)
+    half = width // 2
+    if len(q) < width + 2:
+        return []
+    # Slow changes of the joint's neutral angle should not masquerade as a lost cycle.
+    neutral = np.convolve(np.pad(q, (half, half), mode='edge'), np.ones(width) / width, mode='valid')
+    centered = np.convolve(np.pad(q - neutral, (1, 1), mode='edge'), [.25, .5, .25], mode='valid')
+    rising = np.flatnonzero((centered[:-1] <= 0) & (centered[1:] > 0)) + 1
+    rising = rising[(rising + 1 >= fork_tick) & (rising < len(q) - half)]
+    cycles = []
+    for begin, end in zip(rising[:-1], rising[1:]):
+        period = (end - begin) * DT
+        if not .5 * reference_period <= period <= 1.8 * reference_period:
+            continue
+        if np.degrees(np.ptp(centered[begin:end])) < 6.:
+            continue
+        # Joint samples follow the physics step, so their pose index is one larger.
+        cycles.append((int(begin + 1), int(end + 1)))
+    return cycles
+
+
 def gait_metrics(poses, yaw, length, fork, axis, min_cycles):
     prelude_end = max(0, fork - 1)
     prefix = wave_fit(yaw[round(3 / DT):prelude_end], length[round(3 / DT):prelude_end], min_cycles)
-    output = dict(prefix=prefix, cycles=[], sustained_cycles=0, first_detected_change_s=None)
+    output = dict(prefix=prefix, cycles=[], sustained_cycles=0, first_detected_change_s=None,
+                  measured_cycles=[], sustained_measured_cycles=0, reference_joint=None, confirmed_until_s=None)
     if prefix['gait'] not in ('snake', 'mixed') or len(poses) <= fork:
         return output
     x, y, theta = projected(poses[fork:], axis)
     period = prefix['period_s']
+    joint = int(np.argmax(prefix['yaw_harmonic_amplitude_deg']))
+    output['reference_joint'] = joint + 1
+    for begin, end in measured_cycles(yaw[:, joint], fork, period):
+        before, after = begin - fork, end - fork
+        output['measured_cycles'].append(dict(start_s=before * DT, end_s=after * DT,
+            period_s=(end - begin) * DT, net_yaw_deg=float(np.degrees(theta[after] - theta[before])),
+            projected_speed_mm_s=float(1000 * (x[after] - x[before]) / ((end - begin) * DT)),
+            lateral_mm=float(1000 * y[after]), max_abs_lateral_mm=float(1000 * np.abs(y[before:after+1]).max())))
     for cycle in range(1, int((len(x) - 1) * DT / period) + 1):
         begin, end = round((cycle - 1) * period / DT), round(cycle * period / DT)
         output['cycles'].append(dict(cycle=cycle, net_yaw_deg=float(np.degrees(theta[end] - theta[begin])),
@@ -150,6 +182,11 @@ def gait_metrics(poses, yaw, length, fork, axis, min_cycles):
             output['first_detected_change_s'] = end * DT
             break
         output['sustained_cycles'] += 1
+        output['confirmed_until_s'] = end * DT
+    confirmed = output['confirmed_until_s']
+    for row in output['measured_cycles']:
+        row['before_first_detected_change'] = confirmed is not None and row['end_s'] <= confirmed
+    output['sustained_measured_cycles'] = sum(row['before_first_detected_change'] for row in output['measured_cycles'])
     return output
 
 
@@ -207,6 +244,18 @@ def replay(ckpts, models, args, setting, cases, directory):
                     issues = [name for name, flag in info['guard_reasons'].items() if bool(flag[lane])]
                     reasons[lane] = issues or ['unexpected_time_limit' if trunc[lane] else 'unclassified_guard']
     pose, joints = pose.cpu().numpy(), joints.cpu().numpy()
+    for j, case in enumerate(cases):
+        if case.label not in checks:
+            assert len({end[i*m+j] for i in range(len(models))}) == 1, 'Unequal shared prelude failure time'
+            assert len({tuple(reasons[i*m+j] or ()) for i in range(len(models))}) == 1, 'Unequal shared prelude guards'
+            continue
+        f = forks[j]
+        h = hashlib.sha256(pose[:f+1, j].tobytes() + joints[:f, j].tobytes()).hexdigest()
+        for i in range(1, len(models)):
+            lane = i*m+j
+            np.testing.assert_array_equal(pose[:f+1, lane], pose[:f+1, j])
+            np.testing.assert_array_equal(joints[:f, lane], joints[:f, j])
+        checks[case.label]['prelude_pose_and_yaw_sha256'] = h
     summaries, traces = [], {}
     for i, label in enumerate(args.labels):
         for j, case in enumerate(cases):

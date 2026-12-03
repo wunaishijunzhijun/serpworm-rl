@@ -32,6 +32,27 @@ def main():
         render_poses(bodies, np.array(base['target_axis']), [names[a] for a in args.labels],
                      f"70 mm/s, zero turn | {setting.replace('_', ' ')} | friction {base['floor_mu']:.3f}",
                      video / f'straight-70-{setting}.mp4')
+    snippets = {}
+    for setting in ('nominal', 'held_low_friction', 'held_high_friction'):
+        directory = args.root / 'gait' / setting
+        doc = json.loads((directory / 'summary.json').read_text())
+        for row in doc['rows']:
+            if row['arm'] != 'frozen' or not row['paired_state'] or 'gait' not in row:
+                continue
+            gait = row['gait']['prefix']['gait']
+            if gait in ('snake', 'mixed'):
+                # Prefer 70 mm/s and choose by the shared prefix only, before inspecting outcomes.
+                priority = (abs(row['speed_mm_s'] - 70), row['fork_s'], setting != 'nominal', setting)
+                if gait not in snippets or priority < snippets[gait][0]:
+                    snippets[gait] = (priority, row, directory)
+    for gait, (_, row, directory) in snippets.items():
+        fork = round(row['fork_s'] * 10)
+        case = row['case']
+        with np.load(directory / 'traces.npz') as traces:
+            bodies = [traces[f'{arm}_{case}_pose'][fork:fork+251] for arm in args.labels]
+        render_poses(bodies, np.array(row['target_axis']), [names[a] for a in args.labels],
+                     f"Shared {gait} prelude at {row['speed_mm_s']} mm/s | {directory.name.replace('_', ' ')}",
+                     video / f'gait-{gait}-{case}.mp4', duration_s=25)
     if 'control' in args.labels:
         bases = {a: args.root / 'regression' / a / 'formal' for a in ('control', 'paired')}
         scenes = (('open', 'hard_profile_+1'), ('open', 'hard_profile_-1'), ('pipe_standard', 'triple_wave_long'))

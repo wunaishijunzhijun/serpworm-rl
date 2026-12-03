@@ -51,4 +51,13 @@ reused_control=$("$P" -c 'from pathlib import Path; import json, sys; print(Path
 "$P" -u scripts/archive_v91_straight_pair_training.py "$root" --rollout "$r" --reused-control "$reused_control"
 printf 'ok\n' > "$out/metrics.finished"
 "$P" -u scripts/render_v91_straight_pairs.py "$out" --rollout "$r" --labels "${labels[@]}" --ffmpeg "$FFMPEG"
+# Store relative hashes so a transferred milestone bundle can be verified independently.
+(
+    cd "$out"
+    find straight gait regression videos -type f \( -name '*.json' -o -name '*.npz' -o -name '*.mp4' \) -print0 \
+        | sort -z | xargs -0 sha256sum
+    sha256sum inputs.sha256 comparison.json straight-cases.csv straight-pairs.csv gait-cases.csv gait-pairs.csv \
+        regression-cases.csv training-coverage.csv training-coverage.json training-coverage.png
+) > "$out/artifacts.sha256.tmp"
+mv "$out/artifacts.sha256.tmp" "$out/artifacts.sha256"
 printf 'ok\n' > "$out/evaluation.finished"
