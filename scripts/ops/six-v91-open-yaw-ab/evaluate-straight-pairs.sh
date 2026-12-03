@@ -46,6 +46,9 @@ for i in "${!labels[@]}"; do
     fi
 done
 "$P" -u scripts/report_v91_straight_pairs.py "$out" --labels "${labels[@]}"
+# The starter is authoritative for the reused A1250 and its original training records.
+reused_control=$("$P" -c 'from pathlib import Path; import json, sys; print(Path(json.loads(Path(sys.argv[1]).read_text())["resume"]).parent)' "$root/control-1250-1300/start.json")
+"$P" -u scripts/archive_v91_straight_pair_training.py "$root" --rollout "$r" --reused-control "$reused_control"
 printf 'ok\n' > "$out/metrics.finished"
 "$P" -u scripts/render_v91_straight_pairs.py "$out" --rollout "$r" --labels "${labels[@]}" --ffmpeg "$FFMPEG"
 printf 'ok\n' > "$out/evaluation.finished"
