@@ -122,6 +122,14 @@ def regressions(root, labels):
         long_rows = load(long / 'open_summary.json')['results']
         rows.extend(dict(arm=arm, suite='long_open', **r) for r in long_rows)
         assert any(r['track'] == 'hard_profile_+1' for r in long_rows)
+        speeds = load(base / 'speed-step' / 'open_summary.json')
+        assert speeds['plate_solver_actual'] == 'fused_cuda' and speeds['speed_step'] and speeds['seed'] == 907
+        speed_step, direct = speeds['results']
+        assert (speed_step['track'], direct['track']) == ('hard_100_130_100', 'hard_130_direct')
+        assert [phase['command_vx_mm_s'] for phase in speed_step['dynamic']] == [100., 130., 100.]
+        ss['speed_step'] = {'guard': speed_step['guard_failed'], 'phases': speed_step['dynamic'],
+                            'direct_130_guard': direct['guard_failed']}
+        rows.extend(dict(arm=arm, suite='speed_step', **r) for r in speeds['results'])
         for key in PIPES:
             directory = base / key if key.endswith('_45s') else formal / key
             data = load(directory / 'eval_v6_summary.json')

@@ -44,6 +44,15 @@ for i in "${!labels[@]}"; do
         fi
         "$P" -u scripts/eval_v91_direction_regression.py --weight "${weights[i]}" --urdf "$URDF" --out "$dir" "${reuse[@]}"
     fi
+    if [[ ! -s "$dir/speed-step/open_summary.json" || ! -s "$dir/speed-step/open_traces.npz" ]]; then
+        if [[ "$r" != 1300 && "$arm" == frozen ]]; then
+            mkdir -p "$dir/speed-step"
+            cp "$root/evaluation-r1300/regression/frozen/speed-step/"{open_summary.json,open_traces.npz} "$dir/speed-step/"
+        else
+            "$P" -u scripts/eval_six_v91_open_yaw.py "${weights[i]}" --out "$dir/speed-step" --urdf "$URDF" \
+                --seed 907 --long-diagnostic --speed-step --archive-raw --require-plate-solver
+        fi
+    fi
 done
 "$P" -u scripts/report_v91_straight_pairs.py "$out" --labels "${labels[@]}"
 # The starter is authoritative for the reused A1250 and its original training records.
