@@ -187,6 +187,7 @@ def train_autonomous(
     cfg: AutonomousTrainConfig,
     out_dir: Path,
     resume: Path | None = None,
+    verify_ground_direction_first_rollout: bool = False,
     init_from: Path | None = None,
 ) -> dict:
     out = Path(out_dir)
@@ -259,12 +260,23 @@ def train_autonomous(
         optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr, eps=1e-5)
         wm_optimizer = None
 
+    if verify_ground_direction_first_rollout and env.ground_direction is None:
+        raise ValueError('Direction coverage checks require enabling neutral or weighted direction telemetry')
     start_rollout = 0
     total_samples = 0
     if resume is not None:
         ckpt = torch.load(resume, map_location=device, weights_only=False)
         _validate_checkpoint_arch(ckpt, cfg.arch.lower(), '--resume')
         saved_reward = ckpt.get('reward') or {}
+        if cfg.reward.ground_direction_window_s:
+            config_reward = asdict(cfg.reward)
+            standard = {k: v for k, v in saved_reward.items() if not k.startswith('ground_direction_')}
+            if any(config_reward.get(k) != v for k, v in standard.items()):
+                raise ValueError('Direction experiment must preserve the anchor original reward terms')
+            if saved_reward.get('ground_direction_window_s', 0.):
+                for k, v in saved_reward.items():
+                    if k.startswith('ground_direction_') and config_reward.get(k) != v:
+                        raise ValueError(f'Direction branch cannot change saved {k}')
         if bool(saved_reward.get('open_yaw_tracking', False)) != cfg.reward.open_yaw_tracking:
             raise ValueError('--resume cannot change the open-yaw reward experiment arm')
         if cfg.reward.open_yaw_tracking:
@@ -421,6 +433,11 @@ def train_autonomous(
         regime_samples = torch.zeros(len(task_names), device=device, dtype=torch.long)
         open_yaw_samples = torch.zeros((), device=device, dtype=torch.long)
         fast_counts = torch.zeros(5, device=device, dtype=torch.long)
+        ground_names = ('eligible_steps','window_steps','segment_starts','signed_m_s_sum','abs_m_s_sum',
+                        'squared_m_s_sum','nonzero_cost_steps','cost_sum','nonfinite_steps')
+        ground_counts = torch.zeros(len(ground_names), device=device, dtype=torch.float64)
+        ground_terms = {}
+        paired_probe = []
 
         with torch.no_grad():
             for t in range(H):
@@ -485,6 +502,18 @@ def train_autonomous(
                     fast_counts.add_(torch.stack(((high & valid).sum(), ((age > env.fast_straight_warmup_steps) & valid).sum(),
                                                   (age == 1).sum(), ((age == env.fast_straight_end_steps-env.fast_straight_warmup_steps) & valid).sum(),
                                                   wrong.sum())))
+                if 'ground_direction' in info:
+                    perp, window, eligible, starts, cost = info['ground_direction']
+                    ground_counts.add_(torch.stack((eligible.sum(), window.sum(), starts.sum(), perp.sum(),
+                        perp.abs().sum(), perp.square().sum(), (cost > 0).sum(), cost.sum(),
+                        (~(torch.isfinite(perp) & torch.isfinite(cost))).sum())))
+                    for k, term_value in env.last_reward_terms.items():
+                        if k not in ground_terms:
+                            ground_terms[k] = torch.zeros((), device=device, dtype=torch.float64)
+                        ground_terms[k].add_(term_value.masked_fill(term,0.).sum())
+                    if verify_ground_direction_first_rollout and rollout == start_rollout + 1:
+                        paired_probe.append(torch.cat((info['cmd_applied'], info['body_vel'], act.to(env.dtype),
+                            info['regime_id'][:,None], info['terrain_id'][:,None], window[:,None], perp[:,None]),1))
                 in_pipe = info['in_pipe']
                 on_soil = (info['terrain_id'] == 2) & (~in_pipe)
                 if cfg.task.diverse_v8:
@@ -549,6 +578,22 @@ def train_autonomous(
                     if gmask is not None:
                         guard_totals[gi].add_(gmask.sum())
 
+            if env.ground_direction is not None:
+                ground_rec = dict(zip(ground_names,ground_counts.tolist()))
+                if ground_rec['nonfinite_steps']:
+                    raise RuntimeError(f'Nonfinite direction input in rollout {rollout}: {ground_rec}')
+                if not cfg.reward.ground_direction_weight and ground_rec['nonzero_cost_steps']:
+                    raise RuntimeError('Control branch received a direction cost')
+                if verify_ground_direction_first_rollout and rollout == start_rollout + 1:
+                    from hashlib import sha256
+                    ground_rec['first_rollout_paired_sha256'] = sha256(torch.stack(paired_probe).cpu().numpy().tobytes()).hexdigest()
+                    write_json(out/'direction-first-rollout.json',ground_rec)
+                    if (ground_rec['window_steps'] < max(100, .001*samples_per_update)
+                            or ground_rec['window_steps'] < .1*ground_rec['eligible_steps']):
+                        raise RuntimeError(f'Too few direction windows before the first PPO update: {ground_rec}')
+                    if cfg.reward.ground_direction_weight and not ground_rec['nonzero_cost_steps']:
+                        raise RuntimeError('Weighted branch had no nonzero direction cost')
+                    print(f'Direction pre-update verification: {ground_rec}', flush=True)
             adv, ret = advantages(rew_buf, val_buf, nval_buf, term_buf, trunc_buf, cfg.gamma, cfg.gae_lambda)
             adv = (adv - adv.mean()) / adv.std(unbiased=False).clamp_min(1e-8)
 
@@ -939,6 +984,16 @@ def train_autonomous(
             if counts['wrong_command_steps']:
                 raise RuntimeError(f'Fast straight profile command mismatch at rollout {rollout}: {counts}')
             rec['fast_straight'] = counts | {'valid_fraction': counts['valid_high_steps']/samples_per_update}
+        if env.ground_direction is not None:
+            count=max(ground_rec['window_steps'],1)
+            rec['ground_direction'] = ground_rec | dict(
+                weight=cfg.reward.ground_direction_weight,
+                enabled=bool(cfg.reward.ground_direction_weight),
+                mean_mm_s=1000.*ground_rec['signed_m_s_sum']/count,
+                mean_abs_mm_s=1000.*ground_rec['abs_m_s_sum']/count,
+                window_fraction=ground_rec['window_steps']/samples_per_update,
+                reward_terms_mean={k: float(v.item()/samples_per_update) for k,v in ground_terms.items()},
+                failure_override_count=total_guards)
         history_log.append(rec)
 
         pipe_keys = {'pipe', 'straight', 'bend90', 'scurve', 'L_duct', 'str', 'b90', 'scv', 'L90', 'U180', 'tap', 'Z2L', 'W3'}
@@ -994,6 +1049,12 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p = argparse.ArgumentParser(description='SerpWorm-RL Mode-Free Pure-Proprioceptive Autonomous Phase-Transition Trainer (v6-v9.1)')
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--resume', type=Path, default=None)
+    p.add_argument('--ground-direction-window-s', type=float, default=0.)
+    p.add_argument('--ground-direction-axis-tau-s', type=float, default=.60)
+    p.add_argument('--ground-direction-scale-m-s', type=float, default=.010)
+    p.add_argument('--ground-direction-weight', type=float, default=0.)
+    p.add_argument('--verify-ground-direction-first-rollout', action='store_true',
+                   help='Before the first PPO update, require enough complete windows and record a paired fingerprint')
     p.add_argument('--entropy-schedule-samples', type=int, default=None,
                    help='Keep the original entropy decay horizon when extending an existing run')
     p.add_argument('--init-from', type=Path, default=None, help='Warm-start Actor+EstNet+Critic prefix from prior checkpoint')
@@ -1134,7 +1195,11 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
         if len(vp) != 10:
             raise ValueError('--v8-probs expects 10 comma-separated floats')
         task.diverse_v8_probs = vp
-    reward = AutonomousRewardConfig(open_yaw_tracking=args.open_yaw_tracking)
+    reward = AutonomousRewardConfig(
+        open_yaw_tracking=args.open_yaw_tracking, ground_direction_window_s=args.ground_direction_window_s,
+        ground_direction_axis_tau_s=args.ground_direction_axis_tau_s,
+        ground_direction_scale_m_s=args.ground_direction_scale_m_s,
+        ground_direction_weight=args.ground_direction_weight)
     if args.work_weight is not None:
         reward.work_weight = float(args.work_weight)
     if args.entropy_schedule_samples is not None and args.entropy_schedule_samples < 1:
@@ -1160,7 +1225,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
 
 def main(argv=None) -> None:
     cfg, args = build_train_config_from_cli(argv)
-    train_autonomous(cfg, args.out, resume=args.resume, init_from=args.init_from)
+    train_autonomous(cfg, args.out, resume=args.resume, init_from=args.init_from,
+                     verify_ground_direction_first_rollout=args.verify_ground_direction_first_rollout)
 
 
 if __name__ == '__main__':

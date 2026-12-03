@@ -11,6 +11,7 @@ import math
 import torch
 
 from serpworm.config import DomainRandConfig, HardwareConfig, TaskConfig
+from serpworm.envs.ground_direction import GroundDirectionWindow, migration_cost_rate
 from serpworm.envs.rewards import AutonomousRewardConfig, autonomous_phase_reward
 from serpworm.envs.unified_env import STATE_KEYS, UnifiedSerpWormEnv
 from serpworm.physics.gpu_core import GPUCore, matrix
@@ -368,6 +369,16 @@ class AutonomousPhaseEnv:
         self.last_slip_scalar = torch.zeros(self.n, device=self.device, dtype=self.dtype)
         self.last_guard_reasons: dict[str, torch.Tensor] = {}
         self.last_reward_terms: dict[str, torch.Tensor] = {}
+        ground = self.reward_config
+        if (not all(math.isfinite(v) for v in (ground.ground_direction_window_s, ground.ground_direction_scale_m_s,
+                                              ground.ground_direction_weight))
+                or ground.ground_direction_window_s < 0 or ground.ground_direction_scale_m_s <= 0
+                or ground.ground_direction_weight < 0 or
+                (ground.ground_direction_weight > 0 and not ground.ground_direction_window_s)):
+            raise ValueError('Invalid ground direction reward parameters')
+        self.ground_direction = (GroundDirectionWindow(
+            self.n, self.policy_dt, ground.ground_direction_window_s, ground.ground_direction_axis_tau_s,
+            device=self.device, dtype=self.dtype) if ground.ground_direction_window_s else None)
 
         # DR & sensor bias state
         self.dr_params = torch.zeros((self.n, 4), device=self.device, dtype=self.dtype)
@@ -1313,6 +1324,8 @@ class AutonomousPhaseEnv:
         self.last_in_pipe.copy_(torch.where(mask, in_pipe0, self.last_in_pipe))
         self.last_min_strip_z.copy_(torch.where(mask, 0.05, self.last_min_strip_z))
         self.open_yaw_error.masked_fill_(mask, 0.0)
+        if self.ground_direction is not None:
+            self.ground_direction.reset(mask)
         self.step_count.copy_(torch.where(mask, 0, self.step_count))
         if self.straight_reference_pos is not None:
             self.straight_reference_cmd.masked_fill_(mask[:, None], float('nan'))
@@ -1361,6 +1374,11 @@ class AutonomousPhaseEnv:
         pipe_task = self._is_pipe_regime()
         open_yaw_eligible = ~pipe_task & (cmd_applied[:, 2] <= 0.5)
         x0 = c.x[:, :self.n_plates, :3].clone()
+        ground_before = None
+        if self.ground_direction is not None:
+            vx_cmd, wz_cmd, stop_cmd = cmd_applied.unbind(-1)
+            ground_before = ((terrain_applied == 0) & ~pipe_task & ~self.last_in_pipe
+                             & (vx_cmd > 0.) & (wz_cmd == 0.) & (stop_cmd <= 0.5))
         old_servo_tgt = self.servo_targets.clone()
         old_yaw_tgt = self.yaw_targets.clone()
         old_servo_act = c.servo.clone()
@@ -1571,11 +1589,24 @@ class AutonomousPhaseEnv:
             clearance_min_m=self.hw.wheel_clearance_min_m,
             clearance_soft_m=self.hw.wheel_clearance_soft_m,
             config=self.reward_config,
+            all_terms=self.ground_direction is not None,
         )
         if self.straight_reference_pos is not None:
             penalty = self._straight_line_penalty(x0, x, cmd_applied)
             reward = reward - penalty
             terms['r_straight_line'] = -penalty
+        ground_info = None
+        if ground_before is not None:
+            vel_perp, window_valid, eligible, starts = self.ground_direction.update(
+                x0, x, ground_before & ~in_pipe_now & ~failed)
+            weight = self.reward_config.ground_direction_weight
+            cost = (self.policy_dt * migration_cost_rate(vel_perp, self.reward_config.ground_direction_scale_m_s,
+                                                        weight) if weight else torch.zeros_like(vel_perp))
+            # Do not even subtract a floating-point zero on the control arm.
+            if weight:
+                reward = reward - cost
+            terms['r_ground_direction'] = -cost
+            ground_info = (vel_perp, window_valid, eligible, starts, cost)
         self.last_reward_terms = terms
 
         self.prev_action.copy_(phys_act)
@@ -1659,6 +1690,8 @@ class AutonomousPhaseEnv:
         }
         if fast_straight_age is not None:
             info['fast_straight_age'] = fast_straight_age
+        if ground_info is not None:
+            info['ground_direction'] = ground_info
         reset_obs, reset_priv, reset_est = self.reset(done)
         self.obs = torch.where(done[:, None, None], reset_obs, terminal_obs)
         self.critic_obs = torch.where(done[:, None], reset_priv, terminal_priv)

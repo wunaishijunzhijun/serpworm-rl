@@ -380,6 +380,12 @@ class AutonomousRewardConfig:
     open_yaw_huber_rad_s: float = 0.007
     open_yaw_loss_scale_rad_s: float = 0.13
 
+    # Reward-only open-hard direction experiment. Zero weight is bitwise A.
+    ground_direction_window_s: float = 0.0  # also enables neutral telemetry
+    ground_direction_axis_tau_s: float = 0.60
+    ground_direction_scale_m_s: float = 0.010
+    ground_direction_weight: float = 0.0
+
 
 def autonomous_phase_reward(
     velocity: torch.Tensor,          # [B, 3]: short-window filtered (vx, vy, wz)
@@ -409,6 +415,7 @@ def autonomous_phase_reward(
     clearance_min_m: float = 0.002,
     clearance_soft_m: float = 0.0042,
     config: AutonomousRewardConfig | None = None,
+    all_terms: bool = False,
 ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
     """Compute pure-physics mode-free reward for autonomous terrain & pipe phase transitions."""
     policy_dt = float(policy_dt)
@@ -581,6 +588,11 @@ def autonomous_phase_reward(
         'r_barrier': (policy_dt * r_barrier).detach(),
         'r_reg': (policy_dt * r_reg).detach(),
     }
+    if all_terms:
+        terms.update({name: (policy_dt * val).detach() for name, val in (
+            ('r_vy', r_vy), ('r_posture', r_posture), ('r_shock', r_shock),
+            ('r_edge', r_edge), ('r_sym', r_sym), ('r_alive', r_alive),
+        )})
     return total, terms
 
 
