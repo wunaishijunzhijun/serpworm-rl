@@ -51,7 +51,7 @@ def main():
     device='cuda'
     hw=HardwareConfig(**c['hardware'])
     hw.mechanical_urdf=str(a.urdf)
-    task=AutonomousTaskConfig(**dict(c['task'],episode_seconds=22.,command_switch_s=1e6))
+    task=AutonomousTaskConfig(**dict(c['task'],episode_seconds=30.,command_switch_s=1e6))
     model=native.build_autonomous_model_from_ckpt(c,device=device)
     dataset=[]
     for cfg in (base,neutral,weighted):
