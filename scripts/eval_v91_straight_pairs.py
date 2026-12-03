@@ -275,6 +275,23 @@ def replay(ckpts, models, args, setting, cases, directory):
                        failure=reasons[lane], paired_state=checks.get(case.label))
             if axis is not None and (not case.entry_yaw or settle_tick is not None):
                 row['straight'] = straight_metrics(p[begin:], axis, case.speed_mm_s, reasons[lane])
+                if not case.gait:
+                    # Also measure the rhythm at every commanded speed on the unfiltered straight suite.
+                    start_rhythm = begin + round(6 / DT)
+                    stop_rhythm = start_rhythm + round(12 / DT)
+                    if len(actual_yaw) >= stop_rhythm:
+                        q = actual_yaw[start_rhythm:stop_rhythm]
+                        plates = p[start_rhythm+1:stop_rhythm+1]
+                        gap = np.linalg.norm(plates[:, 1::2] - plates[:, 0::2], axis=-1)
+                        rhythm = wave_fit(q, gap, args.protocol['snake']['minimum_cycles_for_estimate'])
+                        kind = rhythm['gait']
+                        period = (rhythm['length_period_s'] if kind == 'extension_dominant' else
+                                  rhythm['period_s'] if kind in ('snake', 'mixed') else None)
+                        row['observed_rhythm'] = dict(kind=kind, period_s=period,
+                            estimated_cycles_in_12s=12 / period if period else None, diagnostic=rhythm)
+                    else:
+                        row['observed_rhythm'] = dict(kind='undetermined', period_s=None,
+                            estimated_cycles_in_12s=None, diagnostic={'reason': 'less than 12 valid steady seconds'})
             if case.gait and axis is not None:
                 length = np.linalg.norm(p[1:, 1::2] - p[1:, 0::2], axis=-1)
                 row['gait'] = gait_metrics(p, actual_yaw, length, fork, axis, args.protocol['snake']['minimum_cycles_for_estimate'])
