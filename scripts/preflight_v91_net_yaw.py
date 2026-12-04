@@ -18,16 +18,21 @@ from serpworm.rl.world_model import build_autonomous_model_from_ckpt
 def verify_reward(verification):
     fn = autonomous_env.autonomous_phase_reward
 
+    def same(a, b):
+        return (a == b) | (torch.isnan(a) & torch.isnan(b))
+
     def both(*args, **kwargs):
         new, terms = fn(*args, **kwargs)
         active, _ = kwargs['net_yaw']
         old, baseline = fn(*args, **(kwargs | {'net_yaw': None}))
         # Physical decisions and every non-yaw term must agree on the very same transition.
-        verification['outside_changes'] += ((new != old) & ~active).sum()
-        verification['changed_samples'] += (new != old).sum()
+        different = ~same(new, old)
+        verification['outside_changes'] += (different & ~active).sum()
+        verification['changed_samples'] += different.sum()
+        verification['same_nonfinite_raw_rewards'] += (~torch.isfinite(old) & ~different).sum()
         for name, value in terms.items():
             if name != 'r_wz':
-                verification['non_yaw_changes'] += (value != baseline[name]).sum()
+                verification['non_yaw_changes'] += (~same(value, baseline[name])).sum()
         verification['bad_decomposition'] += ((new-old - (terms['r_wz']-baseline['r_wz'])).abs() > 1e-6).sum()
         return new, terms
 
@@ -62,6 +67,7 @@ def main():
     obs, priv = env.obs, env.critic_obs
     count = {key: torch.zeros((), device='cuda', dtype=torch.long) for key in (
         'outside_changes', 'changed_samples', 'non_yaw_changes', 'bad_decomposition',
+        'same_nonfinite_raw_rewards', 'nonfinite_returned_rewards',
         'bad_mask', 'bad_mean', 'full_steps', 'low', 'mid', 'high', 'v70', 'full_through_speed_change',
         'eligible_steps', 'step_after_turn_or_stop', 'step_after_reset')}
     steps = env.net_yaw_window.steps
@@ -74,7 +80,8 @@ def main():
         for tick in range(args.ticks):
             fast = env.fast_straight_episode.clone()
             action, *_ = model.sample_with_mean(obs, priv)
-            obs, priv, _, _, term, trunc, _, _, info = env.step(action)
+            obs, priv, _, returned, term, trunc, _, _, info = env.step(action)
+            count['nonfinite_returned_rewards'] += (~torch.isfinite(returned)).sum()
             vx, wz, stop = info['cmd_applied'].unbind(-1)
             rate = info['body_vel'][:, 2] - wz
             active = ((info['regime_id'] == 0) & (info['terrain_id'] == 0) & ~fast
@@ -100,7 +107,8 @@ def main():
             if (tick + 1) % 60 == 0:
                 print(tick + 1, {k: v.item() for k, v in count.items()}, flush=True)
     counts = {k: v.item() for k, v in count.items()}
-    failures = ('outside_changes', 'non_yaw_changes', 'bad_decomposition', 'bad_mask', 'bad_mean')
+    failures = ('outside_changes', 'non_yaw_changes', 'bad_decomposition', 'bad_mask', 'bad_mean',
+                'nonfinite_returned_rewards')
     passed = (not any(counts[k] for k in failures) and counts['changed_samples'] > 0
               and all(counts[k] for k in ('low', 'mid', 'high', 'v70', 'full_through_speed_change',
                                              'step_after_turn_or_stop', 'step_after_reset')))
