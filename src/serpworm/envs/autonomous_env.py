@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 import torch
+from serpworm.envs.net_yaw import NetYawWindow
 
 from serpworm.config import DomainRandConfig, HardwareConfig, TaskConfig
 from serpworm.envs.rewards import AutonomousRewardConfig, autonomous_phase_reward
@@ -200,6 +201,7 @@ class AutonomousPhaseEnv:
         forced_regime: int | None = None,
         settle_ticks: int = 120,
         lock_commands: bool = False,
+        audit_net_yaw_friction: bool = False,
     ):
         self.n = int(n)
         if hardware is None:
@@ -217,6 +219,7 @@ class AutonomousPhaseEnv:
         self.noise = bool(noise)
         self.forced_regime = forced_regime
         self.lock_commands = bool(lock_commands)
+        self.audit_net_yaw_friction = audit_net_yaw_friction
         self.stage = int(self.task.stage)
         self.include_q_err = bool(self.task.include_q_err)
         self.n_segments = int(self.task.n_segments)
@@ -349,6 +352,14 @@ class AutonomousPhaseEnv:
         self.long_mean_yaw = torch.zeros_like(self.yaw_targets)
         self.last_body_vel = torch.zeros((self.n, 3), device=self.device, dtype=self.dtype)
         self.open_yaw_error = torch.zeros(self.n, device=self.device, dtype=self.dtype)
+        yaw = self.reward_config
+        if (not math.isfinite(yaw.net_yaw_window_s) or yaw.net_yaw_window_s < 0.
+                or not math.isfinite(yaw.net_yaw_scale_rad_s) or yaw.net_yaw_scale_rad_s <= 0.
+                or (yaw.net_yaw_window_s and yaw.open_yaw_tracking)):
+            raise ValueError('Invalid or overlapping net yaw reward configuration')
+        self.net_yaw_window = (NetYawWindow(self.n, self.policy_dt, yaw.net_yaw_window_s,
+                                           device=self.device, dtype=self.dtype)
+                               if yaw.net_yaw_window_s else None)
         if self.reward_config.open_yaw_tracking:
             scales = (self.reward_config.open_yaw_tau_s, self.reward_config.open_yaw_huber_rad_s,
                       self.reward_config.open_yaw_loss_scale_rad_s)
@@ -1313,6 +1324,8 @@ class AutonomousPhaseEnv:
         self.last_in_pipe.copy_(torch.where(mask, in_pipe0, self.last_in_pipe))
         self.last_min_strip_z.copy_(torch.where(mask, 0.05, self.last_min_strip_z))
         self.open_yaw_error.masked_fill_(mask, 0.0)
+        if self.net_yaw_window is not None:
+            self.net_yaw_window.reset(mask)
         self.step_count.copy_(torch.where(mask, 0, self.step_count))
         if self.straight_reference_pos is not None:
             self.straight_reference_cmd.masked_fill_(mask[:, None], float('nan'))
@@ -1360,6 +1373,11 @@ class AutonomousPhaseEnv:
         terrain_applied = self.terrain_id.clone()
         pipe_task = self._is_pipe_regime()
         open_yaw_eligible = ~pipe_task & (cmd_applied[:, 2] <= 0.5)
+        ground_before = None
+        if self.net_yaw_window is not None or self.audit_net_yaw_friction:
+            vx_cmd, wz_cmd, stop_cmd = cmd_applied.unbind(-1)
+            ground_before = ((terrain_applied == 0) & ~pipe_task & ~self.last_in_pipe
+                             & (vx_cmd > 0.) & (wz_cmd == 0.) & (stop_cmd <= 0.5))
         x0 = c.x[:, :self.n_plates, :3].clone()
         old_servo_tgt = self.servo_targets.clone()
         old_yaw_tgt = self.yaw_targets.clone()
@@ -1553,6 +1571,17 @@ class AutonomousPhaseEnv:
                 active, self.open_yaw_error + self.open_yaw_alpha * (signed_error - self.open_yaw_error), 0.0,
             ))
             open_yaw = (open_yaw_eligible, self.open_yaw_error)
+        net_yaw = None
+        friction_audit = None
+        if ground_before is not None:
+            ordinary_hard = (self.regime_id == 0) & ~self.fast_straight_episode
+            eligible = ground_before & ordinary_hard & ~in_pipe_now & ~failed
+            yaw_residual = self.last_body_vel[:, 2] - cmd_applied[:, 1]
+            if self.net_yaw_window is not None:
+                net_yaw = self.net_yaw_window.update(yaw_residual, eligible)
+            if self.audit_net_yaw_friction:
+                mu = (self.base_wheel_mu * self.dr_mu_scale).clamp(.35, 1.25)
+                friction_audit = (eligible & torch.isfinite(yaw_residual), mu)
         reward, terms = autonomous_phase_reward(
             vel_for_rew, cmd_applied, wall_max, wall_mean,
             rate_sq, acc_sq, slip, work / self.policy_dt,
@@ -1565,6 +1594,7 @@ class AutonomousPhaseEnv:
             long_mean_yaw_sq=long_mean_yaw_sq,
             free_heading=free_heading,
             open_yaw=open_yaw,
+            net_yaw=net_yaw,
             yaw_angle_sq=yaw_angle_sq,
             stop_tendon_sq=stop_tendon_sq,
             policy_dt=self.policy_dt,
@@ -1659,6 +1689,10 @@ class AutonomousPhaseEnv:
         }
         if fast_straight_age is not None:
             info['fast_straight_age'] = fast_straight_age
+        if net_yaw is not None:
+            info['net_yaw'] = net_yaw
+        if friction_audit is not None:
+            info['net_yaw_friction_audit'] = friction_audit
         reset_obs, reset_priv, reset_est = self.reset(done)
         self.obs = torch.where(done[:, None, None], reset_obs, terminal_obs)
         self.critic_obs = torch.where(done[:, None], reset_priv, terminal_priv)

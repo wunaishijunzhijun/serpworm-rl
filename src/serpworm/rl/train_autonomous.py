@@ -23,6 +23,7 @@ from serpworm.envs.autonomous_env import (
     mirror_autonomous_batch,
 )
 from serpworm.envs.rewards import AutonomousRewardConfig
+from serpworm.rl.net_yaw_friction_audit import NetYawFrictionAudit
 from serpworm.rl.models import ProprioceptiveEstimatorActorCritic
 from serpworm.rl.ppo import advantages, write_json
 from serpworm.rl.world_model import (
@@ -188,6 +189,7 @@ def train_autonomous(
     out_dir: Path,
     resume: Path | None = None,
     init_from: Path | None = None,
+    audit_net_yaw_friction: bool = False,
 ) -> dict:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -221,6 +223,7 @@ def train_autonomous(
         forced_regime=cfg.forced_regime,
         settle_ticks=cfg.settle_ticks,
         lock_commands=cfg.lock_commands,
+        audit_net_yaw_friction=audit_net_yaw_friction,
     )
     if cfg.require_plate_solver and env.c.plate_solver != cfg.plate_solver:
         raise RuntimeError(f'Required plate solver {cfg.plate_solver}, got {env.c.plate_solver}')
@@ -353,6 +356,7 @@ def train_autonomous(
 
     obs, priv, est_tgt = env.obs, env.critic_obs, env.est_target
     current_lr = float(optimizer.param_groups[0]['lr'])
+    friction_audit = NetYawFrictionAudit(N, env.policy_dt, device) if audit_net_yaw_friction else None
     best_stage = env.stage
     best_reward = -1e9
     history_log = []
@@ -395,6 +399,10 @@ def train_autonomous(
         ent_coef = ent_floor + 0.5 * (cfg.entropy_coef - ent_floor) * (1.0 + math.cos(math.pi * progress))
 
         t0 = time.monotonic()
+        lr_before_update = current_lr
+        if friction_audit is not None:
+            friction_audit.clear_counts()
+        net_yaw_steps = torch.zeros((), device=device, dtype=torch.long)
         # Telemetry buckets:
         #   v6: 4 buckets (open, pipe, post_pipe, soil)
         #   v7 curved_pipes: 6 buckets (open, straight, bend90, scurve, L_duct, soil)
@@ -432,6 +440,10 @@ def train_autonomous(
                     act, latent, _lp, val = fast_model.sample(obs, priv)
                     det_act = None
                 nobs, npriv, nest, rew, term, trunc, tobs, tpriv, info = env.step(act)
+                if friction_audit is not None:
+                    friction_audit.observe(info, term | trunc)
+                    if 'net_yaw' in info:
+                        net_yaw_steps.add_(info['net_yaw'][0].sum())
                 # Terminated physics can have numerically invalid terminal observations.
                 # Only time-limit truncations need a terminal bootstrap value.
                 bootstrap_obs = torch.where(term[:, None, None], nobs, tobs)
@@ -939,6 +951,11 @@ def train_autonomous(
             if counts['wrong_command_steps']:
                 raise RuntimeError(f'Fast straight profile command mismatch at rollout {rollout}: {counts}')
             rec['fast_straight'] = counts | {'valid_fraction': counts['valid_high_steps']/samples_per_update}
+        if friction_audit is not None:
+            rec['net_yaw_friction_audit'] = friction_audit.read()
+            rec['net_yaw_scored_steps'] = int(net_yaw_steps.item())
+            rec['lr_before_update'] = lr_before_update
+            rec['wm_lr_actual'] = float(wm_optimizer.param_groups[0]['lr']) if wm_optimizer is not None else None
         history_log.append(rec)
 
         pipe_keys = {'pipe', 'straight', 'bend90', 'scurve', 'L_duct', 'str', 'b90', 'scv', 'L90', 'U180', 'tap', 'Z2L', 'W3'}
@@ -1032,6 +1049,9 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p.add_argument('--forced-regime', type=int, default=None, help='Use one configured training regime (0 is open hard ground)')
     p.add_argument('--lock-commands', action='store_true', help='Keep each episode’s initial command through its full duration')
     p.add_argument('--open-yaw-tracking', action='store_true', help='Use symmetric open-terrain yaw tracking (A/B arm B)')
+    p.add_argument('--net-yaw-window-s', type=float, default=0.)
+    p.add_argument('--net-yaw-scale-rad-s', type=float, default=.07)
+    p.add_argument('--audit-net-yaw-friction', action='store_true')
     p.add_argument('--straight-cross-track-weight', type=float, default=0.0, help='Reward cost per second for 50 mm cross-track error on straight open-terrain commands')
     p.add_argument('--straight-heading-weight', type=float, default=0.0, help='Reward cost per second for 10 degrees of heading error on straight open-terrain commands')
     p.add_argument('--curved-probs', type=str, default=None, help='Comma-separated 6 regime probabilities for --curved-pipes')
@@ -1134,7 +1154,9 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
         if len(vp) != 10:
             raise ValueError('--v8-probs expects 10 comma-separated floats')
         task.diverse_v8_probs = vp
-    reward = AutonomousRewardConfig(open_yaw_tracking=args.open_yaw_tracking)
+    reward = AutonomousRewardConfig(open_yaw_tracking=args.open_yaw_tracking,
+                                    net_yaw_window_s=args.net_yaw_window_s,
+                                    net_yaw_scale_rad_s=args.net_yaw_scale_rad_s)
     if args.work_weight is not None:
         reward.work_weight = float(args.work_weight)
     if args.entropy_schedule_samples is not None and args.entropy_schedule_samples < 1:
@@ -1160,7 +1182,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
 
 def main(argv=None) -> None:
     cfg, args = build_train_config_from_cli(argv)
-    train_autonomous(cfg, args.out, resume=args.resume, init_from=args.init_from)
+    train_autonomous(cfg, args.out, resume=args.resume, init_from=args.init_from,
+                     audit_net_yaw_friction=args.audit_net_yaw_friction)
 
 
 if __name__ == '__main__':

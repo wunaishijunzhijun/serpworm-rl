@@ -379,6 +379,8 @@ class AutonomousRewardConfig:
     open_yaw_tau_s: float = 0.60
     open_yaw_huber_rad_s: float = 0.007
     open_yaw_loss_scale_rad_s: float = 0.13
+    net_yaw_window_s: float = 0.0
+    net_yaw_scale_rad_s: float = 0.07
 
 
 def autonomous_phase_reward(
@@ -403,6 +405,7 @@ def autonomous_phase_reward(
     long_mean_yaw_sq: torch.Tensor | None = None,
     free_heading: torch.Tensor | None = None,
     open_yaw: tuple[torch.Tensor, torch.Tensor] | None = None,  # (task mask, filtered signed residual in rad/s)
+    net_yaw: tuple[torch.Tensor, torch.Tensor] | None = None,
     yaw_angle_sq: torch.Tensor | None = None,
     stop_tendon_sq: torch.Tensor | None = None,
     policy_dt: float = 0.1,
@@ -482,13 +485,18 @@ def autonomous_phase_reward(
     # 2. Yaw steering & heading tracking (relaxed when blindly navigating curved/right-angle pipes!)
     progress_gate = torch.where(is_stop, zeros, (vx / vx_cmd_safe).clamp(0.0, 1.0))
     sigma_wz = (cfg.wz_sigma_ratio * wz_cmd.abs()).clamp_min(cfg.wz_sigma_min_rad_s)
-    wz_err_n = (wz_eff - wz_cmd) / sigma_wz
+    wz_error = wz_eff - wz_cmd
+    if net_yaw is not None:
+        valid, mean_error = net_yaw
+        equivalent_error = mean_error * (cfg.wz_sigma_min_rad_s / cfg.net_yaw_scale_rad_s)
+        wz_error = torch.where(valid, equivalent_error, wz_error)
+    wz_err_n = wz_error / sigma_wz
     wz_gauss = 0.70 * torch.exp(-wz_err_n.square()) + 0.30 * torch.exp(-(0.45 * wz_err_n).square())
     wz_gate = torch.where(is_turning, 0.40 + 0.60 * progress_gate, 0.20 + 0.80 * progress_gate)
     r_wz_raw = (
         cfg.wz_track_weight * wz_gate * wz_gauss
         + cfg.wz_progress_weight * wz_dir_prog
-        - cfg.wz_quad_weight * ((wz_eff - wz_cmd) / 0.14).square().clamp_max(2.5)
+        - cfg.wz_quad_weight * (wz_error / 0.14).square().clamp_max(2.5)
     )
     if free_heading is not None:
         r_wz = torch.where(is_stop, zeros, torch.where(free_heading, cfg.wz_track_weight * progress_gate, r_wz_raw))
