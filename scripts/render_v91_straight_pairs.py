@@ -17,11 +17,14 @@ def main():
     p.add_argument('--ffmpeg', type=Path, required=True)
     p.add_argument('--rollout', type=int, required=True)
     p.add_argument('--labels', nargs='+', required=True)
+    p.add_argument('--control-name')
+    p.add_argument('--paired-name')
     args = p.parse_args()
     matplotlib.rcParams['animation.ffmpeg_path'] = str(args.ffmpeg.resolve(strict=True))
     video = args.root / 'videos'
     video.mkdir(exist_ok=True)
-    names = {'frozen': 'Frozen A1200', 'control': f'Original A{args.rollout}', 'paired': f'Extended A{args.rollout}'}
+    names = {'frozen': 'Frozen A1200', 'control': args.control_name or f'Original A{args.rollout}',
+             'paired': args.paired_name or f'Extended A{args.rollout}'}
     for setting in ('nominal', 'held_low_friction', 'held_high_friction'):
         directory = args.root / 'straight' / setting
         doc = json.loads((directory / 'summary.json').read_text())

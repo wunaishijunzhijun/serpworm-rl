@@ -268,6 +268,10 @@ def train_autonomous(
         ckpt = torch.load(resume, map_location=device, weights_only=False)
         _validate_checkpoint_arch(ckpt, cfg.arch.lower(), '--resume')
         saved_reward = ckpt.get('reward') or {}
+        if saved_reward.get('net_yaw_window_s', 0.):
+            for key in ('net_yaw_window_s', 'net_yaw_scale_rad_s'):
+                if saved_reward.get(key) != getattr(cfg.reward, key):
+                    raise ValueError(f'--resume cannot change {key} once net yaw training starts')
         if cfg.reward.ground_direction_window_s:
             config_reward = asdict(cfg.reward)
             standard = {k: v for k, v in saved_reward.items() if not k.startswith('ground_direction_')}
@@ -435,6 +439,8 @@ def train_autonomous(
         fast_counts = torch.zeros(5, device=device, dtype=torch.long)
         pair_counts = torch.zeros(4, device=device, dtype=torch.long)
         pair_binned = torch.zeros((3,4), device=device, dtype=torch.long)
+        net_yaw_counts = (torch.zeros(4, device=device, dtype=torch.float64)
+                          if env.net_yaw_window is not None else None)
         ground_names = ('eligible_steps','window_steps','segment_starts','signed_m_s_sum','abs_m_s_sum',
                         'squared_m_s_sum','nonzero_cost_steps','cost_sum','nonfinite_steps')
         ground_counts = torch.zeros(len(ground_names), device=device, dtype=torch.float64)
@@ -493,6 +499,12 @@ def train_autonomous(
                 invalid_telemetry.add_((~finite_telemetry).sum())
                 valid = ~term & finite_telemetry
                 moving = (info['cmd_applied'][:, 2] < 0.5) & valid
+                if net_yaw_counts is not None:
+                    window_full, avg_residual = info['net_yaw']
+                    speed = info['cmd_applied'][:, 0]
+                    net_yaw_counts.add_(torch.stack((window_full.sum(),
+                        (window_full & (speed >= .065) & (speed < .075)).sum(),
+                        avg_residual.abs().sum(), avg_residual.sum())))
                 regime_samples.scatter_add_(0, info['regime_id'], sample_ones)
                 open_yaw_samples.add_((info['open_yaw_eligible'] & ~term).sum())
                 if 'straight_pair_applied' in info:
@@ -1002,6 +1014,10 @@ def train_autonomous(
             rec['straight_pairs'] = dict(zip(('eligible','selected','second_half_valid_steps','completed_12s'),pair_counts.tolist()))
             rec['straight_pairs']['bins'] = {k:dict(zip(('straight_steps','second_half_steps','completed_12s'),row))
                 for k,row in zip(('low','mid','high','v70'),pair_binned.T.tolist())}
+        if net_yaw_counts is not None:
+            full, target, absolute, signed = net_yaw_counts.tolist()
+            rec['net_yaw'] = dict(full_steps=int(full), v70_full_steps=int(target),
+                                  mean_abs_rad_s=absolute / max(full, 1), signed_mean_rad_s=signed / max(full, 1))
         if env.ground_direction is not None:
             count=max(ground_rec['window_steps'],1)
             rec['ground_direction'] = ground_rec | dict(
@@ -1071,6 +1087,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p.add_argument('--ground-direction-axis-tau-s', type=float, default=.60)
     p.add_argument('--ground-direction-scale-m-s', type=float, default=.010)
     p.add_argument('--ground-direction-weight', type=float, default=0.)
+    p.add_argument('--net-yaw-window-s', type=float, default=0.)
+    p.add_argument('--net-yaw-scale-rad-s', type=float, default=.07)
     p.add_argument('--verify-ground-direction-first-rollout', action='store_true',
                    help='Before the first PPO update, require enough complete windows and record a paired fingerprint')
     p.add_argument('--entropy-schedule-samples', type=int, default=None,
@@ -1219,7 +1237,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
         open_yaw_tracking=args.open_yaw_tracking, ground_direction_window_s=args.ground_direction_window_s,
         ground_direction_axis_tau_s=args.ground_direction_axis_tau_s,
         ground_direction_scale_m_s=args.ground_direction_scale_m_s,
-        ground_direction_weight=args.ground_direction_weight)
+        ground_direction_weight=args.ground_direction_weight,
+        net_yaw_window_s=args.net_yaw_window_s, net_yaw_scale_rad_s=args.net_yaw_scale_rad_s)
     if args.work_weight is not None:
         reward.work_weight = float(args.work_weight)
     if args.entropy_schedule_samples is not None and args.entropy_schedule_samples < 1:

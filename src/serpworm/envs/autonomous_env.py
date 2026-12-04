@@ -12,6 +12,7 @@ import torch
 
 from serpworm.config import DomainRandConfig, HardwareConfig, TaskConfig
 from serpworm.envs.ground_direction import GroundDirectionWindow, migration_cost_rate
+from serpworm.envs.net_yaw import NetYawWindow
 from serpworm.envs.rewards import AutonomousRewardConfig, autonomous_phase_reward
 from serpworm.envs.unified_env import STATE_KEYS, UnifiedSerpWormEnv
 from serpworm.physics.gpu_core import GPUCore, matrix
@@ -392,6 +393,13 @@ class AutonomousPhaseEnv:
         self.ground_direction = (GroundDirectionWindow(
             self.n, self.policy_dt, ground.ground_direction_window_s, ground.ground_direction_axis_tau_s,
             device=self.device, dtype=self.dtype) if ground.ground_direction_window_s else None)
+        if (not math.isfinite(ground.net_yaw_window_s) or ground.net_yaw_window_s < 0.
+                or not math.isfinite(ground.net_yaw_scale_rad_s) or ground.net_yaw_scale_rad_s <= 0.
+                or (ground.net_yaw_window_s and ground.open_yaw_tracking)):
+            raise ValueError('Invalid or overlapping net yaw reward configuration')
+        self.net_yaw_window = (NetYawWindow(self.n, self.policy_dt, ground.net_yaw_window_s,
+                                           device=self.device, dtype=self.dtype)
+                               if ground.net_yaw_window_s else None)
 
         # DR & sensor bias state
         self.dr_params = torch.zeros((self.n, 4), device=self.device, dtype=self.dtype)
@@ -1339,6 +1347,8 @@ class AutonomousPhaseEnv:
         self.open_yaw_error.masked_fill_(mask, 0.0)
         if self.ground_direction is not None:
             self.ground_direction.reset(mask)
+        if self.net_yaw_window is not None:
+            self.net_yaw_window.reset(mask)
         self.step_count.copy_(torch.where(mask, 0, self.step_count))
         if self.straight_pair_active is not None:
             self.straight_pair_active.masked_fill_(mask, False)
@@ -1391,7 +1401,7 @@ class AutonomousPhaseEnv:
         open_yaw_eligible = ~pipe_task & (cmd_applied[:, 2] <= 0.5)
         x0 = c.x[:, :self.n_plates, :3].clone()
         ground_before = None
-        if self.ground_direction is not None:
+        if self.ground_direction is not None or self.net_yaw_window is not None:
             vx_cmd, wz_cmd, stop_cmd = cmd_applied.unbind(-1)
             ground_before = ((terrain_applied == 0) & ~pipe_task & ~self.last_in_pipe
                              & (vx_cmd > 0.) & (wz_cmd == 0.) & (stop_cmd <= 0.5))
@@ -1587,6 +1597,11 @@ class AutonomousPhaseEnv:
                 active, self.open_yaw_error + self.open_yaw_alpha * (signed_error - self.open_yaw_error), 0.0,
             ))
             open_yaw = (open_yaw_eligible, self.open_yaw_error)
+        net_yaw = None
+        if self.net_yaw_window is not None:
+            ordinary_hard = (self.regime_id == 0) & ~self.fast_straight_episode
+            eligible = ground_before & ordinary_hard & ~in_pipe_now & ~failed
+            net_yaw = self.net_yaw_window.update(self.last_body_vel[:, 2] - cmd_applied[:, 1], eligible)
         reward, terms = autonomous_phase_reward(
             vel_for_rew, cmd_applied, wall_max, wall_mean,
             rate_sq, acc_sq, slip, work / self.policy_dt,
@@ -1599,6 +1614,7 @@ class AutonomousPhaseEnv:
             long_mean_yaw_sq=long_mean_yaw_sq,
             free_heading=free_heading,
             open_yaw=open_yaw,
+            net_yaw=net_yaw,
             yaw_angle_sq=yaw_angle_sq,
             stop_tendon_sq=stop_tendon_sq,
             policy_dt=self.policy_dt,
@@ -1612,7 +1628,7 @@ class AutonomousPhaseEnv:
             reward = reward - penalty
             terms['r_straight_line'] = -penalty
         ground_info = None
-        if ground_before is not None:
+        if self.ground_direction is not None:
             vel_perp, window_valid, eligible, starts = self.ground_direction.update(
                 x0, x, ground_before & ~in_pipe_now & ~failed)
             weight = self.reward_config.ground_direction_weight
@@ -1736,6 +1752,8 @@ class AutonomousPhaseEnv:
             info['straight_pair_boundary'] = pair_boundary
         if ground_info is not None:
             info['ground_direction'] = ground_info
+        if net_yaw is not None:
+            info['net_yaw'] = net_yaw
         reset_obs, reset_priv, reset_est = self.reset(done)
         self.obs = torch.where(done[:, None, None], reset_obs, terminal_obs)
         self.critic_obs = torch.where(done[:, None], reset_priv, terminal_priv)
