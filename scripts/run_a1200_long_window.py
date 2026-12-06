@@ -27,12 +27,21 @@ FRACTION = .5
 
 def frozen_coverage(ckpt, cfg, fraction):
     torch.manual_seed(7)
-    task = AutonomousTaskConfig(**(cfg['task'] | {'stage':3,'open_straight_pair_fraction':fraction}))
-    env = AutonomousPhaseEnv(n=1024,hardware=HardwareConfig(**cfg['hardware']), task=task,
+    # Exercise enough target-band starts to test the window logic independently
+    # of how often the unmodified course draws a rare 70 mm/s initial command.
+    task = AutonomousTaskConfig(**(cfg['task'] | {'stage':3,'open_straight_pair_fraction':fraction,
+                                                'open_fast_straight_fraction':0.}))
+    env = AutonomousPhaseEnv(n=256,hardware=HardwareConfig(**cfg['hardware']), task=task,
             dr=DomainRandConfig(**cfg['dr']), reward_config=AutonomousRewardConfig(**cfg['reward']),
-            device='cuda',plate_solver='fused_cuda',seed=7,noise=True,settle_ticks=ckpt['settle_ticks'])
+            device='cuda',plate_solver='fused_cuda',seed=7,noise=True,forced_regime=0,
+            settle_ticks=ckpt['settle_ticks'])
     assert env.c.plate_solver=='fused_cuda'
     env.set_stage(3,dr_scale=1.)
+    env.cmd.zero_()
+    env.cmd[:128,0]=.07
+    env.cmd[128:,0]=.10
+    env.history[:,:,-3:] = (env.cmd/env.cmd.new_tensor(
+        (max(.05,task.vx_max_mm_s*.001),max(.10,task.wz_max_rad_s),1.)))[:,None,:]
     model = build_autonomous_model_from_ckpt(ckpt,'cuda').eval()
     counts = torch.zeros(6,device='cuda',dtype=torch.long)
     with torch.inference_mode():
@@ -102,7 +111,9 @@ def main():
             results={name:frozen_coverage(anchor,cfg,rate) for name,rate in (('original',0.),('paired',FRACTION))}
             assert results['paired']['selected_boundaries']>0 and results['paired']['completed_12s']>0,results
             assert results['paired']['v70_full_steps']>results['original']['v70_full_steps'],results
-            baseline.write(smoke,dict(frozen_rollout=START,solver='fused_cuda',coverage=results))
+            baseline.write(smoke,dict(frozen_rollout=START,solver='fused_cuda',
+                setup='256 forced-open lanes, half start at 70 mm/s and half at 100 mm/s; later commands are sampled normally',
+                coverage=results))
         begin=START
         resume=args.anchor
         if args.resume_checkpoint is not None:
