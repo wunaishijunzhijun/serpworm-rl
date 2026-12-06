@@ -81,6 +81,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for k in ('anchor','reference','out'):
         p.add_argument('--'+k,type=Path,required=True)
+    p.add_argument('--urdf',type=Path,help='Location of the same verified CAD on this host')
     p.add_argument('--resume-checkpoint',type=Path)
     args=p.parse_args()
     torch.set_num_threads(1)
@@ -88,6 +89,9 @@ def main():
     assert baseline.sha(args.anchor)==ANCHOR_HASH
     anchor,_=baseline.verify_checkpoint(args.anchor,START)
     cfg=baseline.read(args.reference/'config.json')
+    urdf = (args.urdf or Path(cfg['hardware']['mechanical_urdf'])).resolve(strict=True)
+    assert baseline.sha(urdf)==baseline.URDF_HASH, 'The continuation requires the archived six-segment CAD'
+    cfg['hardware']['mechanical_urdf']=str(urdf)
     assert cfg['reward']['net_yaw_window_s']==6. and cfg['reward']['net_yaw_scale_rad_s']==.045
     args.out.mkdir(parents=True,exist_ok=True)
     with (args.out/'experiment.lock').open('a') as lock:
@@ -111,7 +115,8 @@ def main():
         command[0]=sys.executable
         folder=args.out/f'train-from-{begin}'
         folder.mkdir()
-        for key,value in (('--resume',resume),('--out',folder),('--target-samples',END*STEPS),('--rollouts',END-begin)):
+        for key,value in (('--resume',resume),('--out',folder),('--mechanical-urdf',urdf),
+                          ('--target-samples',END*STEPS),('--rollouts',END-begin)):
             command[command.index(key)+1]=str(value)
         assert command[command.index('--eval-every')+1]=='50'
         command += ['--open-straight-pair-fraction',str(FRACTION)]
