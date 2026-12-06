@@ -204,6 +204,7 @@ class AutonomousPhaseEnv:
         settle_ticks: int = 120,
         lock_commands: bool = False,
         audit_straight_pairs: bool = False,
+        audit_net_yaw_friction: bool = False,
     ):
         self.n = int(n)
         if hardware is None:
@@ -222,6 +223,7 @@ class AutonomousPhaseEnv:
         self.forced_regime = forced_regime
         self.lock_commands = bool(lock_commands)
         self.audit_straight_pairs = audit_straight_pairs
+        self.audit_net_yaw_friction = audit_net_yaw_friction
         self.stage = int(self.task.stage)
         self.include_q_err = bool(self.task.include_q_err)
         self.n_segments = int(self.task.n_segments)
@@ -1401,7 +1403,7 @@ class AutonomousPhaseEnv:
         open_yaw_eligible = ~pipe_task & (cmd_applied[:, 2] <= 0.5)
         x0 = c.x[:, :self.n_plates, :3].clone()
         ground_before = None
-        if self.ground_direction is not None or self.net_yaw_window is not None:
+        if self.ground_direction is not None or self.net_yaw_window is not None or self.audit_net_yaw_friction:
             vx_cmd, wz_cmd, stop_cmd = cmd_applied.unbind(-1)
             ground_before = ((terrain_applied == 0) & ~pipe_task & ~self.last_in_pipe
                              & (vx_cmd > 0.) & (wz_cmd == 0.) & (stop_cmd <= 0.5))
@@ -1598,10 +1600,16 @@ class AutonomousPhaseEnv:
             ))
             open_yaw = (open_yaw_eligible, self.open_yaw_error)
         net_yaw = None
-        if self.net_yaw_window is not None:
+        friction_audit = None
+        if self.net_yaw_window is not None or self.audit_net_yaw_friction:
             ordinary_hard = (self.regime_id == 0) & ~self.fast_straight_episode
             eligible = ground_before & ordinary_hard & ~in_pipe_now & ~failed
-            net_yaw = self.net_yaw_window.update(self.last_body_vel[:, 2] - cmd_applied[:, 1], eligible)
+            yaw_residual = self.last_body_vel[:, 2] - cmd_applied[:, 1]
+            if self.net_yaw_window is not None:
+                net_yaw = self.net_yaw_window.update(yaw_residual, eligible)
+            if self.audit_net_yaw_friction:
+                mu = (self.base_wheel_mu * self.dr_mu_scale).clamp(0.35, 1.25)
+                friction_audit = (eligible & torch.isfinite(yaw_residual), mu)
         reward, terms = autonomous_phase_reward(
             vel_for_rew, cmd_applied, wall_max, wall_mean,
             rate_sq, acc_sq, slip, work / self.policy_dt,
@@ -1754,6 +1762,8 @@ class AutonomousPhaseEnv:
             info['ground_direction'] = ground_info
         if net_yaw is not None:
             info['net_yaw'] = net_yaw
+        if friction_audit is not None:
+            info['net_yaw_friction_audit'] = friction_audit
         reset_obs, reset_priv, reset_est = self.reset(done)
         self.obs = torch.where(done[:, None, None], reset_obs, terminal_obs)
         self.critic_obs = torch.where(done[:, None], reset_priv, terminal_priv)

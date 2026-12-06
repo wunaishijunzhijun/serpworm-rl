@@ -23,6 +23,7 @@ from serpworm.envs.autonomous_env import (
     mirror_autonomous_batch,
 )
 from serpworm.envs.rewards import AutonomousRewardConfig
+from serpworm.rl.net_yaw_friction_audit import NetYawFrictionAudit
 from serpworm.rl.models import ProprioceptiveEstimatorActorCritic
 from serpworm.rl.ppo import advantages, write_json
 from serpworm.rl.world_model import (
@@ -189,6 +190,7 @@ def train_autonomous(
     resume: Path | None = None,
     verify_ground_direction_first_rollout: bool = False,
     init_from: Path | None = None,
+    audit_net_yaw_friction: bool = False,
 ) -> dict:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -222,6 +224,7 @@ def train_autonomous(
         forced_regime=cfg.forced_regime,
         settle_ticks=cfg.settle_ticks,
         lock_commands=cfg.lock_commands,
+        audit_net_yaw_friction=audit_net_yaw_friction,
     )
     if cfg.require_plate_solver and env.c.plate_solver != cfg.plate_solver:
         raise RuntimeError(f'Required plate solver {cfg.plate_solver}, got {env.c.plate_solver}')
@@ -369,6 +372,7 @@ def train_autonomous(
 
     obs, priv, est_tgt = env.obs, env.critic_obs, env.est_target
     current_lr = float(optimizer.param_groups[0]['lr'])
+    friction_audit = NetYawFrictionAudit(N, env.policy_dt, device) if audit_net_yaw_friction else None
     best_stage = env.stage
     best_reward = -1e9
     history_log = []
@@ -411,6 +415,9 @@ def train_autonomous(
         ent_coef = ent_floor + 0.5 * (cfg.entropy_coef - ent_floor) * (1.0 + math.cos(math.pi * progress))
 
         t0 = time.monotonic()
+        lr_before_update = current_lr
+        if friction_audit is not None:
+            friction_audit.clear_counts()
         # Telemetry buckets:
         #   v6: 4 buckets (open, pipe, post_pipe, soil)
         #   v7 curved_pipes: 6 buckets (open, straight, bend90, scurve, L_duct, soil)
@@ -457,6 +464,8 @@ def train_autonomous(
                     act, latent, _lp, val = fast_model.sample(obs, priv)
                     det_act = None
                 nobs, npriv, nest, rew, term, trunc, tobs, tpriv, info = env.step(act)
+                if friction_audit is not None:
+                    friction_audit.observe(info, term | trunc)
                 # Terminated physics can have numerically invalid terminal observations.
                 # Only time-limit truncations need a terminal bootstrap value.
                 bootstrap_obs = torch.where(term[:, None, None], nobs, tobs)
@@ -1018,6 +1027,10 @@ def train_autonomous(
             full, target, absolute, signed = net_yaw_counts.tolist()
             rec['net_yaw'] = dict(full_steps=int(full), v70_full_steps=int(target),
                                   mean_abs_rad_s=absolute / max(full, 1), signed_mean_rad_s=signed / max(full, 1))
+        if friction_audit is not None:
+            rec['net_yaw_friction_audit'] = friction_audit.read()
+            rec['lr_before_update'] = lr_before_update
+            rec['wm_lr_actual'] = None if wm_optimizer is None else float(wm_optimizer.param_groups[0]['lr'])
         if env.ground_direction is not None:
             count=max(ground_rec['window_steps'],1)
             rec['ground_direction'] = ground_rec | dict(
@@ -1089,6 +1102,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p.add_argument('--ground-direction-weight', type=float, default=0.)
     p.add_argument('--net-yaw-window-s', type=float, default=0.)
     p.add_argument('--net-yaw-scale-rad-s', type=float, default=.07)
+    p.add_argument('--audit-net-yaw-friction', action='store_true',
+                   help='Record read-only 65–75 mm/s yaw-window coverage by hard-ground friction')
     p.add_argument('--verify-ground-direction-first-rollout', action='store_true',
                    help='Before the first PPO update, require enough complete windows and record a paired fingerprint')
     p.add_argument('--entropy-schedule-samples', type=int, default=None,
@@ -1265,7 +1280,8 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
 def main(argv=None) -> None:
     cfg, args = build_train_config_from_cli(argv)
     train_autonomous(cfg, args.out, resume=args.resume, init_from=args.init_from,
-                     verify_ground_direction_first_rollout=args.verify_ground_direction_first_rollout)
+                     verify_ground_direction_first_rollout=args.verify_ground_direction_first_rollout,
+                     audit_net_yaw_friction=args.audit_net_yaw_friction)
 
 
 if __name__ == '__main__':
