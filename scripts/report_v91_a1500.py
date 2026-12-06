@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Verify the matched A600/A1500 protocol and write per-case comparison tables."""
+"""Verify matched A600 and later checkpoint replays and write comparison tables."""
 
 import argparse
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -14,7 +15,7 @@ UPDATES = (600, 1500)
 SEEDS = (907, 1707, 2707)
 
 
-def paired_rows(baseline, final, keys, metrics):
+def paired_rows(baseline, final, keys, metrics, *, labels=('A600', 'A1500')):
     def index(rows):
         indexed = {tuple(row[key] for key in keys): row for row in rows}
         if len(indexed) != len(rows):
@@ -26,21 +27,21 @@ def paired_rows(baseline, final, keys, metrics):
         raise ValueError(f'Unmatched cases for {keys}')
     for case, base in left.items():
         row = dict(zip(keys, case))
-        for name, source in (('A600', base), ('A1500', right[case])):
+        for name, source in zip(labels, (base, right[case])):
             row.update({f'{name}_{metric}': source.get(metric) for metric in metrics})
         yield row
 
 
-def matched_archive(folders, *, group=None):
+def matched_archive(folders, *, group=None, updates=UPDATES):
     reports = []
     settings = []
-    for folder, update in zip(folders, UPDATES):
+    for folder, update in zip(folders, updates):
         if group is None:
             report = read(folder / 'open_summary.json')
             assert report['plate_solver_actual'] == 'fused_cuda' and report['reward_arm'] == 'A'
             assert report['stage'] == 3
             settings.append((report['seed'], report['policy_dt_s'], report.get('heldout_hard_floor_wheel_mu'),
-                             report.get('steady_seconds'), report.get('speed_step', False), report['noise']))
+                             report.get('steady_seconds', 20.0), report.get('speed_step', False), report['noise']))
         else:
             report = read(folder / group / 'eval_v6_summary.json')
             assert report['plate_solver'] == 'fused_cuda' and report['seconds'] == 36.0
@@ -102,9 +103,12 @@ def speed_windows(folder):
     return rows
 
 
-def compare(root, dest):
+def compare(root, dest, updates=UPDATES):
+    pair = partial(paired_rows, labels=tuple(f'A{update}' for update in updates))
+    verify = partial(matched_archive, updates=updates)
+
     def folders(suite, seed):
-        paths = [root / f'A{update}-{suite}-{seed}' for update in UPDATES]
+        paths = [root / f'A{update}-{suite}-{seed}' for update in updates]
         assert all((path / 'finished').is_file() for path in paths)
         return paths
 
@@ -112,35 +116,40 @@ def compare(root, dest):
                                     'formal-suites')}
     for seed in SEEDS:
         long = folders('long', seed)
-        matched_archive(long)
+        verify(long)
         (fixed_a, dynamic_a), (fixed_b, dynamic_b) = [split_hard(path / 'ground_motion_summary.json') for path in long]
-        tables['hard-fixed'].extend(paired_rows(fixed_a, fixed_b, ('eval_seed', 'track', 'vx_cmd_mm_s', 'wz_cmd_rad_s'),
+        tables['hard-fixed'].extend(pair(fixed_a, fixed_b, ('eval_seed', 'track', 'vx_cmd_mm_s', 'wz_cmd_rad_s'),
             ('failed', 'guard', 'failure_reason', 'vx_steady_mm_s', 'projected_distance_m', 'first_1m_drift_mm',
              'first_2m_drift_mm', 'reached_2m', 'net_mean_axis_deg', 'net_mean_axis_deg_per_m',
              'steady_mean_axis_wz_rad_s', 'wz_response_s', 'wz_mae_rad_s')))
-        tables['hard-dynamic'].extend(paired_rows(dynamic_a, dynamic_b, ('eval_seed', 'track', 'start_s',
+        tables['hard-dynamic'].extend(pair(dynamic_a, dynamic_b, ('eval_seed', 'track', 'start_s',
             'command_vx_mm_s', 'command_wz_rad_s', 'stop'), ('failed', 'guard', 'valid_steps', 'wz_response_s',
-            'joint_response_s', 'mean_wz_rad_s', 'wz_mae_rad_s', 'mean_vx_mm_s', 'mean_axis_yaw_error_deg',
+            'vx_response_s', 'joint_response_s', 'mean_wz_rad_s', 'wz_mae_rad_s', 'yaw_overshoot_rad_s',
+            'mean_vx_mm_s', 'vx_mae_mm_s', 'mean_axis_yaw_error_deg',
             'net_mean_axis_yaw_deg', 'stop_path_mm', 'net_ground_displacement_mm', 'complete_stop_5s')))
         speed = folders('speed', seed)
-        matched_archive(speed)
-        tables['fast-straight'].extend(paired_rows(*map(speed_windows, speed), ('seed', 'track', 'start_s', 'end_s',
+        verify(speed)
+        tables['fast-straight'].extend(pair(*map(speed_windows, speed), ('seed', 'track', 'start_s', 'end_s',
             'target_mm_s'), ('complete', 'failed', 'failure_reasons', 'mean_vx_mm_s', 'vx_mae_mm_s',
             'net_mean_axis_deg', 'body_forward_m', 'max_lateral_from_window_start_axis_mm')))
 
     nominal = folders('formal', 907)
-    a, b = matched_archive(nominal)
+    a, b = verify(nominal)
     assert len(a['results']) == len(b['results']) == 35
-    tables['formal-open'].extend(paired_rows(a['results'], b['results'], ('track', 'terrain'),
-        ('failed', 'guard_failed', 'failure_reasons', 'net_forward_mm', 'mean_vx_mm_s', 'vx_mae_mm_s',
-         'mean_wz_rad_s', 'wz_mae_rad_s', 'max_abs_drift_first_1m_mm')))
+    tables['formal-open'].extend(pair(a['results'], b['results'], ('track', 'terrain'),
+        ('failed', 'guard_failed', 'failure_reasons', 'first_failure_s', 'valid_steps', 'net_forward_mm',
+         'mean_vx_mm_s', 'vx_mae_mm_s', 'mean_abs_vy_mm_s', 'mean_wz_rad_s', 'wz_mae_rad_s',
+         'max_abs_drift_first_1m_mm', 'mean_slip_mm_s', 'mean_power_w', 'energy_per_forward_m_j',
+         'normalized_action_saturation_fraction', 'yaw_joint_ranges_deg')))
     for group in PIPE_GROUPS:
-        a, b = matched_archive(nominal, group=group)
-        for row in paired_rows(a['results'], b['results'], ('track', 'command_vx_mm_s', 'command_wz_rad_s'),
+        a, b = verify(nominal, group=group)
+        for row in pair(a['results'], b['results'], ('track', 'command_vx_mm_s', 'command_wz_rad_s'),
                                ('exited_pipe', 'failed', 'failure_reasons', 'exit_time_s', 'inlet_crossed_plate_count',
-                                'outlet_crossed_plate_count', 'final_min_node_outlet_distance_mm', 'in_pipe_peak_wall_n')):
+                                'outlet_crossed_plate_count', 'final_min_node_outlet_distance_mm',
+                                'final_tail_outlet_distance_mm', 'in_pipe_peak_wall_n', 'in_pipe_vx_mm_s',
+                                'in_pipe_arc_speed_mm_s', 'in_pipe_slip_mm_s', 'min_strip_z_mm')):
             tables['pipe-cases'].append(dict(suite=group, **row))
-    tables['formal-suites'].extend(paired_rows(*map(formal, nominal), ('suite', 'eval_seed', 'episodes'),
+    tables['formal-suites'].extend(pair(*map(formal, nominal), ('suite', 'eval_seed', 'episodes'),
                                               ('passed', 'guards', 'failures')))
     dest.mkdir(parents=True, exist_ok=True)
     for name, rows in tables.items():
@@ -152,5 +161,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('evaluation', type=Path)
     parser.add_argument('out', type=Path)
+    parser.add_argument('--candidate-update', type=int, default=UPDATES[1])
     args = parser.parse_args()
-    compare(args.evaluation, args.out)
+    if args.candidate_update <= UPDATES[0]:
+        parser.error('candidate update must follow the baseline')
+    compare(args.evaluation, args.out, (UPDATES[0], args.candidate_update))
