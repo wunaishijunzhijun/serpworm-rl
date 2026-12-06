@@ -1,0 +1,64 @@
+{
+  "anchor": {
+    "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1500-fast-straight-c0d8212/train/ckpt_r0700.pt",
+    "sha256": "1002aa248679df826d503dff0cc6607151d96328e6aa32e24bad4714dc5f0b2f",
+    "rollout": 700,
+    "samples": 137625600,
+    "optimizer": {
+      "tensors": 36,
+      "lr": 6e-05
+    },
+    "wm_optimizer": {
+      "tensors": 62,
+      "lr": 0.0003
+    }
+  },
+  "historical_control": {
+    "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1500-fast-straight-c0d8212/train/ckpt_r1200.pt",
+    "sha256": "5d763006148c6e3266e1d8cb145fdfa5b799b603990ccf312a1544c419a45c27",
+    "rollout": 1200,
+    "samples": 235929600,
+    "optimizer": {
+      "tensors": 36,
+      "lr": 6e-05
+    },
+    "wm_optimizer": {
+      "tensors": 62,
+      "lr": 0.0003
+    }
+  },
+  "source": "c0d8212",
+  "historical_command": "2026-12-03T02:17:44+08:00 /root/shared-nvme/serpworm-5090-setup/venv/bin/python -u scripts/train_autonomous.py --device cuda --plate-solver fused_cuda --require-plate-solver --mechanical-urdf /root/shared-nvme/serpworm-six-fused-cuda/mechanical/worm_robot_20261125/urdf/worm_robot_local.urdf --arch flexwm --hardware-preset v9_needle_clutch --diverse-v8 --include-q-err --symmetry-aug --amp --envs 4096 --horizon 48 --target-samples 294912000 --entropy-schedule-samples 49152000 --curriculum-samples-per-update 196608 --stage2-rollout 30 --stage3-rollout 115 --dr-ramp-rollouts 20 --seed 7 --eval-every 50 --rollouts 900 --resume /root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A-extended/train/ckpt_r0600.pt --out /root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1500-fast-straight-c0d8212/train --open-fast-straight-fraction 0.50 ",
+  "historical_actual_schedule": {
+    "stage": 3,
+    "ppo_lr": 6e-05,
+    "wm_lr": 0.0003,
+    "entropy_coef": 0.00048
+  },
+  "historical_progress_sha256": "22fbd2118eddb7173dfe5d3b3c3574a60d580ed732a5a3456d43664ef45be01b",
+  "checkpoint_fields": [
+    "action_size",
+    "arch",
+    "dr",
+    "est_size",
+    "frame_size",
+    "hardware",
+    "history_len",
+    "include_q_err",
+    "metrics",
+    "model",
+    "optimizer",
+    "privileged_size",
+    "reward",
+    "rollout",
+    "samples",
+    "schema",
+    "settle_ticks",
+    "stage",
+    "task",
+    "wm_config",
+    "wm_optimizer"
+  ],
+  "rng": "No RNG snapshot or live episode saved. Both model and optimizers restore. Historical resume seeds fresh streams with seed 7.",
+  "comparison_scope": "Historical A1200 continued inside its A600 process. The candidate restores at A700; this restart changes the sampled trajectory."
+}

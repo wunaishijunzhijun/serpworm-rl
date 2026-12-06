@@ -1,0 +1,7 @@
+{
+  "command": "/root/shared-nvme/serpworm-5090-setup/venv/bin/python -u scripts/train_autonomous.py --device cuda --plate-solver fused_cuda --require-plate-solver --mechanical-urdf /root/shared-nvme/serpworm-six-fused-cuda/mechanical/worm_robot_20261125/urdf/worm_robot_local.urdf --arch flexwm --hardware-preset v9_needle_clutch --diverse-v8 --include-q-err --symmetry-aug --amp --envs 4096 --horizon 48 --target-samples 235929600 --entropy-schedule-samples 49152000 --curriculum-samples-per-update 196608 --stage2-rollout 30 --stage3-rollout 115 --dr-ramp-rollouts 20 --seed 7 --eval-every 50 --rollouts 500 --resume /root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1500-fast-straight-c0d8212/train/ckpt_r0700.pt --out /root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw --open-fast-straight-fraction 0.50 --net-yaw-window-s 6 --net-yaw-scale-rad-s .045 --audit-net-yaw-friction",
+  "anchor_sha256": "1002aa248679df826d503dff0cc6607151d96328e6aa32e24bad4714dc5f0b2f",
+  "start": 700,
+  "target": 1200,
+  "new_steps": 98304000
+}

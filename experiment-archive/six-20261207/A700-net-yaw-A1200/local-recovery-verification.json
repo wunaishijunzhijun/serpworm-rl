@@ -1,0 +1,53 @@
+[
+  {
+    "file": "historical-A700/ckpt_r0700.pt",
+    "sha256": "1002aa248679df826d503dff0cc6607151d96328e6aa32e24bad4714dc5f0b2f",
+    "size_bytes": 10569977,
+    "rollout": 700,
+    "samples": 137625600,
+    "stage": 3,
+    "model_tensors": 130,
+    "optimizer_states": {
+      "optimizer": 36,
+      "wm_optimizer": 62
+    },
+    "architecture_loaded": true,
+    "ppo_state_loaded": true,
+    "world_model_state_loaded": true,
+    "finite_action_channels": 17
+  },
+  {
+    "file": "../A1200-full-evaluation/weights/ckpt_r1200.pt",
+    "sha256": "5d763006148c6e3266e1d8cb145fdfa5b799b603990ccf312a1544c419a45c27",
+    "size_bytes": 10569977,
+    "rollout": 1200,
+    "samples": 235929600,
+    "stage": 3,
+    "model_tensors": 130,
+    "optimizer_states": {
+      "optimizer": 36,
+      "wm_optimizer": 62
+    },
+    "architecture_loaded": true,
+    "ppo_state_loaded": true,
+    "world_model_state_loaded": true,
+    "finite_action_channels": 17
+  },
+  {
+    "file": "A1700-archive/resume.pt",
+    "sha256": "79e219b9e8a2e330dcad2a340f2b9e2b505e758a88e86cd0d9c8e53043fde9bc",
+    "size_bytes": 10565569,
+    "rollout": 1422,
+    "samples": 279576576,
+    "stage": 3,
+    "model_tensors": 130,
+    "optimizer_states": {
+      "optimizer": 36,
+      "wm_optimizer": 62
+    },
+    "architecture_loaded": true,
+    "ppo_state_loaded": true,
+    "world_model_state_loaded": true,
+    "finite_action_channels": 17
+  }
+]

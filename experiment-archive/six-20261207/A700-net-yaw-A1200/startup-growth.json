@@ -1,0 +1,18 @@
+{
+  "records": [
+    {
+      "rollout": 701,
+      "samples": 137822208,
+      "sps": 3050.3,
+      "lr": 6e-05,
+      "entropy_coef_actual": 0.00048
+    },
+    {
+      "rollout": 702,
+      "samples": 138018816,
+      "sps": 3048.8,
+      "lr": 6e-05,
+      "entropy_coef_actual": 0.00048
+    }
+  ]
+}

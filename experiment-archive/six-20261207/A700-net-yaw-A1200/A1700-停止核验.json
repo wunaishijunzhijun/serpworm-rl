@@ -1,0 +1,10 @@
+{
+  "phase": "stopped_for_a700_single_branch",
+  "rollout": 1422,
+  "samples": 279576576,
+  "stage": 3,
+  "checkpoint": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1200-net-yaw-A1700-paired/manual-stop-a700-switch/resume.pt",
+  "sha256": "79e219b9e8a2e330dcad2a340f2b9e2b505e758a88e86cd0d9c8e53043fde9bc",
+  "optimizer_states": 36,
+  "wm_optimizer_states": 62
+}

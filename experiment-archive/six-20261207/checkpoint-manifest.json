@@ -1,0 +1,50 @@
+[
+  {
+    "file": "historical/A600.pt",
+    "bytes": 10569721,
+    "sha256": "16fdef1de99989ccf9c985c52d521cdd767dcfe5b663eb0f924e82e25f9dec77",
+    "role": "通用硬地 100 档与转向参照"
+  },
+  {
+    "file": "historical/A700.pt",
+    "bytes": 10569977,
+    "sha256": "1002aa248679df826d503dff0cc6607151d96328e6aa32e24bad4714dc5f0b2f",
+    "role": "本次净偏航实验恢复锚点"
+  },
+  {
+    "file": "historical/A1000.pt",
+    "bytes": 10569977,
+    "sha256": "4aa0d8fc681a98ba746ce1017bffb676b649892d4018b9bcc838c778cff86fab",
+    "role": "70 档方向控制历史参照"
+  },
+  {
+    "file": "historical/original-A1200.pt",
+    "bytes": 10569977,
+    "sha256": "5d763006148c6e3266e1d8cb145fdfa5b799b603990ccf312a1544c419a45c27",
+    "role": "本次正式配对对照"
+  },
+  {
+    "file": "net-yaw/A750.pt",
+    "bytes": 10570553,
+    "sha256": "62b0e19bf8cd5502fd05455216165b45fb60374f62ce77df40cf26405050ad69",
+    "role": "早期可恢复点"
+  },
+  {
+    "file": "net-yaw/A1000.pt",
+    "bytes": 10570553,
+    "sha256": "6c3e34af81eb01736cf36a9c254fe28be6d1760b85edee3a08599c688c02b4ca",
+    "role": "中期可恢复点"
+  },
+  {
+    "file": "net-yaw/new-A1200.pt",
+    "bytes": 10570553,
+    "sha256": "de94c7a5c3cdc9ea880caf44ff0583b3fa34c0f97dff6284878badee1f4733f9",
+    "role": "新验收结果与续训锚点"
+  },
+  {
+    "file": "archive/A1700-control-stopped-A1422.pt",
+    "bytes": 10565569,
+    "sha256": "79e219b9e8a2e330dcad2a340f2b9e2b505e758a88e86cd0d9c8e53043fde9bc",
+    "role": "已停止的旧续训，可恢复"
+  }
+]

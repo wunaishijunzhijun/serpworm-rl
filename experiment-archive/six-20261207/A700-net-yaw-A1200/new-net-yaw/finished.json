@@ -1,0 +1,185 @@
+{
+  "rollout": 1200,
+  "samples": 235929600,
+  "sps": 3033.4,
+  "entropy_coef_actual": 0.00048,
+  "lr": 6e-05,
+  "wm_lr_actual": 0.0003,
+  "added_steps": 98304000,
+  "counts_by_mu": {
+    "low": {
+      "eligible_steps": 67325,
+      "segment_starts": 1123,
+      "segments_reaching_6s": 1120,
+      "shadow_full_steps": 19932,
+      "scored_full_steps": 19932
+    },
+    "nominal": {
+      "eligible_steps": 46164,
+      "segment_starts": 771,
+      "segments_reaching_6s": 768,
+      "shadow_full_steps": 13407,
+      "scored_full_steps": 13407
+    },
+    "high": {
+      "eligible_steps": 83878,
+      "segment_starts": 1398,
+      "segments_reaching_6s": 1397,
+      "shadow_full_steps": 25232,
+      "scored_full_steps": 25232
+    }
+  },
+  "guards_by_reason": {
+    "joint_limit": 3490,
+    "tilt": 718,
+    "height": 514,
+    "wheel_clearance": 2701,
+    "nonfinite": 1893,
+    "steel_self_collision": 1295
+  },
+  "guards_total": 5903,
+  "invalid_telemetry_steps": 1893,
+  "net_yaw_full_steps": 636780,
+  "checkpoints": [
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r0750.pt",
+      "sha256": "62b0e19bf8cd5502fd05455216165b45fb60374f62ce77df40cf26405050ad69",
+      "rollout": 750,
+      "samples": 147456000,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    },
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r0800.pt",
+      "sha256": "60a0b849a1f307221890d8071fa68bae39f50a9d7754557d9842033636c0b39e",
+      "rollout": 800,
+      "samples": 157286400,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    },
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r0850.pt",
+      "sha256": "bd54d533d205a4d68fa7869929ce93da31534acfe1f9e5822e01664607cf71c5",
+      "rollout": 850,
+      "samples": 167116800,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    },
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r0900.pt",
+      "sha256": "c5f610199c656fc91649553306c045aa0872660e3cf2d8b2d2f59054cc0ba5a2",
+      "rollout": 900,
+      "samples": 176947200,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    },
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r0950.pt",
+      "sha256": "33f52db286dda4c7fc5bad3bfe2492af835ffe21b28fdeb97b278a3018812f3f",
+      "rollout": 950,
+      "samples": 186777600,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    },
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r1000.pt",
+      "sha256": "6c3e34af81eb01736cf36a9c254fe28be6d1760b85edee3a08599c688c02b4ca",
+      "rollout": 1000,
+      "samples": 196608000,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    },
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r1050.pt",
+      "sha256": "9f19380dbb3f77160e95f1e58aa71574692a71430840899e39f94f05ca32bbc6",
+      "rollout": 1050,
+      "samples": 206438400,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    },
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r1100.pt",
+      "sha256": "5b5a7c216be141f0799beef52c34dd1da936d092e80b184b08a720b1bcbd4126",
+      "rollout": 1100,
+      "samples": 216268800,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    },
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r1150.pt",
+      "sha256": "ab4db3706a417aceb66baf6ea8c34376ebafbb088cae8dfc10fc4d93491bb4a4",
+      "rollout": 1150,
+      "samples": 226099200,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    },
+    {
+      "path": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A700-net-yaw-A1200/new-net-yaw/ckpt_r1200.pt",
+      "sha256": "de94c7a5c3cdc9ea880caf44ff0583b3fa34c0f97dff6284878badee1f4733f9",
+      "rollout": 1200,
+      "samples": 235929600,
+      "optimizer": {
+        "tensors": 36,
+        "lr": 6e-05
+      },
+      "wm_optimizer": {
+        "tensors": 62,
+        "lr": 0.0003
+      }
+    }
+  ]
+}

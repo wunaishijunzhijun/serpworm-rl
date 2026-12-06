@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "disabled_matches_historical": true,
+  "motion_matches_with_reward_enabled": true,
+  "observed": {
+    "command_sequence": {
+      "motion_sha256": "34d5e336cc5d17170a4ae71a38b3beb5eed964e26062c1b65b3aee81c5d92fae",
+      "returned_rewards_sha256": "3db693b754f9134d73690506806d333f34dfe4c66cf74f68f1e751f6d52d3ccf",
+      "changes_outside_window": 0,
+      "changed_reward_steps": 1104,
+      "non_yaw_term_changes": 0,
+      "incorrect_reward_decomposition": 0,
+      "full_steps": 1104,
+      "after_speed_change_full_steps": 480,
+      "turn_steps": 432,
+      "stop_steps": 288,
+      "pipe_steps": 0,
+      "nonfinite_returned_rewards": 0,
+      "window_mismatches": 0
+    },
+    "historical_sampling": {
+      "motion_sha256": "2daf60fe2d08d94ed7dfe56707ff6af3bf6c8f4e1ed60eace2f4e9ce24ec6ddc",
+      "returned_rewards_sha256": "b47fd8ad0cc67a61de9739aa02add5159aed2c494b5ead7f1cd585e85ac78bbf",
+      "changes_outside_window": 0,
+      "changed_reward_steps": 1,
+      "non_yaw_term_changes": 0,
+      "incorrect_reward_decomposition": 0,
+      "full_steps": 1,
+      "after_speed_change_full_steps": 0,
+      "turn_steps": 630,
+      "stop_steps": 21,
+      "pipe_steps": 2916,
+      "nonfinite_returned_rewards": 0,
+      "window_mismatches": 0
+    }
+  },
+  "actual_solver": "fused_cuda"
+}

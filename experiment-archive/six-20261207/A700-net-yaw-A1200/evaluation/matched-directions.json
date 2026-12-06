@@ -1,0 +1,5091 @@
+{
+  "groups": [
+    {
+      "speed_mm_s": 70,
+      "ground": "held_low_friction",
+      "entry": "straight",
+      "summary": {
+        "frozen": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 25.714656301533683,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 17.55805062804817,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 3.0230939502462815,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 23.408511633870887,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "control": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 27.028963873249303,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 108.14750330676563,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -1.8200453643934615,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 23.17697312371055,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "paired": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 26.57419581241075,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 5.658804353194647,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.554344489077485,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.085880332743127,
+              "n": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "eligible_starts": 1,
+      "total_starts": 1,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.45476806083855337,
+          "n": 1,
+          "total": 1
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -102.48869895357097,
+          "n": 1,
+          "total": 1
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 2.3743898534709467,
+          "n": 1,
+          "total": 1
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -1.0910927909674228,
+          "n": 1,
+          "total": 1
+        }
+      },
+      "cases": {
+        "v70": {
+          "mu": 0.5576,
+          "start_sha256": "ef18973f5379d31133f639a0b63fe6710534da5239b6e2540976868ba41f2bf8",
+          "periodic_prefix": null,
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 25.714656301533683,
+              "max_abs_lateral_first_2m_mm": 17.55805062804817,
+              "net_yaw_deg_per_m_steady": 3.0230939502462815,
+              "projected_speed_mae_mm_s": 23.408511633870887,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.028963873249303,
+              "max_abs_lateral_first_2m_mm": 108.14750330676563,
+              "net_yaw_deg_per_m_steady": -1.8200453643934615,
+              "projected_speed_mae_mm_s": 23.17697312371055,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.57419581241075,
+              "max_abs_lateral_first_2m_mm": 5.658804353194647,
+              "net_yaw_deg_per_m_steady": 0.554344489077485,
+              "projected_speed_mae_mm_s": 22.085880332743127,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 70,
+      "ground": "held_low_friction",
+      "entry": "gait",
+      "summary": {
+        "frozen": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 26.151146656161995,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 102.89507307590509,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 3.156774594601033,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 23.368976037610118,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "control": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 27.125379155574578,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 71.50793160324795,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -2.1782130250328207,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 23.29029162828614,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "paired": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 26.595217776214593,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 40.25887981462975,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.14426330557546133,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.166495367154248,
+              "n": 4,
+              "total": 4
+            }
+          }
+        }
+      },
+      "eligible_starts": 4,
+      "total_starts": 4,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.5413872041134979,
+          "n": 4,
+          "total": 4
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -31.24905178861821,
+          "n": 4,
+          "total": 4
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 2.3407716056106023,
+          "n": 4,
+          "total": 4
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -1.1277759837392267,
+          "n": 4,
+          "total": 4
+        }
+      },
+      "cases": {
+        "v70_t114": {
+          "mu": 0.5576,
+          "start_sha256": "b2d00782bdffe888b53a7218b7528894d1785dd62aa943938de0921f0f55758b",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.563709990416325,
+              7.264938818221191,
+              0.7612466981026814,
+              15.647527529960383,
+              6.430249837471645
+            ],
+            "length_harmonic_r2": 0.912834578763228,
+            "length_harmonic_peak_to_peak_mm": [
+              0.24300918792422144,
+              0.776698477820543,
+              21.215222770484775,
+              28.82931929199743,
+              20.066756011653997,
+              1.9811099176904814
+            ],
+            "joint_phase_deg": [
+              -143.39512259652386,
+              -75.29248848280872,
+              86.85490141119787,
+              45.919358211448824
+            ],
+            "phase_slope_deg_per_joint": 54.077635150995214,
+            "phase_fit_r2": 0.8591494737607477,
+            "yaw_harmonic_r2": 0.9205085192636737,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 26.22808034771108,
+              "max_abs_lateral_first_2m_mm": 84.65133966338324,
+              "net_yaw_deg_per_m_steady": 2.7399307219272306,
+              "projected_speed_mae_mm_s": 23.37891236603394,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.29998821148217,
+              "max_abs_lateral_first_2m_mm": 115.6952690538327,
+              "net_yaw_deg_per_m_steady": -2.28509162966462,
+              "projected_speed_mae_mm_s": 23.2612571145629,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.585947216611142,
+              "max_abs_lateral_first_2m_mm": 9.363959480554248,
+              "net_yaw_deg_per_m_steady": 0.13363441177852425,
+              "projected_speed_mae_mm_s": 22.235668011499854,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v70_t120": {
+          "mu": 0.5576,
+          "start_sha256": "9888b3a9a6b99a167b183def04927fbee220d219f0fb9ae9641643c8f0386927",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.424208685337425,
+              7.06754119469773,
+              0.5846212042171082,
+              15.23351772361648,
+              6.210743883577844
+            ],
+            "length_harmonic_r2": 0.9105439761181093,
+            "length_harmonic_peak_to_peak_mm": [
+              0.24446183060892557,
+              0.7828405125837087,
+              20.901295282448434,
+              28.896386455222043,
+              20.147071898250587,
+              1.9077960898770256
+            ],
+            "joint_phase_deg": [
+              -145.06188482888334,
+              -74.39258917675603,
+              87.50468959211207,
+              45.03192027695899
+            ],
+            "phase_slope_deg_per_joint": 54.20848889805531,
+            "phase_fit_r2": 0.8548918591805413,
+            "yaw_harmonic_r2": 0.90374606162567,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 26.111025245844672,
+              "max_abs_lateral_first_2m_mm": 109.86829274374355,
+              "net_yaw_deg_per_m_steady": 2.9019521295338344,
+              "projected_speed_mae_mm_s": 23.262996253033297,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.019619174078883,
+              "max_abs_lateral_first_2m_mm": 52.15498526814569,
+              "net_yaw_deg_per_m_steady": -2.75072688461692,
+              "projected_speed_mae_mm_s": 23.31932614200938,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.55444254987506,
+              "max_abs_lateral_first_2m_mm": 43.72223605440793,
+              "net_yaw_deg_per_m_steady": -0.48790971483886,
+              "projected_speed_mae_mm_s": 22.076189713276502,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v70_t126": {
+          "mu": 0.5576,
+          "start_sha256": "7d755a62b135b8af9fd1492b11153086f8de5a9bbc425cfc6f90dc351ae3eddb",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.508497791295505,
+              7.324066856119814,
+              0.733272961401308,
+              15.751474140143713,
+              6.42785640259732
+            ],
+            "length_harmonic_r2": 0.9127409441230743,
+            "length_harmonic_peak_to_peak_mm": [
+              0.2458415493125444,
+              0.7840274564992669,
+              21.248218721186735,
+              28.845995630704028,
+              20.257637803395568,
+              1.9187788418550915
+            ],
+            "joint_phase_deg": [
+              -143.94483333236442,
+              -74.90642425009852,
+              87.37724414631657,
+              46.21567137178541
+            ],
+            "phase_slope_deg_per_joint": 54.2604677804715,
+            "phase_fit_r2": 0.858754629183863,
+            "yaw_harmonic_r2": 0.9269357363833434,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 26.187402422306146,
+              "max_abs_lateral_first_2m_mm": 121.73814446441446,
+              "net_yaw_deg_per_m_steady": 3.6700830101798343,
+              "projected_speed_mae_mm_s": 23.35903970918629,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.222086119841215,
+              "max_abs_lateral_first_2m_mm": 41.95209888713825,
+              "net_yaw_deg_per_m_steady": -2.071334420401022,
+              "projected_speed_mae_mm_s": 23.363922232898513,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.604488335818044,
+              "max_abs_lateral_first_2m_mm": 47.65722663773257,
+              "net_yaw_deg_per_m_steady": 0.1548921993723984,
+              "projected_speed_mae_mm_s": 22.219734387695816,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v70_t132": {
+          "mu": 0.5576,
+          "start_sha256": "d622abcf9ddc5d4e77e5b38527d41e5a26ddb653a55c7f243ff14254ff59e7c7",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.494777377646866,
+              7.219591529928431,
+              0.6791376464840185,
+              15.675761493583577,
+              6.322395927744262
+            ],
+            "length_harmonic_r2": 0.9125850916353735,
+            "length_harmonic_peak_to_peak_mm": [
+              0.24381688983651767,
+              0.7753205362701686,
+              21.09005105784978,
+              28.891435300050894,
+              20.04656370914949,
+              1.961871873478689
+            ],
+            "joint_phase_deg": [
+              -144.67605983613504,
+              -74.87884760760105,
+              87.5095641537631,
+              45.22283502486664
+            ],
+            "phase_slope_deg_per_joint": 54.21862014833678,
+            "phase_fit_r2": 0.8556340530847069,
+            "yaw_harmonic_r2": 0.9254825545626805,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 26.114890890017843,
+              "max_abs_lateral_first_2m_mm": 95.92185340806662,
+              "net_yaw_deg_per_m_steady": 3.411597059668231,
+              "projected_speed_mae_mm_s": 23.419814491151744,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.028672191307937,
+              "max_abs_lateral_first_2m_mm": 90.86087793835023,
+              "net_yaw_deg_per_m_steady": -1.8902394797896651,
+              "projected_speed_mae_mm_s": 23.224620468888432,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.625525786724644,
+              "max_abs_lateral_first_2m_mm": 36.795523574851565,
+              "net_yaw_deg_per_m_steady": 0.5582581690153032,
+              "projected_speed_mae_mm_s": 22.113256346612676,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 70,
+      "ground": "nominal",
+      "entry": "straight",
+      "summary": {
+        "frozen": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 25.340005624369514,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 70.89788701136733,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 3.149343587647989,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.952703904722423,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "control": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 27.532229358076343,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 275.5004885330796,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -8.856516233439978,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.88778376202508,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "paired": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 26.694411754707268,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 71.11172405305378,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.9566447682094955,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.371825226894924,
+              "n": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "eligible_starts": 1,
+      "total_starts": 1,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.837817603369075,
+          "n": 1,
+          "total": 1
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -204.38876448002583,
+          "n": 1,
+          "total": 1
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 9.813161001649473,
+          "n": 1,
+          "total": 1
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -1.5159585351301565,
+          "n": 1,
+          "total": 1
+        }
+      },
+      "cases": {
+        "v70": {
+          "mu": 0.68,
+          "start_sha256": "c4e67b09fb01d824dbefe2ee55c994c0f64cff63770dccc596aebe6ff880ab60",
+          "periodic_prefix": null,
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 25.340005624369514,
+              "max_abs_lateral_first_2m_mm": 70.89788701136733,
+              "net_yaw_deg_per_m_steady": 3.149343587647989,
+              "projected_speed_mae_mm_s": 22.952703904722423,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.532229358076343,
+              "max_abs_lateral_first_2m_mm": 275.5004885330796,
+              "net_yaw_deg_per_m_steady": -8.856516233439978,
+              "projected_speed_mae_mm_s": 22.88778376202508,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.694411754707268,
+              "max_abs_lateral_first_2m_mm": 71.11172405305378,
+              "net_yaw_deg_per_m_steady": 0.9566447682094955,
+              "projected_speed_mae_mm_s": 21.371825226894924,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 70,
+      "ground": "nominal",
+      "entry": "gait",
+      "summary": {
+        "frozen": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 25.530393919046425,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 93.77146702682715,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 2.9536242290269388,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.91730830425169,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "control": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 27.646189051527415,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 323.5888785194812,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -9.404714619567883,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.938660989439278,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "paired": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 26.608437631828792,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 32.68976927504812,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.9629674742091006,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.449378890238947,
+              "n": 4,
+              "total": 4
+            }
+          }
+        }
+      },
+      "eligible_starts": 4,
+      "total_starts": 4,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -1.0672133765087999,
+          "n": 4,
+          "total": 4
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -289.1316376443275,
+          "n": 4,
+          "total": 4
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 10.194644380083666,
+          "n": 4,
+          "total": 4
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -1.4676046116450934,
+          "n": 4,
+          "total": 4
+        }
+      },
+      "cases": {
+        "v70_t114": {
+          "mu": 0.68,
+          "start_sha256": "d6f4891a6c694897330cd1b474b40b36411984da1f01493e3eb4971271b41c44",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.67226773300303,
+              7.257579113936019,
+              0.9680898201831576,
+              16.12575484994177,
+              7.035486547818494
+            ],
+            "length_harmonic_r2": 0.9079799104920753,
+            "length_harmonic_peak_to_peak_mm": [
+              0.20722374499582694,
+              0.6460727902093789,
+              21.700704132664406,
+              28.602581408757647,
+              19.724031799675405,
+              1.842764065824206
+            ],
+            "joint_phase_deg": [
+              -142.2643804264205,
+              -78.73080356111994,
+              85.21689522793784,
+              45.00639470207861
+            ],
+            "phase_slope_deg_per_joint": 53.84892490460562,
+            "phase_fit_r2": 0.8613338870888942,
+            "yaw_harmonic_r2": 0.9264843969303019,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 25.560452277953917,
+              "max_abs_lateral_first_2m_mm": 69.82048412048375,
+              "net_yaw_deg_per_m_steady": 2.53897310757467,
+              "projected_speed_mae_mm_s": 22.918536979895624,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.833018168115043,
+              "max_abs_lateral_first_2m_mm": 396.8521793488098,
+              "net_yaw_deg_per_m_steady": -9.54401342180057,
+              "projected_speed_mae_mm_s": 22.92536705345876,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.612276527083328,
+              "max_abs_lateral_first_2m_mm": 67.20203998306333,
+              "net_yaw_deg_per_m_steady": 1.1134005519578976,
+              "projected_speed_mae_mm_s": 21.464975156376084,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v70_t120": {
+          "mu": 0.68,
+          "start_sha256": "cbbb73b75688b0a0c5c24ee991f210a7bef2af7587f972886cb60c0825a664e7",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.565569436725622,
+              7.039522686633518,
+              0.8409503970066889,
+              15.661849336609247,
+              6.813311170604407
+            ],
+            "length_harmonic_r2": 0.9054242950089826,
+            "length_harmonic_peak_to_peak_mm": [
+              0.20682729820907064,
+              0.6491028038169975,
+              21.386426994030547,
+              28.66848898203931,
+              19.818029736244718,
+              1.7820044048404269
+            ],
+            "joint_phase_deg": [
+              -143.9563743243196,
+              -77.67765778233036,
+              85.89164603310941,
+              43.97248583697457
+            ],
+            "phase_slope_deg_per_joint": 53.942702413802834,
+            "phase_fit_r2": 0.8567658409415879,
+            "yaw_harmonic_r2": 0.9092365599440013,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 25.50033556013893,
+              "max_abs_lateral_first_2m_mm": 100.12902884890399,
+              "net_yaw_deg_per_m_steady": 2.576913269410456,
+              "projected_speed_mae_mm_s": 22.81208997690624,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.33139725524908,
+              "max_abs_lateral_first_2m_mm": 281.6801668679999,
+              "net_yaw_deg_per_m_steady": -9.921969935212234,
+              "projected_speed_mae_mm_s": 22.997671972641367,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.6132871981131,
+              "max_abs_lateral_first_2m_mm": 33.067030945091375,
+              "net_yaw_deg_per_m_steady": 1.1505401519942047,
+              "projected_speed_mae_mm_s": 21.200459457718498,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v70_t126": {
+          "mu": 0.68,
+          "start_sha256": "93fe160c29a5d7daf027047b6b1d2acdf4433832a80fd3d4cf044a159dd26cac",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.651472073082361,
+              7.309181783395682,
+              0.9480548377201756,
+              16.195410031895932,
+              7.006553855675753
+            ],
+            "length_harmonic_r2": 0.9075253045361344,
+            "length_harmonic_peak_to_peak_mm": [
+              0.2046461812073329,
+              0.6471148947766039,
+              21.714178541275583,
+              28.629532755792813,
+              19.994145044689397,
+              1.7576753763576372
+            ],
+            "joint_phase_deg": [
+              -142.83816761888966,
+              -77.9285376849514,
+              85.8745822561255,
+              44.934605066306595
+            ],
+            "phase_slope_deg_per_joint": 53.93486653114696,
+            "phase_fit_r2": 0.8594704120645382,
+            "yaw_harmonic_r2": 0.9322213530660839,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 25.60003719123264,
+              "max_abs_lateral_first_2m_mm": 124.32148568312107,
+              "net_yaw_deg_per_m_steady": 3.5753818719882333,
+              "projected_speed_mae_mm_s": 22.916079628607754,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.518283848560145,
+              "max_abs_lateral_first_2m_mm": 244.67077325172562,
+              "net_yaw_deg_per_m_steady": -9.265415817335196,
+              "projected_speed_mae_mm_s": 22.9519549254198,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.60459873657426,
+              "max_abs_lateral_first_2m_mm": 32.312507605004875,
+              "net_yaw_deg_per_m_steady": -0.8382686626448651,
+              "projected_speed_mae_mm_s": 21.60677845715654,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v70_t132": {
+          "mu": 0.68,
+          "start_sha256": "ea4e64866917c2ad733256ee876e083c57aca8d41db790c78fdcfd81c3beb0e0",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.61584486357865,
+              7.200402111104796,
+              0.9297121759832113,
+              16.10739349932676,
+              6.89848557386149
+            ],
+            "length_harmonic_r2": 0.9075177380588713,
+            "length_harmonic_peak_to_peak_mm": [
+              0.20442557384394114,
+              0.6409999001820058,
+              21.594051657271667,
+              28.669426852664532,
+              19.749398311847106,
+              1.816962845263833
+            ],
+            "joint_phase_deg": [
+              -143.5097080831749,
+              -77.79924902986943,
+              86.10306861592888,
+              44.08098263206762
+            ],
+            "phase_slope_deg_per_joint": 53.90836990762836,
+            "phase_fit_r2": 0.856535286359504,
+            "yaw_harmonic_r2": 0.930976494429463,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 25.450560977997977,
+              "max_abs_lateral_first_2m_mm": 87.41390520475032,
+              "net_yaw_deg_per_m_steady": 3.3303351886434216,
+              "projected_speed_mae_mm_s": 22.928926707374103,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.774094254494685,
+              "max_abs_lateral_first_2m_mm": 365.4975901709625,
+              "net_yaw_deg_per_m_steady": -8.919340389948562,
+              "projected_speed_mae_mm_s": 22.90859995030932,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.541372393731287,
+              "max_abs_lateral_first_2m_mm": 10.866398136456725,
+              "net_yaw_deg_per_m_steady": 0.8125343964603035,
+              "projected_speed_mae_mm_s": 21.43378262410181,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 70,
+      "ground": "held_high_friction",
+      "entry": "straight",
+      "summary": {
+        "frozen": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 25.613889096980923,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 39.09182456010245,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 2.5970205790101866,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.877902267005677,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "control": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 27.03877925526015,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 51.64899388446125,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.3359648381608449,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.22891992388372,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "paired": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 26.29019892488519,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 114.58823704709683,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 3.986460648164361,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.654381718961883,
+              "n": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "eligible_starts": 1,
+      "total_starts": 1,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.7485803303749599,
+          "n": 1,
+          "total": 1
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": 62.93924316263558,
+          "n": 1,
+          "total": 1
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 3.650495810003516,
+          "n": 1,
+          "total": 1
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -0.5745382049218364,
+          "n": 1,
+          "total": 1
+        }
+      },
+      "cases": {
+        "v70": {
+          "mu": 0.782,
+          "start_sha256": "f6302c5887d7f7d94f205900ba7cf686373c413d5087543982d37d2ee1d0e7d3",
+          "periodic_prefix": null,
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 25.613889096980923,
+              "max_abs_lateral_first_2m_mm": 39.09182456010245,
+              "net_yaw_deg_per_m_steady": 2.5970205790101866,
+              "projected_speed_mae_mm_s": 21.877902267005677,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.03877925526015,
+              "max_abs_lateral_first_2m_mm": 51.64899388446125,
+              "net_yaw_deg_per_m_steady": 0.3359648381608449,
+              "projected_speed_mae_mm_s": 22.22891992388372,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.29019892488519,
+              "max_abs_lateral_first_2m_mm": 114.58823704709683,
+              "net_yaw_deg_per_m_steady": 3.986460648164361,
+              "projected_speed_mae_mm_s": 21.654381718961883,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 70,
+      "ground": "held_high_friction",
+      "entry": "gait",
+      "summary": {
+        "frozen": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 26.133008257168857,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 64.07072325280112,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 1.829785980921261,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.382211264845917,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "control": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 27.192934197673004,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 49.96384435326458,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.12759752266624366,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.21281204532851,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "paired": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 26.480615416667504,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 100.98286781734866,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 3.3807348320747024,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.65017105108015,
+              "n": 4,
+              "total": 4
+            }
+          }
+        }
+      },
+      "eligible_starts": 4,
+      "total_starts": 4,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.742679569441945,
+          "n": 4,
+          "total": 4
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": 44.532431113692084,
+          "n": 4,
+          "total": 4
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 3.1809285628765362,
+          "n": 4,
+          "total": 4
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -0.5626409942483566,
+          "n": 4,
+          "total": 4
+        }
+      },
+      "cases": {
+        "v70_t114": {
+          "mu": 0.782,
+          "start_sha256": "2ba268919e0743111821174a41db7cd103fb6354785d1ef4f56dba46e4ba7326",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.362146859885856,
+              7.834259401475945,
+              1.089906149763088,
+              17.516881553182003,
+              8.876162400547464
+            ],
+            "length_harmonic_r2": 0.9047818893922552,
+            "length_harmonic_peak_to_peak_mm": [
+              0.2680686858783797,
+              0.6989392688761267,
+              22.180299161877496,
+              28.528865683038603,
+              18.49124271968689,
+              1.9145648064821028
+            ],
+            "joint_phase_deg": [
+              -151.6657614655564,
+              -88.67306328889111,
+              80.31117035459492,
+              45.456839718049125
+            ],
+            "phase_slope_deg_per_joint": 56.322943601069724,
+            "phase_fit_r2": 0.8787461120232563,
+            "yaw_harmonic_r2": 0.9404044992602759,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 26.22553348420906,
+              "max_abs_lateral_first_2m_mm": 42.46855089910664,
+              "net_yaw_deg_per_m_steady": 2.243928494938686,
+              "projected_speed_mae_mm_s": 22.427867688388517,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.300280757776296,
+              "max_abs_lateral_first_2m_mm": 38.97620959477614,
+              "net_yaw_deg_per_m_steady": 1.0454896247189138,
+              "projected_speed_mae_mm_s": 22.222200391124144,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.537585874232278,
+              "max_abs_lateral_first_2m_mm": 66.77875449145088,
+              "net_yaw_deg_per_m_steady": 4.188223090967228,
+              "projected_speed_mae_mm_s": 21.622439919080712,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v70_t120": {
+          "mu": 0.782,
+          "start_sha256": "071c27c1097bfe50cfe3650e56594eb3b56cc10938e60fa00703938bfcbfeee1",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.273417625179328,
+              7.585175843745436,
+              1.1061283872147563,
+              17.070687473043684,
+              8.653160088202991
+            ],
+            "length_harmonic_r2": 0.9029665342685386,
+            "length_harmonic_peak_to_peak_mm": [
+              0.2650915308615167,
+              0.695531383801349,
+              21.816251840425494,
+              28.604674879362186,
+              18.612449468914825,
+              1.8757852651547406
+            ],
+            "joint_phase_deg": [
+              -153.31787836610877,
+              -88.26846074013842,
+              80.43807823233955,
+              44.49156226276742
+            ],
+            "phase_slope_deg_per_joint": 56.43254202302306,
+            "phase_fit_r2": 0.8762160538748153,
+            "yaw_harmonic_r2": 0.9229231767900483,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 25.966148598762818,
+              "max_abs_lateral_first_2m_mm": 50.7901340298843,
+              "net_yaw_deg_per_m_steady": 0.7522167039650405,
+              "projected_speed_mae_mm_s": 22.273014814211383,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.10376440862869,
+              "max_abs_lateral_first_2m_mm": 57.15979997871062,
+              "net_yaw_deg_per_m_steady": -0.03841937531546985,
+              "projected_speed_mae_mm_s": 22.174992775872365,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.37834464952839,
+              "max_abs_lateral_first_2m_mm": 92.19727613255974,
+              "net_yaw_deg_per_m_steady": 2.9846237691223294,
+              "projected_speed_mae_mm_s": 21.483470374533784,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v70_t126": {
+          "mu": 0.782,
+          "start_sha256": "c618573d8cc97c499c167443f417436a5af9c1b147f5c473e90b1f49361e1cc9",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.324702233875102,
+              7.8998900658364395,
+              1.0382989676314558,
+              17.570880369835404,
+              8.876867665586275
+            ],
+            "length_harmonic_r2": 0.9053170651250542,
+            "length_harmonic_peak_to_peak_mm": [
+              0.26676026193966884,
+              0.7048721652386523,
+              22.187002253355576,
+              28.52912607758857,
+              18.530534830209678,
+              1.863600324985887
+            ],
+            "joint_phase_deg": [
+              -152.67460897221275,
+              -88.36019785885111,
+              80.49368734909832,
+              45.347005014841464
+            ],
+            "phase_slope_deg_per_joint": 56.48971131820582,
+            "phase_fit_r2": 0.8782352500713116,
+            "yaw_harmonic_r2": 0.9444472638233264,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 26.234839665969208,
+              "max_abs_lateral_first_2m_mm": 112.56610916030428,
+              "net_yaw_deg_per_m_steady": 1.4156434669038362,
+              "projected_speed_mae_mm_s": 22.46209292467495,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.282103986717313,
+              "max_abs_lateral_first_2m_mm": 77.28669390970181,
+              "net_yaw_deg_per_m_steady": -0.627939370431535,
+              "projected_speed_mae_mm_s": 22.26561697685417,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.522164606933725,
+              "max_abs_lateral_first_2m_mm": 131.31407998323687,
+              "net_yaw_deg_per_m_steady": 2.5911842890732233,
+              "projected_speed_mae_mm_s": 21.805097734356,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v70_t132": {
+          "mu": 0.782,
+          "start_sha256": "e75cd10fed882ad0d4d96b3e28ab00377734bbc44f9c0e06c203e208a0406e96",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.2021505376344086,
+            "length_period_s": 1.1010752688172043,
+            "yaw_harmonic_amplitude_deg": [
+              7.339410731258505,
+              7.806423262585386,
+              1.060723377166769,
+              17.520349692443702,
+              8.745217863175819
+            ],
+            "length_harmonic_r2": 0.9043692164607074,
+            "length_harmonic_peak_to_peak_mm": [
+              0.26037467065470515,
+              0.6803184948053327,
+              21.943340769213485,
+              28.60790886462884,
+              18.41261957639714,
+              1.8956323125250256
+            ],
+            "joint_phase_deg": [
+              -153.460384094612,
+              -88.9152778815615,
+              80.36514346456356,
+              44.78397142466385
+            ],
+            "phase_slope_deg_per_joint": 56.5769132384677,
+            "phase_fit_r2": 0.8773405186185412,
+            "yaw_harmonic_r2": 0.9434813950327212,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 26.040483030128655,
+              "max_abs_lateral_first_2m_mm": 77.35131247571793,
+              "net_yaw_deg_per_m_steady": 2.6717428295454395,
+              "projected_speed_mae_mm_s": 22.336554841303318,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 27.06443925684256,
+              "max_abs_lateral_first_2m_mm": 42.76788872781853,
+              "net_yaw_deg_per_m_steady": 0.2936144206479572,
+              "projected_speed_mae_mm_s": 22.203423699532873,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 26.43906622640128,
+              "max_abs_lateral_first_2m_mm": 109.76845950213759,
+              "net_yaw_deg_per_m_steady": 3.7768458950270754,
+              "projected_speed_mae_mm_s": 21.677902183079592,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 100,
+      "ground": "held_low_friction",
+      "entry": "straight",
+      "summary": {
+        "frozen": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 18.055807618588716,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 98.48573114675376,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -0.7114637795623309,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 24.72227268595374,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "control": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 18.851869475894386,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 27.96402489567154,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.5290919879243211,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 24.197329643213802,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "paired": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 18.74094404170983,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 19.02686666666588,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.9070821002398947,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 25.112779747577843,
+              "n": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "eligible_starts": 1,
+      "total_starts": 1,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.11092543418455492,
+          "n": 1,
+          "total": 1
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -8.937158229005657,
+          "n": 1,
+          "total": 1
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 0.37799011231557356,
+          "n": 1,
+          "total": 1
+        },
+        "projected_speed_mae_mm_s": {
+          "median": 0.9154501043640408,
+          "n": 1,
+          "total": 1
+        }
+      },
+      "cases": {
+        "v100": {
+          "mu": 0.5576,
+          "start_sha256": "9f594cd17f58cf2d24bdb2db51c4a2a3c63624a6bb1b6015f9a5b0d278391560",
+          "periodic_prefix": null,
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 18.055807618588716,
+              "max_abs_lateral_first_2m_mm": 98.48573114675376,
+              "net_yaw_deg_per_m_steady": -0.7114637795623309,
+              "projected_speed_mae_mm_s": 24.72227268595374,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 18.851869475894386,
+              "max_abs_lateral_first_2m_mm": 27.96402489567154,
+              "net_yaw_deg_per_m_steady": 0.5290919879243211,
+              "projected_speed_mae_mm_s": 24.197329643213802,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 18.74094404170983,
+              "max_abs_lateral_first_2m_mm": 19.02686666666588,
+              "net_yaw_deg_per_m_steady": 0.9070821002398947,
+              "projected_speed_mae_mm_s": 25.112779747577843,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 100,
+      "ground": "held_low_friction",
+      "entry": "gait",
+      "summary": {
+        "frozen": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 17.865185923795096,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 25.612186682134503,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.876356320752671,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 25.20916608137913,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "control": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 18.546375690202623,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 54.47262232706595,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.9880890006388654,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 24.222053910797044,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "paired": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 18.510160677559924,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 56.172225894198,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 1.0451782611176519,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 25.069520059000624,
+              "n": 4,
+              "total": 4
+            }
+          }
+        }
+      },
+      "eligible_starts": 4,
+      "total_starts": 4,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.050264781931876,
+          "n": 4,
+          "total": 4
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -2.1542280113057863,
+          "n": 4,
+          "total": 4
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 0.07286420127314991,
+          "n": 4,
+          "total": 4
+        },
+        "projected_speed_mae_mm_s": {
+          "median": 0.816658677318463,
+          "n": 4,
+          "total": 4
+        }
+      },
+      "cases": {
+        "v100_t114": {
+          "mu": 0.5576,
+          "start_sha256": "4e96534a978a2aecf05314a7e13cad8c34ae22d5e89d307925444a6df4944853",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.0138613861386139,
+            "yaw_harmonic_amplitude_deg": [
+              9.487131671557256,
+              9.54515406716626,
+              7.253506888810269,
+              8.699591156569854,
+              6.993529929615401
+            ],
+            "length_harmonic_r2": 0.9398503384582535,
+            "length_harmonic_peak_to_peak_mm": [
+              0.30235531326219,
+              8.114884853065782,
+              21.87789651213571,
+              29.121659869706523,
+              27.56429480992634,
+              5.631187752159499
+            ],
+            "joint_phase_deg": [
+              -50.68914327568566,
+              32.778178114753466,
+              186.85794973611743,
+              154.24780794704648,
+              50.3104341053038
+            ],
+            "phase_slope_deg_per_joint": 32.346878459427195,
+            "phase_fit_r2": 0.28292707822644525,
+            "yaw_harmonic_r2": 0.8672651293057199,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 17.90883902321771,
+              "max_abs_lateral_first_2m_mm": 32.69353712255767,
+              "net_yaw_deg_per_m_steady": 1.0171128112530143,
+              "projected_speed_mae_mm_s": 25.30513460878624,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 18.527711791371665,
+              "max_abs_lateral_first_2m_mm": 100.87283971194665,
+              "net_yaw_deg_per_m_steady": 0.8767419894255836,
+              "projected_speed_mae_mm_s": 24.228827932813573,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 18.52171547849141,
+              "max_abs_lateral_first_2m_mm": 89.57592030911061,
+              "net_yaw_deg_per_m_steady": 1.1177880171742216,
+              "projected_speed_mae_mm_s": 25.001791411166586,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v100_t120": {
+          "mu": 0.5576,
+          "start_sha256": "1477dff74431933f84b9923214fb5a47b57d910a25ba8e67bde0cdcb545a5eb0",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.0138613861386139,
+            "yaw_harmonic_amplitude_deg": [
+              9.382753481650832,
+              9.712743778445331,
+              7.113410119231426,
+              8.6588222490424,
+              7.024136496022913
+            ],
+            "length_harmonic_r2": 0.9391862122643095,
+            "length_harmonic_peak_to_peak_mm": [
+              0.28434823888536415,
+              8.647357987044352,
+              21.759536695316097,
+              29.303728896641957,
+              27.86634151546838,
+              5.687479654029254
+            ],
+            "joint_phase_deg": [
+              -50.384429153390776,
+              35.22072270234865,
+              188.63669298928414,
+              154.36024443019514,
+              52.223530919846624
+            ],
+            "phase_slope_deg_per_joint": 32.435544187432136,
+            "phase_fit_r2": 0.2841217942660895,
+            "yaw_harmonic_r2": 0.8680218908707833,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 17.82153282437248,
+              "max_abs_lateral_first_2m_mm": 18.530836241711334,
+              "net_yaw_deg_per_m_steady": 0.06152911492535086,
+              "projected_speed_mae_mm_s": 25.113197553972025,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 18.476365279117747,
+              "max_abs_lateral_first_2m_mm": 49.93162996514474,
+              "net_yaw_deg_per_m_steady": 0.626103197692614,
+              "projected_speed_mae_mm_s": 24.215279888780515,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 18.498605876628435,
+              "max_abs_lateral_first_2m_mm": 45.97881023674234,
+              "net_yaw_deg_per_m_steady": 0.9924996894595444,
+              "projected_speed_mae_mm_s": 25.075633765064428,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v100_t126": {
+          "mu": 0.5576,
+          "start_sha256": "53435a751c2940758459d6d23dac0c7d113fe383435c80e959fdc2909b4c52b3",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.0138613861386139,
+            "yaw_harmonic_amplitude_deg": [
+              9.61414224498603,
+              9.604389091527082,
+              7.130065210969254,
+              8.669042329249924,
+              7.0391595641288776
+            ],
+            "length_harmonic_r2": 0.9405090401127021,
+            "length_harmonic_peak_to_peak_mm": [
+              0.28781808624221356,
+              8.377870439518702,
+              21.803377255419715,
+              29.254010984713396,
+              27.678216225204824,
+              5.604389939661679
+            ],
+            "joint_phase_deg": [
+              -49.32035483390108,
+              35.44008001868816,
+              188.22408450721508,
+              154.05581908242334,
+              53.00913328170701
+            ],
+            "phase_slope_deg_per_joint": 32.327471529495135,
+            "phase_fit_r2": 0.2858068948784105,
+            "yaw_harmonic_r2": 0.8692402800389849,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 17.961602541265062,
+              "max_abs_lateral_first_2m_mm": 89.6670497860378,
+              "net_yaw_deg_per_m_steady": 0.7355998302523276,
+              "projected_speed_mae_mm_s": 25.08578845464458,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 18.81139832763588,
+              "max_abs_lateral_first_2m_mm": 59.01361468898717,
+              "net_yaw_deg_per_m_steady": 1.0994360118521471,
+              "projected_speed_mae_mm_s": 24.030148921015677,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 18.70091192496781,
+              "max_abs_lateral_first_2m_mm": 58.65797839477799,
+              "net_yaw_deg_per_m_steady": 1.004118386649809,
+              "projected_speed_mae_mm_s": 25.097617026482272,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v100_t132": {
+          "mu": 0.5576,
+          "start_sha256": "ada4f095b9ac4ad5737e33bed1e9db51b5d89d775a708b21b2a8687435a0e7ab",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.0277227722772277,
+            "length_period_s": 1.0138613861386139,
+            "yaw_harmonic_amplitude_deg": [
+              9.406770972125567,
+              9.703790245491662,
+              7.06625691950593,
+              8.559600419213574,
+              6.995780019157034
+            ],
+            "length_harmonic_r2": 0.9422511525703511,
+            "length_harmonic_peak_to_peak_mm": [
+              0.27818231808907656,
+              8.404101329367121,
+              21.700385064322123,
+              29.318029966391546,
+              27.746387615196745,
+              5.7207597820868505
+            ],
+            "joint_phase_deg": [
+              -57.89736073567393,
+              27.28341260828469,
+              180.98895432673203,
+              146.8446877001776,
+              43.74918413824385
+            ],
+            "phase_slope_deg_per_joint": 32.28543648397285,
+            "phase_fit_r2": 0.28111667900046156,
+            "yaw_harmonic_r2": 0.8686730404714103,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 17.782551891320384,
+              "max_abs_lateral_first_2m_mm": 11.16943734328523,
+              "net_yaw_deg_per_m_steady": 1.4146984879179751,
+              "projected_speed_mae_mm_s": 25.310870938110575,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 18.565039589033578,
+              "max_abs_lateral_first_2m_mm": 47.85084349179992,
+              "net_yaw_deg_per_m_steady": 1.667633879601581,
+              "projected_speed_mae_mm_s": 24.319725650363292,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 18.470506338050082,
+              "max_abs_lateral_first_2m_mm": 53.68647339361801,
+              "net_yaw_deg_per_m_steady": 1.0862381355854946,
+              "projected_speed_mae_mm_s": 25.063406352936823,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 100,
+      "ground": "nominal",
+      "entry": "straight",
+      "summary": {
+        "frozen": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 18.753914662172644,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 73.77310534627894,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -2.716015468348354,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 20.467706195489,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "control": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 19.569929836248562,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 60.70290991561114,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -3.5049071349312153,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.810288552181607,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "paired": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 19.20929573171435,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 33.41443983686287,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -0.3379785031974322,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.304849331555474,
+              "n": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "eligible_starts": 1,
+      "total_starts": 1,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.3606341045342134,
+          "n": 1,
+          "total": 1
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -27.28847007874827,
+          "n": 1,
+          "total": 1
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 3.166928631733783,
+          "n": 1,
+          "total": 1
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -0.5054392206261333,
+          "n": 1,
+          "total": 1
+        }
+      },
+      "cases": {
+        "v100": {
+          "mu": 0.68,
+          "start_sha256": "d1905f5970a30e72f5f59d806f8a5e88e52c7eb0fae4f3cd23201d4391be10eb",
+          "periodic_prefix": null,
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 18.753914662172644,
+              "max_abs_lateral_first_2m_mm": 73.77310534627894,
+              "net_yaw_deg_per_m_steady": -2.716015468348354,
+              "projected_speed_mae_mm_s": 20.467706195489,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 19.569929836248562,
+              "max_abs_lateral_first_2m_mm": 60.70290991561114,
+              "net_yaw_deg_per_m_steady": -3.5049071349312153,
+              "projected_speed_mae_mm_s": 21.810288552181607,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 19.20929573171435,
+              "max_abs_lateral_first_2m_mm": 33.41443983686287,
+              "net_yaw_deg_per_m_steady": -0.3379785031974322,
+              "projected_speed_mae_mm_s": 21.304849331555474,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 100,
+      "ground": "nominal",
+      "entry": "gait",
+      "summary": {
+        "frozen": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 18.92083722952391,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 74.18423203425753,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -1.9403271270073956,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 20.732657739841827,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "control": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 19.612390981920242,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 62.480705418292494,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -2.525389078642081,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.836050618287537,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "paired": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 18.966577297381058,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 34.943257820495546,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -0.004286990337583826,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.227170814274153,
+              "n": 4,
+              "total": 4
+            }
+          }
+        }
+      },
+      "eligible_starts": 4,
+      "total_starts": 4,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.6276526938174278,
+          "n": 4,
+          "total": 4
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -30.863457054583467,
+          "n": 4,
+          "total": 4
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 2.668918051329002,
+          "n": 4,
+          "total": 4
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -0.5257733556425954,
+          "n": 4,
+          "total": 4
+        }
+      },
+      "cases": {
+        "v100_t114": {
+          "mu": 0.68,
+          "start_sha256": "3bb287b78d8a1ff82b40f176441449dc046d1c336c4e6535b0f1a9a84d4c84c2",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              8.282939499390734,
+              7.438060809637228,
+              5.647022578053155,
+              11.113506205686525,
+              8.779417621531511
+            ],
+            "length_harmonic_r2": 0.9385295230273508,
+            "length_harmonic_peak_to_peak_mm": [
+              0.33099613052665633,
+              6.646171085594917,
+              22.938238831732924,
+              29.16504874272442,
+              26.241616023364962,
+              6.333567844239661
+            ],
+            "joint_phase_deg": [
+              -74.53078577766162,
+              8.441843200559909,
+              178.53882007594027,
+              133.2887182290951,
+              49.5395548963152
+            ],
+            "phase_slope_deg_per_joint": 37.298755637648895,
+            "phase_fit_r2": 0.3453436777814023,
+            "yaw_harmonic_r2": 0.8620823672233848,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 18.88597887049451,
+              "max_abs_lateral_first_2m_mm": 54.135918491262174,
+              "net_yaw_deg_per_m_steady": -1.5921072518105175,
+              "projected_speed_mae_mm_s": 20.764386272758617,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 19.51575369342534,
+              "max_abs_lateral_first_2m_mm": 42.111674219832366,
+              "net_yaw_deg_per_m_steady": -2.4215509943811195,
+              "projected_speed_mae_mm_s": 21.84594843219731,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 18.96458837731495,
+              "max_abs_lateral_first_2m_mm": 38.706520867488074,
+              "net_yaw_deg_per_m_steady": 0.2118227086372614,
+              "projected_speed_mae_mm_s": 21.244037714193613,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v100_t120": {
+          "mu": 0.68,
+          "start_sha256": "d0ee7e55e0d8a1a715d82ffb9879dd4518460aede444fc930a109bbdb235e314",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              8.561468078444761,
+              7.464869727552367,
+              5.649820863046021,
+              11.372862503177307,
+              8.866443604471742
+            ],
+            "length_harmonic_r2": 0.9379552227170053,
+            "length_harmonic_peak_to_peak_mm": [
+              0.32721132908809,
+              6.769270350414982,
+              22.67262766081342,
+              29.178969168359803,
+              26.55303609610669,
+              6.316633709754566
+            ],
+            "joint_phase_deg": [
+              -74.61584990059829,
+              8.803035419442695,
+              179.83504103658436,
+              132.47059869380098,
+              51.542076518022796
+            ],
+            "phase_slope_deg_per_joint": 37.59834161116006,
+            "phase_fit_r2": 0.3496868859394884,
+            "yaw_harmonic_r2": 0.8753369386483503,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 18.948638152665964,
+              "max_abs_lateral_first_2m_mm": 40.188373352763286,
+              "net_yaw_deg_per_m_steady": -2.1235447854326517,
+              "projected_speed_mae_mm_s": 20.744975772523926,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 19.66901570846571,
+              "max_abs_lateral_first_2m_mm": 18.627517876861937,
+              "net_yaw_deg_per_m_steady": -2.4703770807682695,
+              "projected_speed_mae_mm_s": 21.826152804377763,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 19.265048612563035,
+              "max_abs_lateral_first_2m_mm": 31.179994773503015,
+              "net_yaw_deg_per_m_steady": -0.6921791620802499,
+              "projected_speed_mae_mm_s": 21.399285120308903,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v100_t126": {
+          "mu": 0.68,
+          "start_sha256": "b3b0f5fe9a2c9f8fbf735ea959e5678eb033a51d9d7f807ac88b3b449420a042",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              8.663155713242837,
+              7.421601715578129,
+              5.567395105265603,
+              11.372364522525556,
+              8.969023621192957
+            ],
+            "length_harmonic_r2": 0.9374716900278575,
+            "length_harmonic_peak_to_peak_mm": [
+              0.337192152793879,
+              6.5741762792496266,
+              22.77458976759881,
+              29.09486588043613,
+              26.32205556582309,
+              6.339276141181494
+            ],
+            "joint_phase_deg": [
+              -76.01119544430469,
+              8.22161911181043,
+              177.45611096543053,
+              131.7626843493965,
+              51.07980168617716
+            ],
+            "phase_slope_deg_per_joint": 37.77230594985499,
+            "phase_fit_r2": 0.3549633043069378,
+            "yaw_harmonic_r2": 0.8738057649883862,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 19.051002948291313,
+              "max_abs_lateral_first_2m_mm": 105.91962531559157,
+              "net_yaw_deg_per_m_steady": -2.7386442424772945,
+              "projected_speed_mae_mm_s": 20.720339707159727,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 19.67270628897163,
+              "max_abs_lateral_first_2m_mm": 169.89419867502914,
+              "net_yaw_deg_per_m_steady": -3.5280622510026176,
+              "projected_speed_mae_mm_s": 21.91956811543785,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 18.96856621744716,
+              "max_abs_lateral_first_2m_mm": 111.5724379182065,
+              "net_yaw_deg_per_m_steady": -0.13263530379889776,
+              "projected_speed_mae_mm_s": 21.13427182022319,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v100_t132": {
+          "mu": 0.68,
+          "start_sha256": "26ecc8f314105c76b22780c6b4c099e20adfc4a37f4974c72b56312037855a1c",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              8.392791439870688,
+              7.410636620329558,
+              5.44038177647456,
+              11.20470613788613,
+              8.839516028060313
+            ],
+            "length_harmonic_r2": 0.9391747714917946,
+            "length_harmonic_peak_to_peak_mm": [
+              0.32164745556029023,
+              6.588937364728253,
+              22.663097691153286,
+              29.192274492105007,
+              26.380596638466823,
+              6.3470224452262345
+            ],
+            "joint_phase_deg": [
+              -76.25012561406687,
+              8.133376032120648,
+              178.97865640831748,
+              132.33411685231985,
+              50.5943370341412
+            ],
+            "phase_slope_deg_per_joint": 37.78896661166154,
+            "phase_fit_r2": 0.3506620285161429,
+            "yaw_harmonic_r2": 0.8646476342707304,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 18.89303630638186,
+              "max_abs_lateral_first_2m_mm": 94.23254557725289,
+              "net_yaw_deg_per_m_steady": -1.7571094685821396,
+              "projected_speed_mae_mm_s": 20.55226695915686,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 19.555766255374778,
+              "max_abs_lateral_first_2m_mm": 82.84973661675262,
+              "net_yaw_deg_per_m_steady": -2.580401076515893,
+              "projected_speed_mae_mm_s": 21.659939907636186,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 18.848502832246407,
+              "max_abs_lateral_first_2m_mm": 6.157746766132904,
+              "net_yaw_deg_per_m_steady": 0.12406132312373011,
+              "projected_speed_mae_mm_s": 21.210303914354693,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 100,
+      "ground": "held_high_friction",
+      "entry": "straight",
+      "summary": {
+        "frozen": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 18.921827695369743,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 87.6066566364227,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -2.9578982072798508,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.43277779705826,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "control": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 19.957208992586907,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 40.99395824632003,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -0.3037581857225838,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.00845924717864,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "paired": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 19.713762477523154,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 51.65974900010998,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -1.5225124691931708,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 20.270090767476226,
+              "n": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "eligible_starts": 1,
+      "total_starts": 1,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.24344651506375214,
+          "n": 1,
+          "total": 1
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": 10.665790753789956,
+          "n": 1,
+          "total": 1
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": -1.2187542834705871,
+          "n": 1,
+          "total": 1
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -1.7383684797024124,
+          "n": 1,
+          "total": 1
+        }
+      },
+      "cases": {
+        "v100": {
+          "mu": 0.782,
+          "start_sha256": "a5b119296df4467fe83e066975827450796ceda74dcf2ac500294a4b1f9633aa",
+          "periodic_prefix": null,
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 18.921827695369743,
+              "max_abs_lateral_first_2m_mm": 87.6066566364227,
+              "net_yaw_deg_per_m_steady": -2.9578982072798508,
+              "projected_speed_mae_mm_s": 21.43277779705826,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 19.957208992586907,
+              "max_abs_lateral_first_2m_mm": 40.99395824632003,
+              "net_yaw_deg_per_m_steady": -0.3037581857225838,
+              "projected_speed_mae_mm_s": 22.00845924717864,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 19.713762477523154,
+              "max_abs_lateral_first_2m_mm": 51.65974900010998,
+              "net_yaw_deg_per_m_steady": -1.5225124691931708,
+              "projected_speed_mae_mm_s": 20.270090767476226,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 100,
+      "ground": "held_high_friction",
+      "entry": "gait",
+      "summary": {
+        "frozen": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 19.086023401144764,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 105.95934615185513,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -1.5546452805955369,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 21.624274000564544,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "control": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 19.916926408077742,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 49.84132567593643,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -0.6150049267036621,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.03194087885928,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "paired": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 19.753176461016515,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 36.41827381969275,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -1.5760257964738575,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 20.512909472402328,
+              "n": 4,
+              "total": 4
+            }
+          }
+        }
+      },
+      "eligible_starts": 4,
+      "total_starts": 4,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": -0.2147691737913462,
+          "n": 4,
+          "total": 4
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -19.532842852844144,
+          "n": 4,
+          "total": 4
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": -1.3016735736214973,
+          "n": 4,
+          "total": 4
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -1.58147017952842,
+          "n": 4,
+          "total": 4
+        }
+      },
+      "cases": {
+        "v100_t114": {
+          "mu": 0.782,
+          "start_sha256": "dac3917ab7ed683645129aba0ab0e2f06c2f9e076d057a002b7275911278f7de",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.048,
+            "length_period_s": 1.0291457286432162,
+            "yaw_harmonic_amplitude_deg": [
+              7.271328112661069,
+              6.241552624250974,
+              4.46966634718067,
+              12.543697873514432,
+              9.814333624423316
+            ],
+            "length_harmonic_r2": 0.9386815245490086,
+            "length_harmonic_peak_to_peak_mm": [
+              0.2735199119249573,
+              4.890806984665498,
+              23.62905230998487,
+              29.14621103279118,
+              25.163262019997735,
+              6.949493512370062
+            ],
+            "joint_phase_deg": [
+              -91.9796937395505,
+              -13.855411568116802,
+              -190.5163159625716,
+              -240.99021545503294,
+              -315.4980274896223
+            ],
+            "phase_slope_deg_per_joint": -67.41714713870599,
+            "phase_fit_r2": 0.7960278433635424,
+            "yaw_harmonic_r2": 0.8631634186037652,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 19.09726024747532,
+              "max_abs_lateral_first_2m_mm": 93.7755689449445,
+              "net_yaw_deg_per_m_steady": -1.099332406978445,
+              "projected_speed_mae_mm_s": 21.596598075563737,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 19.76669147368204,
+              "max_abs_lateral_first_2m_mm": 35.694442332947055,
+              "net_yaw_deg_per_m_steady": 0.596852192498514,
+              "projected_speed_mae_mm_s": 21.823435435459455,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 19.53928530844825,
+              "max_abs_lateral_first_2m_mm": 16.916820320124263,
+              "net_yaw_deg_per_m_steady": -1.664038761966072,
+              "projected_speed_mae_mm_s": 20.808146154619358,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v100_t120": {
+          "mu": 0.782,
+          "start_sha256": "2dd4ef5cf4ed19cd5783549b8c77de1a7473710715511caf797ea162944cda94",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.048,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              7.421180722565988,
+              6.226757493548409,
+              4.535309108759828,
+              12.737457186362702,
+              9.90782388485123
+            ],
+            "length_harmonic_r2": 0.9370004473550273,
+            "length_harmonic_peak_to_peak_mm": [
+              0.26324305996880737,
+              5.144342993975423,
+              23.283929659451253,
+              29.0865008791643,
+              25.32578820771901,
+              6.941434089969773
+            ],
+            "joint_phase_deg": [
+              -91.29913213288943,
+              -13.462215462258035,
+              -188.182027836748,
+              -241.39613762228944,
+              -313.7776020691316
+            ],
+            "phase_slope_deg_per_joint": -67.28908620325157,
+            "phase_fit_r2": 0.7971910585299282,
+            "yaw_harmonic_r2": 0.8780277600564058,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 19.07478655481421,
+              "max_abs_lateral_first_2m_mm": 51.11798745364777,
+              "net_yaw_deg_per_m_steady": -1.321647761618261,
+              "projected_speed_mae_mm_s": 21.582237528120476,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 19.942106068571054,
+              "max_abs_lateral_first_2m_mm": 41.0014143781825,
+              "net_yaw_deg_per_m_steady": 0.22430937086686914,
+              "projected_speed_mae_mm_s": 22.031587314797225,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 19.8167383567975,
+              "max_abs_lateral_first_2m_mm": 20.713350685317007,
+              "net_yaw_deg_per_m_steady": -1.4880128309816432,
+              "projected_speed_mae_mm_s": 20.49291457349631,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v100_t126": {
+          "mu": 0.782,
+          "start_sha256": "62214a01b1707f716f18bdf7e7336a3daccbfb308bd1741a6aaa5193f450d639",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.048,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              7.501781859923838,
+              6.169802850918866,
+              4.631725982985474,
+              12.750739731230004,
+              10.041369581301607
+            ],
+            "length_harmonic_r2": 0.9372003552636342,
+            "length_harmonic_peak_to_peak_mm": [
+              0.26718174573155923,
+              5.069982352566842,
+              23.356324206314653,
+              29.14629469899516,
+              25.159061949796477,
+              7.002864988747313
+            ],
+            "joint_phase_deg": [
+              -90.8713530887116,
+              -14.278187708534348,
+              -190.62733150612345,
+              -241.52846340680804,
+              -314.5157834963164
+            ],
+            "phase_slope_deg_per_joint": -67.45391365134833,
+            "phase_fit_r2": 0.7991400816243155,
+            "yaw_harmonic_r2": 0.8773801023480193,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 19.21563970673862,
+              "max_abs_lateral_first_2m_mm": 119.40868698046543,
+              "net_yaw_deg_per_m_steady": -2.535345173491378,
+              "projected_speed_mae_mm_s": 21.759944828596524,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 20.29489331064713,
+              "max_abs_lateral_first_2m_mm": 162.4835078937917,
+              "net_yaw_deg_per_m_steady": -1.652524254023145,
+              "projected_speed_mae_mm_s": 22.157171989064274,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 19.97174648692426,
+              "max_abs_lateral_first_2m_mm": 129.56764703853497,
+              "net_yaw_deg_per_m_steady": -2.5435491994176274,
+              "projected_speed_mae_mm_s": 20.532904371308348,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v100_t132": {
+          "mu": 0.782,
+          "start_sha256": "2c3c4f4fde19991dcd6ac235c6c8a245384d42243b770441930196185c3622d0",
+          "periodic_prefix": {
+            "gait": "mixed",
+            "period_s": 2.048,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              7.423236803694259,
+              6.173030469318738,
+              4.495639327199586,
+              12.592179576316772,
+              9.933094103535288
+            ],
+            "length_harmonic_r2": 0.9379467809301043,
+            "length_harmonic_peak_to_peak_mm": [
+              0.26629642047274127,
+              5.0053997093513285,
+              23.21572474294382,
+              29.187236788455063,
+              25.350473160282267,
+              6.991385340187883
+            ],
+            "joint_phase_deg": [
+              -91.24620852187198,
+              -13.179813715359423,
+              -190.42042040362415,
+              -241.47006892483813,
+              -314.7956924387043
+            ],
+            "phase_slope_deg_per_joint": -67.53892230431434,
+            "phase_fit_r2": 0.7962794654377855,
+            "yaw_harmonic_r2": 0.8692872639842173,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 19.02408081130964,
+              "max_abs_lateral_first_2m_mm": 118.14312335876576,
+              "net_yaw_deg_per_m_steady": -1.787642799572813,
+              "projected_speed_mae_mm_s": 21.65194992556535,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 19.891746747584428,
+              "max_abs_lateral_first_2m_mm": 58.68123697369035,
+              "net_yaw_deg_per_m_steady": -1.4543192242741934,
+              "projected_speed_mae_mm_s": 22.032294442921334,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 19.689614565235527,
+              "max_abs_lateral_first_2m_mm": 52.12319695406849,
+              "net_yaw_deg_per_m_steady": -1.3701691735536845,
+              "projected_speed_mae_mm_s": 20.328046148773602,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 130,
+      "ground": "held_low_friction",
+      "entry": "straight",
+      "summary": {
+        "frozen": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 14.82656332728751,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 24.34385618029208,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 2.650435712002553,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 28.273620446952446,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "control": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.270731602037547,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 19.128163555905303,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.5785272703645045,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 27.393907448674593,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "paired": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.974352766229964,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 48.65067164653154,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 1.6562888482509963,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 24.579771247583956,
+              "n": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "eligible_starts": 1,
+      "total_starts": 1,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": 0.7036211641924179,
+          "n": 1,
+          "total": 1
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": 29.52250809062624,
+          "n": 1,
+          "total": 1
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 1.0777615778864917,
+          "n": 1,
+          "total": 1
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -2.814136201090637,
+          "n": 1,
+          "total": 1
+        }
+      },
+      "cases": {
+        "v130": {
+          "mu": 0.5576,
+          "start_sha256": "fed4de51eceb3dfc73aa05a3726b90bdbf00694069c40e8e2c10f3e87319f439",
+          "periodic_prefix": null,
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.82656332728751,
+              "max_abs_lateral_first_2m_mm": 24.34385618029208,
+              "net_yaw_deg_per_m_steady": 2.650435712002553,
+              "projected_speed_mae_mm_s": 28.273620446952446,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.270731602037547,
+              "max_abs_lateral_first_2m_mm": 19.128163555905303,
+              "net_yaw_deg_per_m_steady": 0.5785272703645045,
+              "projected_speed_mae_mm_s": 27.393907448674593,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.974352766229964,
+              "max_abs_lateral_first_2m_mm": 48.65067164653154,
+              "net_yaw_deg_per_m_steady": 1.6562888482509963,
+              "projected_speed_mae_mm_s": 24.579771247583956,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 130,
+      "ground": "held_low_friction",
+      "entry": "gait",
+      "summary": {
+        "frozen": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 14.563302827723803,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 109.69119222740756,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 3.831201956726284,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 28.454627254357266,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "control": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.227996404900797,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 91.85912000291285,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 1.405633592622645,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 27.38107010746297,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "paired": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.844857479686162,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 89.99770311217894,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 2.257792656132728,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 24.77419125051216,
+              "n": 4,
+              "total": 4
+            }
+          }
+        }
+      },
+      "eligible_starts": 4,
+      "total_starts": 4,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": 0.6079305634178747,
+          "n": 4,
+          "total": 4
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": 1.2858831493299263,
+          "n": 4,
+          "total": 4
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 0.8699038178671896,
+          "n": 4,
+          "total": 4
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -2.6456962501667345,
+          "n": 4,
+          "total": 4
+        }
+      },
+      "cases": {
+        "v130_t114": {
+          "mu": 0.5576,
+          "start_sha256": "aad9d0d42246d36363b4c612e0ad8d807291d0f869d0cae51ef4d2ed16faa4de",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.0277227722772277,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              9.40717178843954,
+              8.279663696605551,
+              5.669333198130795,
+              6.881239683876953,
+              8.553979766497545
+            ],
+            "length_harmonic_r2": 0.9240233108099214,
+            "length_harmonic_peak_to_peak_mm": [
+              0.5921279784099496,
+              12.638365325868019,
+              28.96913271402677,
+              33.864140118631,
+              30.709601949711725,
+              16.976728047418884
+            ],
+            "joint_phase_deg": [
+              -76.33308028349752,
+              22.458237008574127,
+              163.322768774621,
+              153.32276577087606,
+              17.070932354765826
+            ],
+            "phase_slope_deg_per_joint": 31.76725540388287,
+            "phase_fit_r2": 0.24528395898102506,
+            "yaw_harmonic_r2": 0.8230091145270058,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.482856389050937,
+              "max_abs_lateral_first_2m_mm": 136.04421142372846,
+              "net_yaw_deg_per_m_steady": 4.139740481453328,
+              "projected_speed_mae_mm_s": 28.495335633815145,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.210799001967496,
+              "max_abs_lateral_first_2m_mm": 126.73049519420357,
+              "net_yaw_deg_per_m_steady": 1.771145395062642,
+              "projected_speed_mae_mm_s": 27.490025364404353,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.808091838418513,
+              "max_abs_lateral_first_2m_mm": 128.87838115686665,
+              "net_yaw_deg_per_m_steady": 2.2946946226892773,
+              "projected_speed_mae_mm_s": 24.80016434147572,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v130_t120": {
+          "mu": 0.5576,
+          "start_sha256": "5ae55a036ca6078c0973fd106aa96abe3a52b893f61856733595f862ddda20e5",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.0277227722772277,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              9.755266663016004,
+              8.44163778872879,
+              5.832650661006733,
+              6.882913774571164,
+              8.497220042766838
+            ],
+            "length_harmonic_r2": 0.92024895642457,
+            "length_harmonic_peak_to_peak_mm": [
+              0.5850551568531693,
+              13.231782238440301,
+              28.767948108549476,
+              33.84153524823576,
+              30.70471133173487,
+              16.269226492853107
+            ],
+            "joint_phase_deg": [
+              -76.08604535528103,
+              23.875746505193295,
+              163.38937042603268,
+              153.62574416421336,
+              16.53222847180432
+            ],
+            "phase_slope_deg_per_joint": 31.49865453131909,
+            "phase_fit_r2": 0.24140683807037322,
+            "yaw_harmonic_r2": 0.8317014060185195,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.60771290200627,
+              "max_abs_lateral_first_2m_mm": 161.33887642559037,
+              "net_yaw_deg_per_m_steady": 3.3080337261396364,
+              "projected_speed_mae_mm_s": 28.415296119151872,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.245193807834099,
+              "max_abs_lateral_first_2m_mm": 126.21340998276551,
+              "net_yaw_deg_per_m_steady": 1.167742279075079,
+              "projected_speed_mae_mm_s": 27.410020693421362,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.863762098218832,
+              "max_abs_lateral_first_2m_mm": 112.14368878300381,
+              "net_yaw_deg_per_m_steady": 2.330184131403491,
+              "projected_speed_mae_mm_s": 24.72252955504387,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v130_t126": {
+          "mu": 0.5576,
+          "start_sha256": "c5cbe953611c7aeaffa1b8c73f3f4e2f755fd920fd039b1f68ead849fad2602d",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.0277227722772277,
+            "length_period_s": 1.024,
+            "yaw_harmonic_amplitude_deg": [
+              9.941253500687797,
+              8.529670511328728,
+              6.147834952944831,
+              6.7713802312118965,
+              8.59477170501894
+            ],
+            "length_harmonic_r2": 0.9184885225482428,
+            "length_harmonic_peak_to_peak_mm": [
+              0.597504891300362,
+              13.39316668083003,
+              28.903455901160847,
+              33.57237927127528,
+              30.479894101967897,
+              16.797642106811747
+            ],
+            "joint_phase_deg": [
+              -75.60962634720615,
+              24.12321499807374,
+              161.93707729403283,
+              153.23561075252258,
+              16.013635358741812
+            ],
+            "phase_slope_deg_per_joint": 31.235891916634483,
+            "phase_fit_r2": 0.24023536857915517,
+            "yaw_harmonic_r2": 0.8318454679321148,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.658487969898648,
+              "max_abs_lateral_first_2m_mm": 62.468626778806964,
+              "net_yaw_deg_per_m_steady": 3.522663431999241,
+              "projected_speed_mae_mm_s": 28.485971332809694,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.330654193171387,
+              "max_abs_lateral_first_2m_mm": 20.223151619583643,
+              "net_yaw_deg_per_m_steady": 0.4000327474211579,
+              "projected_speed_mae_mm_s": 27.33696374148102,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.850832024533677,
+              "max_abs_lateral_first_2m_mm": 20.647031955580413,
+              "net_yaw_deg_per_m_steady": 1.5815664906739932,
+              "projected_speed_mae_mm_s": 24.853301162318488,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v130_t132": {
+          "mu": 0.5576,
+          "start_sha256": "85d4b6097bfb20cc6aa28cba4579bf93de0932c314664dacecb8ebabae49d204",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.0277227722772277,
+            "length_period_s": 1.0189054726368159,
+            "yaw_harmonic_amplitude_deg": [
+              9.73306889678051,
+              8.856037396526208,
+              6.129303411156281,
+              6.8166164983402044,
+              8.59890708469752
+            ],
+            "length_harmonic_r2": 0.9153214239366981,
+            "length_harmonic_peak_to_peak_mm": [
+              0.5933733338903204,
+              13.408071268553103,
+              28.60700144698977,
+              33.42287587780071,
+              30.6799682562864,
+              16.636628142333993
+            ],
+            "joint_phase_deg": [
+              -75.37807979805157,
+              24.376753073205688,
+              162.62705412717435,
+              154.64497813978065,
+              15.555358925956591
+            ],
+            "phase_slope_deg_per_joint": 31.213510251459134,
+            "phase_fit_r2": 0.23765618437539926,
+            "yaw_harmonic_r2": 0.8343010628861761,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.518892753441333,
+              "max_abs_lateral_first_2m_mm": 83.33817303108667,
+              "net_yaw_deg_per_m_steady": 4.164922024445512,
+              "projected_speed_mae_mm_s": 28.42328317590484,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.198999574316487,
+              "max_abs_lateral_first_2m_mm": 57.50483002306019,
+              "net_yaw_deg_per_m_steady": 1.643524906170211,
+              "projected_speed_mae_mm_s": 27.35211952150458,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.838882934838649,
+              "max_abs_lateral_first_2m_mm": 67.85171744135407,
+              "net_yaw_deg_per_m_steady": 2.2208906895761786,
+              "projected_speed_mae_mm_s": 24.748218159548603,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 130,
+      "ground": "nominal",
+      "entry": "straight",
+      "summary": {
+        "frozen": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 14.685695560108849,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 40.82080251972961,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.22238740391806947,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 27.059762674530525,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "control": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.577462616727036,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 49.724407677848994,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.7791738973494534,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 25.413849793492,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "paired": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.964245999321609,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 29.211858497416817,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -2.0159927345691617,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.85148602514226,
+              "n": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "eligible_starts": 1,
+      "total_starts": 1,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": 0.38678338259457234,
+          "n": 1,
+          "total": 1
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -20.512549180432178,
+          "n": 1,
+          "total": 1
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": -2.7951666319186153,
+          "n": 1,
+          "total": 1
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -2.562363768349737,
+          "n": 1,
+          "total": 1
+        }
+      },
+      "cases": {
+        "v130": {
+          "mu": 0.68,
+          "start_sha256": "c97294e5cda23cd74e203424254e33c1dd39efdfe1cfb3bec2484f486362ca7f",
+          "periodic_prefix": null,
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.685695560108849,
+              "max_abs_lateral_first_2m_mm": 40.82080251972961,
+              "net_yaw_deg_per_m_steady": 0.22238740391806947,
+              "projected_speed_mae_mm_s": 27.059762674530525,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.577462616727036,
+              "max_abs_lateral_first_2m_mm": 49.724407677848994,
+              "net_yaw_deg_per_m_steady": 0.7791738973494534,
+              "projected_speed_mae_mm_s": 25.413849793492,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.964245999321609,
+              "max_abs_lateral_first_2m_mm": 29.211858497416817,
+              "net_yaw_deg_per_m_steady": -2.0159927345691617,
+              "projected_speed_mae_mm_s": 22.85148602514226,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 130,
+      "ground": "nominal",
+      "entry": "gait",
+      "summary": {
+        "frozen": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 14.593073698566617,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 29.693272700097587,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 1.0102771552493888,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 27.724682489273544,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "control": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.748100482255351,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 70.20477606287007,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.8129041345124657,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 25.4925154857748,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "paired": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.96687642906115,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 45.448231202219084,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -2.144451194576752,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 22.953339647002945,
+              "n": 4,
+              "total": 4
+            }
+          }
+        }
+      },
+      "eligible_starts": 4,
+      "total_starts": 4,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": 0.17142193534707761,
+          "n": 4,
+          "total": 4
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -3.601673642404016,
+          "n": 4,
+          "total": 4
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": -2.957355329089218,
+          "n": 4,
+          "total": 4
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -2.539175838771854,
+          "n": 4,
+          "total": 4
+        }
+      },
+      "cases": {
+        "v130_t114": {
+          "mu": 0.68,
+          "start_sha256": "37662af2ba6469862c23c6952057e41b43bd458800aeef6316209a1945ba2bf2",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.0343434343434343,
+            "yaw_harmonic_amplitude_deg": [
+              8.700462874261856,
+              6.372574378738585,
+              4.039651974585822,
+              7.2045694691938404,
+              8.770432248525848
+            ],
+            "length_harmonic_r2": 0.9336642992911938,
+            "length_harmonic_peak_to_peak_mm": [
+              0.35825348981760063,
+              11.001748233487882,
+              29.277516144010978,
+              35.41888353901617,
+              30.981249964461973,
+              17.83446687271707
+            ],
+            "joint_phase_deg": [
+              -85.86256966715932,
+              9.3984382396029,
+              165.83091145345895,
+              144.84724503974533,
+              24.56904475772799
+            ],
+            "phase_slope_deg_per_joint": 35.631203564991715,
+            "phase_fit_r2": 0.29421703131358,
+            "yaw_harmonic_r2": 0.8142402690211281,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.508427434954426,
+              "max_abs_lateral_first_2m_mm": 36.470256707374084,
+              "net_yaw_deg_per_m_steady": 1.5417763962001643,
+              "projected_speed_mae_mm_s": 27.8320498389751,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.701901169772942,
+              "max_abs_lateral_first_2m_mm": 83.30855054834417,
+              "net_yaw_deg_per_m_steady": 0.9767643998770086,
+              "projected_speed_mae_mm_s": 25.483137733464666,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.968204027072908,
+              "max_abs_lateral_first_2m_mm": 23.491806157596884,
+              "net_yaw_deg_per_m_steady": -2.160881694625148,
+              "projected_speed_mae_mm_s": 22.958955095842366,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v130_t120": {
+          "mu": 0.68,
+          "start_sha256": "afd847ff38a249b77888db80e3175d8baeaf7fbf9cbfd6e9b8be45d809e96cc2",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.0343434343434343,
+            "yaw_harmonic_amplitude_deg": [
+              9.199067726908664,
+              6.4226295093881305,
+              4.2422076902201,
+              7.263288051611084,
+              8.805902637755938
+            ],
+            "length_harmonic_r2": 0.9318614194074439,
+            "length_harmonic_peak_to_peak_mm": [
+              0.355693037661982,
+              11.439307640182891,
+              29.034464593757978,
+              35.249736409435165,
+              30.923623544985364,
+              17.285215168013174
+            ],
+            "joint_phase_deg": [
+              -84.73126726577053,
+              9.227929977439576,
+              166.23335494623788,
+              144.34292349998927,
+              24.073333235623068
+            ],
+            "phase_slope_deg_per_joint": 35.2724194525337,
+            "phase_fit_r2": 0.2901378632799252,
+            "yaw_harmonic_r2": 0.8230383480206582,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.663090582240109,
+              "max_abs_lateral_first_2m_mm": 81.83349880118432,
+              "net_yaw_deg_per_m_steady": 0.6797607667500145,
+              "projected_speed_mae_mm_s": 27.66843368743617,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.813680357821688,
+              "max_abs_lateral_first_2m_mm": 128.67866635851937,
+              "net_yaw_deg_per_m_steady": 1.3790020877017297,
+              "projected_speed_mae_mm_s": 25.300949269836636,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.965548831049393,
+              "max_abs_lateral_first_2m_mm": 23.066725541786617,
+              "net_yaw_deg_per_m_steady": -2.1143806258808255,
+              "projected_speed_mae_mm_s": 22.90965835572442,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v130_t126": {
+          "mu": 0.68,
+          "start_sha256": "aaea7700367e46caee2cf2c114ecc6e413e751ff7a9e531aa43e451e78148c0e",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.0343434343434343,
+            "yaw_harmonic_amplitude_deg": [
+              9.282574979806094,
+              6.557159413484348,
+              4.4258365911402855,
+              7.2575800390874665,
+              8.981780195193394
+            ],
+            "length_harmonic_r2": 0.9275388550997443,
+            "length_harmonic_peak_to_peak_mm": [
+              0.3802725270813473,
+              11.49542105627605,
+              28.85471404304481,
+              34.78203538059262,
+              30.575487629228846,
+              17.542281868582233
+            ],
+            "joint_phase_deg": [
+              -84.74175306267345,
+              9.463989170675545,
+              164.43752572341666,
+              144.1656613925731,
+              23.259309100710837
+            ],
+            "phase_slope_deg_per_joint": 35.07037965486662,
+            "phase_fit_r2": 0.28961357906017404,
+            "yaw_harmonic_r2": 0.8272654826714609,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.59570834433769,
+              "max_abs_lateral_first_2m_mm": 22.916288692821087,
+              "net_yaw_deg_per_m_steady": 0.46855789020332156,
+              "projected_speed_mae_mm_s": 27.780931291110917,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.79429979473776,
+              "max_abs_lateral_first_2m_mm": 57.101001577395955,
+              "net_yaw_deg_per_m_steady": 0.42554689429348286,
+              "projected_speed_mae_mm_s": 25.729762007637305,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.974131547917304,
+              "max_abs_lateral_first_2m_mm": 134.3953436412202,
+              "net_yaw_deg_per_m_steady": -2.2358539127299735,
+              "projected_speed_mae_mm_s": 22.973086886689163,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v130_t132": {
+          "mu": 0.68,
+          "start_sha256": "aa1c2b36030a18d418d9538844c1d86069c68e96256d20b4416bab4861152a2a",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.048,
+            "length_period_s": 1.0291457286432162,
+            "yaw_harmonic_amplitude_deg": [
+              9.032645728499624,
+              6.767985578534722,
+              4.405461991486378,
+              7.254624425013164,
+              8.966006819079638
+            ],
+            "length_harmonic_r2": 0.9252817255295797,
+            "length_harmonic_peak_to_peak_mm": [
+              0.36459482485502,
+              11.522318918663542,
+              28.573886986694053,
+              34.68492009200683,
+              30.651494987263316,
+              17.16893061637848
+            ],
+            "joint_phase_deg": [
+              -84.39033461911572,
+              11.19719919893672,
+              165.76138723984724,
+              144.61431991473822,
+              23.438163948268024
+            ],
+            "phase_slope_deg_per_joint": 34.907411785056915,
+            "phase_fit_r2": 0.2860261431839288,
+            "yaw_harmonic_r2": 0.8242945148549894,
+            "active_yaw_joints": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.590439052795544,
+              "max_abs_lateral_first_2m_mm": 17.875768048156818,
+              "net_yaw_deg_per_m_steady": 1.340793543748763,
+              "projected_speed_mae_mm_s": 27.430616771492584,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.694028026502483,
+              "max_abs_lateral_first_2m_mm": 14.791259140902024,
+              "net_yaw_deg_per_m_steady": 0.6490438691479227,
+              "projected_speed_mae_mm_s": 25.501893238084932,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.857040144017095,
+              "max_abs_lateral_first_2m_mm": 67.40465624684128,
+              "net_yaw_deg_per_m_steady": -2.128020694528357,
+              "projected_speed_mae_mm_s": 22.947724198163524,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 130,
+      "ground": "held_high_friction",
+      "entry": "straight",
+      "summary": {
+        "frozen": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 14.413019517747282,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 33.27299531692803,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.017668202421445917,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 28.461358960633955,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "control": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.375561401395984,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 37.54409128508063,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -1.0478674419454101,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 26.700702334288962,
+              "n": 1,
+              "total": 1
+            }
+          }
+        },
+        "paired": {
+          "reached": 1,
+          "total": 1,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 16.068748473257333,
+              "n": 1,
+              "total": 1
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 100.56765557363026,
+              "n": 1,
+              "total": 1
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 0.24624943723507736,
+              "n": 1,
+              "total": 1
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 24.80184415982739,
+              "n": 1,
+              "total": 1
+            }
+          }
+        }
+      },
+      "eligible_starts": 1,
+      "total_starts": 1,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": 0.6931870718613489,
+          "n": 1,
+          "total": 1
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": 63.02356428854963,
+          "n": 1,
+          "total": 1
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 1.2941168791804876,
+          "n": 1,
+          "total": 1
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -1.898858174461573,
+          "n": 1,
+          "total": 1
+        }
+      },
+      "cases": {
+        "v130": {
+          "mu": 0.782,
+          "start_sha256": "501354ae046f58dc0dd71a110de128ffbec5fe3f23766038c4348921c795aced",
+          "periodic_prefix": null,
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.413019517747282,
+              "max_abs_lateral_first_2m_mm": 33.27299531692803,
+              "net_yaw_deg_per_m_steady": 0.017668202421445917,
+              "projected_speed_mae_mm_s": 28.461358960633955,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.375561401395984,
+              "max_abs_lateral_first_2m_mm": 37.54409128508063,
+              "net_yaw_deg_per_m_steady": -1.0478674419454101,
+              "projected_speed_mae_mm_s": 26.700702334288962,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 16.068748473257333,
+              "max_abs_lateral_first_2m_mm": 100.56765557363026,
+              "net_yaw_deg_per_m_steady": 0.24624943723507736,
+              "projected_speed_mae_mm_s": 24.80184415982739,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "speed_mm_s": 130,
+      "ground": "held_high_friction",
+      "entry": "gait",
+      "summary": {
+        "frozen": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 14.317144130963051,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 54.64111846647386,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": 1.438362844220559,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 29.4633268923127,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "control": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.678615498804959,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 89.14301876188392,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -0.9645846270135723,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 27.1949393358609,
+              "n": 4,
+              "total": 4
+            }
+          }
+        },
+        "paired": {
+          "reached": 4,
+          "total": 4,
+          "guards": 0,
+          "metrics": {
+            "time_to_2m_s": {
+              "median": 15.710521874897026,
+              "n": 4,
+              "total": 4
+            },
+            "max_abs_lateral_first_2m_mm": {
+              "median": 73.46698743308987,
+              "n": 4,
+              "total": 4
+            },
+            "net_yaw_deg_per_m_steady": {
+              "median": -0.5098633027829711,
+              "n": 4,
+              "total": 4
+            },
+            "projected_speed_mae_mm_s": {
+              "median": 23.92013030690783,
+              "n": 4,
+              "total": 4
+            }
+          }
+        }
+      },
+      "eligible_starts": 4,
+      "total_starts": 4,
+      "candidate_minus_historical": {
+        "time_to_2m_s": {
+          "median": 0.0729345491958382,
+          "n": 4,
+          "total": 4
+        },
+        "max_abs_lateral_first_2m_mm": {
+          "median": -19.223635305631785,
+          "n": 4,
+          "total": 4
+        },
+        "net_yaw_deg_per_m_steady": {
+          "median": 0.46455687651737543,
+          "n": 4,
+          "total": 4
+        },
+        "projected_speed_mae_mm_s": {
+          "median": -3.2272885997381273,
+          "n": 4,
+          "total": 4
+        }
+      },
+      "cases": {
+        "v130_t114": {
+          "mu": 0.782,
+          "start_sha256": "fe2ba3a97b0b841847c22e94fc08d49545d70f7918d5f33460beb9760d0b01f1",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.089795918367347,
+            "length_period_s": 1.0395939086294417,
+            "yaw_harmonic_amplitude_deg": [
+              7.314980180926541,
+              3.7462004365124644,
+              2.1973605052378846,
+              6.490742493877684,
+              8.274279520864132
+            ],
+            "length_harmonic_r2": 0.9459952572197751,
+            "length_harmonic_peak_to_peak_mm": [
+              0.28797129937195254,
+              9.485610455787546,
+              30.593923021317817,
+              37.859139310986166,
+              31.84506607981624,
+              18.353618854690612
+            ],
+            "joint_phase_deg": [
+              -85.16242385475621,
+              -12.544116317150053,
+              145.53821681839676,
+              43.276085392789895
+            ],
+            "phase_slope_deg_per_joint": 41.49593516306392,
+            "phase_fit_r2": 0.6065415673914709,
+            "yaw_harmonic_r2": 0.8795092029837759,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.299478752179798,
+              "max_abs_lateral_first_2m_mm": 52.78716780242681,
+              "net_yaw_deg_per_m_steady": 1.7231205616274012,
+              "projected_speed_mae_mm_s": 29.53508135903465,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.352928957846075,
+              "max_abs_lateral_first_2m_mm": 94.33666683430984,
+              "net_yaw_deg_per_m_steady": -0.9733705696065261,
+              "projected_speed_mae_mm_s": 27.009065690447947,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.584513951840115,
+              "max_abs_lateral_first_2m_mm": 105.04334877266125,
+              "net_yaw_deg_per_m_steady": -0.49058482398373054,
+              "projected_speed_mae_mm_s": 23.931273676761503,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v130_t120": {
+          "mu": 0.782,
+          "start_sha256": "908a0dfa21758f09da06996d43654b820bd362c719cd852a655ba36d35ea7feb",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.0686868686868687,
+            "length_period_s": 1.0343434343434343,
+            "yaw_harmonic_amplitude_deg": [
+              7.745777274591141,
+              3.8471152098462125,
+              2.344588495947415,
+              6.868815267815801,
+              8.268228994221893
+            ],
+            "length_harmonic_r2": 0.9464243037717127,
+            "length_harmonic_peak_to_peak_mm": [
+              0.2778465142583981,
+              9.791516905080067,
+              30.443026821236163,
+              37.70292865047725,
+              31.784782060867002,
+              18.309843473718086
+            ],
+            "joint_phase_deg": [
+              -90.70230256290812,
+              -21.40893680243455,
+              136.4510133113929,
+              36.42945345411879
+            ],
+            "phase_slope_deg_per_joint": 41.21234621478814,
+            "phase_fit_r2": 0.6129842970746682,
+            "yaw_harmonic_r2": 0.8886711932509619,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.247600609940514,
+              "max_abs_lateral_first_2m_mm": 13.68824498218676,
+              "net_yaw_deg_per_m_steady": 1.878869517868054,
+              "projected_speed_mae_mm_s": 29.50321948993583,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.640671622524252,
+              "max_abs_lateral_first_2m_mm": 30.45208884003665,
+              "net_yaw_deg_per_m_steady": -0.7465947780718389,
+              "projected_speed_mae_mm_s": 27.308923906413497,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.812517666421417,
+              "max_abs_lateral_first_2m_mm": 18.06041604086007,
+              "net_yaw_deg_per_m_steady": -0.5494647473911499,
+              "projected_speed_mae_mm_s": 24.046754478744287,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v130_t126": {
+          "mu": 0.782,
+          "start_sha256": "9c198c5eb9e72e628308c8210c76cb242511c34e3891111aa915465b7baa660b",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.0686868686868687,
+            "length_period_s": 1.0343434343434343,
+            "yaw_harmonic_amplitude_deg": [
+              7.832496389209172,
+              3.9511092764174047,
+              2.2064532055611097,
+              6.890833656501366,
+              8.358345455120782
+            ],
+            "length_harmonic_r2": 0.9454075593074763,
+            "length_harmonic_peak_to_peak_mm": [
+              0.301467947613734,
+              9.748804506361402,
+              30.24477524283297,
+              37.65203413583523,
+              31.6222532344273,
+              18.641910948936193
+            ],
+            "joint_phase_deg": [
+              -92.1525325581092,
+              -20.417520158004194,
+              135.9447072929129,
+              35.42694394018084
+            ],
+            "phase_slope_deg_per_joint": 41.152118044749734,
+            "phase_fit_r2": 0.6095971572673854,
+            "yaw_harmonic_r2": 0.8909512818084069,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.334809509746302,
+              "max_abs_lateral_first_2m_mm": 56.49506913052092,
+              "net_yaw_deg_per_m_steady": 0.7450163671856087,
+              "projected_speed_mae_mm_s": 29.415415146312295,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.716559375085666,
+              "max_abs_lateral_first_2m_mm": 83.949370689458,
+              "net_yaw_deg_per_m_steady": -0.9557986844206184,
+              "projected_speed_mae_mm_s": 27.314971001648445,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.677430125465662,
+              "max_abs_lateral_first_2m_mm": 53.152730944333996,
+              "net_yaw_deg_per_m_steady": -0.5094706770086631,
+              "projected_speed_mae_mm_s": 23.908986937054152,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        },
+        "v130_t132": {
+          "mu": 0.782,
+          "start_sha256": "2c1c5e2654133a23148bef00dd02c32dea2c874be2112dcb02b8dfcc345663a4",
+          "periodic_prefix": {
+            "gait": "extension_dominant",
+            "period_s": 2.0686868686868687,
+            "length_period_s": 1.0343434343434343,
+            "yaw_harmonic_amplitude_deg": [
+              7.638397212582272,
+              3.981161968170445,
+              2.2461847227572536,
+              6.864156619136746,
+              8.400275380044938
+            ],
+            "length_harmonic_r2": 0.9445410778246417,
+            "length_harmonic_peak_to_peak_mm": [
+              0.2946104735668757,
+              9.7391818900399,
+              30.08530526419394,
+              37.57204340733227,
+              31.553691714941134,
+              18.656509125215752
+            ],
+            "joint_phase_deg": [
+              -92.75541989831393,
+              -19.766125222292597,
+              135.62934989875433,
+              36.08511449974258
+            ],
+            "phase_slope_deg_per_joint": 41.30765439171601,
+            "phase_fit_r2": 0.6134369504131123,
+            "yaw_harmonic_r2": 0.8867804392153549,
+            "active_yaw_joints": [
+              0,
+              1,
+              3,
+              4
+            ],
+            "reason": "yaw does not meet the traveling phase and coherence criteria"
+          },
+          "scores": {
+            "frozen": {
+              "time_to_2m_s": 14.369918453759542,
+              "max_abs_lateral_first_2m_mm": 74.14549847787802,
+              "net_yaw_deg_per_m_steady": 1.1536051268137166,
+              "projected_speed_mae_mm_s": 29.42343429468957,
+              "reached_2m": true,
+              "failure": null
+            },
+            "control": {
+              "time_to_2m_s": 15.769590569833879,
+              "max_abs_lateral_first_2m_mm": 119.83684173393273,
+              "net_yaw_deg_per_m_steady": -1.192722784377287,
+              "projected_speed_mae_mm_s": 27.08095476530831,
+              "reached_2m": true,
+              "failure": null
+            },
+            "paired": {
+              "time_to_2m_s": 15.74361362432839,
+              "max_abs_lateral_first_2m_mm": 93.78124392184574,
+              "net_yaw_deg_per_m_steady": -0.5102559285572791,
+              "projected_speed_mae_mm_s": 23.888546993501265,
+              "reached_2m": true,
+              "failure": null
+            }
+          }
+        }
+      }
+    }
+  ],
+  "regressions": {
+    "frozen": {
+      "open_guards": 0,
+      "natural_pass": 12,
+      "natural_total": 12,
+      "speed_step": {
+        "guard": false,
+        "phases": [
+          {
+            "start_s": 0.0,
+            "valid_steps": 80,
+            "command_vx_mm_s": 100.0,
+            "command_wz_rad_s": 0.0,
+            "stop": false,
+            "mean_vx_mm_s": 108.20765260840923,
+            "vx_mae_mm_s": 19.608588702489293,
+            "vx_overshoot_mm_s": 13.908120655449256,
+            "mean_wz_rad_s": -0.008839669865225002,
+            "wz_bias_rad_s": -0.008839669865225002,
+            "wz_mae_rad_s": 0.04555613056943877,
+            "mean_abs_vy_mm_s": 8.80655756152292,
+            "mean_power_w": 13.855956577853789,
+            "mean_slip_mm_s": 36.06590897506259,
+            "peak_wall_n": 0.0,
+            "energy_per_forward_m_j": 128.04969190115293,
+            "wz_response_s": null,
+            "vx_response_s": 0.8,
+            "joint_response_s": null,
+            "extra_signed_turn_deg": -1.616816652548938,
+            "stop_path_mm": null,
+            "yaw_overshoot_rad_s": 0.09430712956391037,
+            "extra_absolute_turn_deg": 19.81281111585422
+          },
+          {
+            "start_s": 8.0,
+            "valid_steps": 200,
+            "command_vx_mm_s": 130.0,
+            "command_wz_rad_s": 0.0,
+            "stop": false,
+            "mean_vx_mm_s": 138.83835943610913,
+            "vx_mae_mm_s": 25.29991153969422,
+            "vx_overshoot_mm_s": 17.06913548790167,
+            "mean_wz_rad_s": 0.0008785881493147462,
+            "wz_bias_rad_s": 0.0008785881493147462,
+            "wz_mae_rad_s": 0.06553594530073462,
+            "mean_abs_vy_mm_s": 14.296603416459947,
+            "mean_power_w": 16.62706634248807,
+            "mean_slip_mm_s": 44.360465744767055,
+            "peak_wall_n": 0.0,
+            "energy_per_forward_m_j": 119.75844723330616,
+            "wz_response_s": null,
+            "vx_response_s": 0.7000000000000001,
+            "joint_response_s": null,
+            "extra_signed_turn_deg": -0.6686796459871462,
+            "stop_path_mm": null,
+            "yaw_overshoot_rad_s": 0.11186079907604565,
+            "extra_absolute_turn_deg": 76.59358704417629
+          },
+          {
+            "start_s": 28.0,
+            "valid_steps": 120,
+            "command_vx_mm_s": 100.0,
+            "command_wz_rad_s": 0.0,
+            "stop": false,
+            "mean_vx_mm_s": 105.20281890363104,
+            "vx_mae_mm_s": 19.255882516091486,
+            "vx_overshoot_mm_s": 12.229350709861261,
+            "mean_wz_rad_s": -0.0037173407239308584,
+            "wz_bias_rad_s": -0.0037173407239308584,
+            "wz_mae_rad_s": 0.04246148562812576,
+            "mean_abs_vy_mm_s": 11.613931697556849,
+            "mean_power_w": 14.05640917671675,
+            "mean_slip_mm_s": 37.56237651381634,
+            "peak_wall_n": 0.0,
+            "energy_per_forward_m_j": 133.61247657814994,
+            "wz_response_s": null,
+            "vx_response_s": 1.2000000000000002,
+            "joint_response_s": null,
+            "extra_signed_turn_deg": -2.9711667401898953,
+            "stop_path_mm": null,
+            "yaw_overshoot_rad_s": 0.07857134725299314,
+            "extra_absolute_turn_deg": 29.684330595445267
+          }
+        ],
+        "direct_130_guard": false
+      },
+      "pipe_standard": {
+        "passed": 7,
+        "total": 15,
+        "guards": 0
+      },
+      "pipe_offset_minus20": {
+        "passed": 3,
+        "total": 5,
+        "guards": 0
+      },
+      "pipe_offset_plus20": {
+        "passed": 3,
+        "total": 5,
+        "guards": 0
+      },
+      "pipe_standard_45s": {
+        "passed": 15,
+        "total": 15,
+        "guards": 0
+      }
+    },
+    "control": {
+      "open_guards": 0,
+      "natural_pass": 12,
+      "natural_total": 12,
+      "speed_step": {
+        "guard": false,
+        "phases": [
+          {
+            "start_s": 0.0,
+            "valid_steps": 80,
+            "command_vx_mm_s": 100.0,
+            "command_wz_rad_s": 0.0,
+            "stop": false,
+            "mean_vx_mm_s": 104.5212146585034,
+            "vx_mae_mm_s": 21.4069011470124,
+            "vx_overshoot_mm_s": 12.964057902757903,
+            "mean_wz_rad_s": -0.004157419425919119,
+            "wz_bias_rad_s": -0.004157419425919119,
+            "wz_mae_rad_s": 0.038978232150797994,
+            "mean_abs_vy_mm_s": 10.527251639156418,
+            "mean_power_w": 14.02295500041212,
+            "mean_slip_mm_s": 32.529292802766655,
+            "peak_wall_n": 0.0,
+            "energy_per_forward_m_j": 134.16372021917823,
+            "wz_response_s": null,
+            "vx_response_s": 0.8,
+            "joint_response_s": null,
+            "extra_signed_turn_deg": -0.619661899865111,
+            "stop_path_mm": null,
+            "yaw_overshoot_rad_s": 0.08817464561729445,
+            "extra_absolute_turn_deg": 18.359738864968136
+          },
+          {
+            "start_s": 8.0,
+            "valid_steps": 200,
+            "command_vx_mm_s": 130.0,
+            "command_wz_rad_s": 0.0,
+            "stop": false,
+            "mean_vx_mm_s": 125.17096426087693,
+            "vx_mae_mm_s": 26.106529849780113,
+            "vx_overshoot_mm_s": 10.638747055328533,
+            "mean_wz_rad_s": 0.0009449924951608157,
+            "wz_bias_rad_s": 0.0009449924951608157,
+            "wz_mae_rad_s": 0.0608673378071967,
+            "mean_abs_vy_mm_s": 11.76560559131365,
+            "mean_power_w": 15.540375060855386,
+            "mean_slip_mm_s": 39.47118035487533,
+            "peak_wall_n": 0.0,
+            "energy_per_forward_m_j": 124.15319441389524,
+            "wz_response_s": null,
+            "vx_response_s": 0.5,
+            "joint_response_s": null,
+            "extra_signed_turn_deg": 2.2685083989744155,
+            "stop_path_mm": null,
+            "yaw_overshoot_rad_s": 0.10404695790694886,
+            "extra_absolute_turn_deg": 73.62383136186199
+          },
+          {
+            "start_s": 28.0,
+            "valid_steps": 120,
+            "command_vx_mm_s": 100.0,
+            "command_wz_rad_s": 0.0,
+            "stop": false,
+            "mean_vx_mm_s": 104.61797910606693,
+            "vx_mae_mm_s": 21.163513207895267,
+            "vx_overshoot_mm_s": 12.890746156981109,
+            "mean_wz_rad_s": -0.00430238145333949,
+            "wz_bias_rad_s": -0.00430238145333949,
+            "wz_mae_rad_s": 0.03991467953692031,
+            "mean_abs_vy_mm_s": 10.882404367801538,
+            "mean_power_w": 14.082943078821083,
+            "mean_slip_mm_s": 33.19897018997197,
+            "peak_wall_n": 0.0,
+            "energy_per_forward_m_j": 134.61302922457614,
+            "wz_response_s": null,
+            "vx_response_s": 3.7,
+            "joint_response_s": null,
+            "extra_signed_turn_deg": -2.354128091219162,
+            "stop_path_mm": null,
+            "yaw_overshoot_rad_s": 0.08952453001688113,
+            "extra_absolute_turn_deg": 28.199225802143005
+          }
+        ],
+        "direct_130_guard": false
+      },
+      "pipe_standard": {
+        "passed": 8,
+        "total": 15,
+        "guards": 0
+      },
+      "pipe_offset_minus20": {
+        "passed": 3,
+        "total": 5,
+        "guards": 0
+      },
+      "pipe_offset_plus20": {
+        "passed": 4,
+        "total": 5,
+        "guards": 0
+      },
+      "pipe_standard_45s": {
+        "passed": 14,
+        "total": 15,
+        "guards": 0
+      }
+    },
+    "paired": {
+      "open_guards": 0,
+      "natural_pass": 12,
+      "natural_total": 12,
+      "speed_step": {
+        "guard": false,
+        "phases": [
+          {
+            "start_s": 0.0,
+            "valid_steps": 80,
+            "command_vx_mm_s": 100.0,
+            "command_wz_rad_s": 0.0,
+            "stop": false,
+            "mean_vx_mm_s": 103.39242902729332,
+            "vx_mae_mm_s": 21.79096799451491,
+            "vx_overshoot_mm_s": 12.59169851090411,
+            "mean_wz_rad_s": -0.009997614310267064,
+            "wz_bias_rad_s": -0.009997614310267064,
+            "wz_mae_rad_s": 0.05042984350097938,
+            "mean_abs_vy_mm_s": 11.364182119737489,
+            "mean_power_w": 13.1177703825523,
+            "mean_slip_mm_s": 33.15077748663827,
+            "peak_wall_n": 0.0,
+            "energy_per_forward_m_j": 126.87360676176297,
+            "wz_response_s": null,
+            "vx_response_s": 0.9,
+            "joint_response_s": null,
+            "extra_signed_turn_deg": -0.5040247321228295,
+            "stop_path_mm": null,
+            "yaw_overshoot_rad_s": 0.0918132811343629,
+            "extra_absolute_turn_deg": 20.956114004065217
+          },
+          {
+            "start_s": 8.0,
+            "valid_steps": 200,
+            "command_vx_mm_s": 130.0,
+            "command_wz_rad_s": 0.0,
+            "stop": false,
+            "mean_vx_mm_s": 125.08300890945792,
+            "vx_mae_mm_s": 22.171557481365824,
+            "vx_overshoot_mm_s": 8.627283195411865,
+            "mean_wz_rad_s": -0.004150689652915445,
+            "wz_bias_rad_s": -0.004150689652915445,
+            "wz_mae_rad_s": 0.08236029237073986,
+            "mean_abs_vy_mm_s": 13.083381268875538,
+            "mean_power_w": 15.707258409991747,
+            "mean_slip_mm_s": 38.97651295253089,
+            "peak_wall_n": 0.0,
+            "energy_per_forward_m_j": 125.57467674415747,
+            "wz_response_s": null,
+            "vx_response_s": 0.5,
+            "joint_response_s": null,
+            "extra_signed_turn_deg": -3.026685956542445,
+            "stop_path_mm": null,
+            "yaw_overshoot_rad_s": 0.11429000528844552,
+            "extra_absolute_turn_deg": 93.71204538097342
+          },
+          {
+            "start_s": 28.0,
+            "valid_steps": 120,
+            "command_vx_mm_s": 100.0,
+            "command_wz_rad_s": 0.0,
+            "stop": false,
+            "mean_vx_mm_s": 105.8968068909473,
+            "vx_mae_mm_s": 21.97425359653804,
+            "vx_overshoot_mm_s": 13.935530243742662,
+            "mean_wz_rad_s": -0.0012015977444133686,
+            "wz_bias_rad_s": -0.0012015977444133686,
+            "wz_mae_rad_s": 0.0584456079838831,
+            "mean_abs_vy_mm_s": 10.145397469565106,
+            "mean_power_w": 13.96124091867651,
+            "mean_slip_mm_s": 36.61292165677145,
+            "peak_wall_n": 0.0,
+            "energy_per_forward_m_j": 131.83816706630085,
+            "wz_response_s": null,
+            "vx_response_s": 9.9,
+            "joint_response_s": null,
+            "extra_signed_turn_deg": -3.342161099583287,
+            "stop_path_mm": null,
+            "yaw_overshoot_rad_s": 0.08943997577557615,
+            "extra_absolute_turn_deg": 37.48794472590813
+          }
+        ],
+        "direct_130_guard": false
+      },
+      "pipe_standard": {
+        "passed": 8,
+        "total": 15,
+        "guards": 0
+      },
+      "pipe_offset_minus20": {
+        "passed": 4,
+        "total": 5,
+        "guards": 0
+      },
+      "pipe_offset_plus20": {
+        "passed": 3,
+        "total": 5,
+        "guards": 0
+      },
+      "pipe_standard_45s": {
+        "passed": 15,
+        "total": 15,
+        "guards": 0
+      }
+    }
+  }
+}
