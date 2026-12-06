@@ -1,0 +1,23 @@
+{
+  "frozen_rollout": 1200,
+  "solver": "fused_cuda",
+  "setup": "256 forced-open lanes, half start at 70 mm/s and half at 100 mm/s; later commands are sampled normally",
+  "coverage": {
+    "original": {
+      "net_yaw_full_steps": 6781,
+      "v70_full_steps": 1328,
+      "eligible_boundaries": 0,
+      "selected_boundaries": 0,
+      "replaced_turn_draws": 0,
+      "completed_12s": 0
+    },
+    "paired": {
+      "net_yaw_full_steps": 8926,
+      "v70_full_steps": 4643,
+      "eligible_boundaries": 118,
+      "selected_boundaries": 60,
+      "replaced_turn_draws": 33,
+      "completed_12s": 60
+    }
+  }
+}

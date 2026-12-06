@@ -1,6 +1,6 @@
 # 六节机器人训练归档 · 2026-12-07
 
-此目录保存六节仿真训练的配置、巡检、独立验收和可直接查看的对照视频。权重在同仓库的 `six-training-20261207` Release，按 `checkpoint-manifest.json` 验证 SHA-256。
+此目录保存六节仿真训练的配置、巡检、独立验收和对照视频。权重、原始评测轨迹及运行 CAD 位于 [six-training-20261207 Release](https://github.com/wunaishijunzhijun/serpworm-rl/releases/tag/six-training-20261207)。权重包内有分文件 SHA-256，Release 附件的校验值见 [release-assets.json](release-assets.json)。
 
 - [A700 → A1200 净偏航验收](A700-net-yaw-A1200/evaluation/A1200-净偏航验收.md)
 - [70、100、130 档逐场指标](A700-net-yaw-A1200/evaluation/matched-directions.csv)

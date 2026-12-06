@@ -1,0 +1,38 @@
+[
+  {
+    "file": "A2200-training-resume-A1202.zip",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/A2200-training-resume-A1202.zip",
+    "sha256": "8913014bdf9e2bccc677f2476980fb90a98b9850e8f7bc56716d779d0b0426c5",
+    "bytes": 9720524
+  },
+  {
+    "file": "evaluation-native.tar.gz",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/evaluation-native.tar.gz",
+    "sha256": "20b540ea595cb6f4d372edc42868d23d615b52fc3b1e80a566a84717ad42c9f2",
+    "bytes": 884115574
+  },
+  {
+    "file": "independent-holdout.tar.gz",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/independent-holdout.tar.gz",
+    "sha256": "26eb6d57dadadc4e4dba6ef4071478b29d9565cd046440fa52d9154fd14dbefb",
+    "bytes": 13524917
+  },
+  {
+    "file": "net-yaw-intermediate-checkpoints.zip",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/net-yaw-intermediate-checkpoints.zip",
+    "sha256": "b42f2c119f8842c1e1ed3d6b9124b1dbe0b8c2de0ee4279c2d4937f7790c877f",
+    "bytes": 67953702
+  },
+  {
+    "file": "six-segment-checkpoints.zip",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/six-segment-checkpoints.zip",
+    "sha256": "7e14aacdb1c326d739c5c0e16f30f72e8d77b3dd11e2664bd4bb279faedae529",
+    "bytes": 77810642
+  },
+  {
+    "file": "worm_robot_local.urdf",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/worm_robot_local.urdf",
+    "sha256": "9b4438b73013b114a323a699216fa3777e4db02a198ca73c96f1b42eeddf9d3b",
+    "bytes": 50194
+  }
+]

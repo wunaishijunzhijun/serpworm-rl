@@ -1,0 +1,7 @@
+2026-12-07T03:30:50+08:00
+    PID    PPID     ELAPSED STAT
+1172846    1435       04:04 Sl
+1172894 1172846       03:08 Rl
+[r1201|S3|FlexWM] rew=+0.3554 sps=3070 kl=0.0074 std=0.29 est(v=10.9mm/s,w=0.02,d=0.08) wm(cdp=0.042,v0.1=10.6,v0.5=10.8,v1.0=10.5) moe(H=0.77,g=0.07) g=27 sz=13mm | open:87 str:87(0.1N) b90:87(0.1N) scv:87(0.1N) L90:86(0.0N) U180:87(0.1N) tap:85(0.0N) Z2L:86(0.0N) W3:86(0.1N) grv:71 grs:72 soil:66
+[r1202|S3|FlexWM] rew=+0.3364 sps=3079 kl=0.0051 std=0.29 est(v=12.9mm/s,w=0.09,d=0.08) wm(cdp=0.055,v0.1=11.8,v0.5=13.3,v1.0=14.8) moe(H=0.79,g=0.07) g=0 sz=12mm | open:95 str:82(0.1N) b90:81(0.7N) scv:81(0.7N) L90:60(2.7N) U180:80(0.6N) tap:82(0.1N) Z2L:54(3.7N) W3:80(0.7N) grv:75 grs:77 soil:71
+{"rollout": 1202, "samples": 236322816, "added_steps": 393216, "sps": 3078.6, "solve": "fused_cuda", "lr": 6e-05, "entropy": 0.00048, "phase_counts": {"eligible": 24, "selected": 16, "replaced_turn_draws": 11, "second_half_steps": 576, "completed_12s": 0}}

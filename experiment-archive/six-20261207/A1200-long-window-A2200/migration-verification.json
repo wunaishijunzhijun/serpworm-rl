@@ -1,0 +1,11 @@
+{
+  "file": "serpworm-six-v91-open-yaw-results\\seed7\\A1200-long-window-A2200\\resume-dec07.pt",
+  "sha256": "06b4ac8461cef8ce87153ed51494c2dc7bb5a760e5b37a2120ec1db8d5aadfcd",
+  "size_bytes": 10564417,
+  "rollout": 1202,
+  "samples": 236322816,
+  "added_steps": 393216,
+  "source_checkpoint": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1200-long-window-A2200/dec07-migration-snapshot.pt",
+  "ppo_state_count": 36,
+  "wm_state_count": 62
+}
