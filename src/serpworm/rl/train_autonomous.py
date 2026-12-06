@@ -403,6 +403,7 @@ def train_autonomous(
         if friction_audit is not None:
             friction_audit.clear_counts()
         net_yaw_steps = torch.zeros((), device=device, dtype=torch.long)
+        pair_counts = torch.zeros(4,device=device,dtype=torch.long) if env.straight_pair_rng is not None else None
         # Telemetry buckets:
         #   v6: 4 buckets (open, pipe, post_pipe, soil)
         #   v7 curved_pipes: 6 buckets (open, straight, bend90, scurve, L_duct, soil)
@@ -440,6 +441,12 @@ def train_autonomous(
                     act, latent, _lp, val = fast_model.sample(obs, priv)
                     det_act = None
                 nobs, npriv, nest, rew, term, trunc, tobs, tpriv, info = env.step(act)
+                if pair_counts is not None:
+                    decisions = info.get('straight_pair_decisions')
+                    if decisions is not None:
+                        pair_counts[:2].add_(torch.stack(decisions))
+                    pair_counts[2:].add_(torch.stack(((info['straight_pair_applied'] & ~term).sum(),
+                                                       info['straight_pair_finished'].sum())))
                 if friction_audit is not None:
                     friction_audit.observe(info, term | trunc)
                     if 'net_yaw' in info:
@@ -956,6 +963,9 @@ def train_autonomous(
             rec['net_yaw_scored_steps'] = int(net_yaw_steps.item())
             rec['lr_before_update'] = lr_before_update
             rec['wm_lr_actual'] = float(wm_optimizer.param_groups[0]['lr']) if wm_optimizer is not None else None
+        if pair_counts is not None:
+            rec['straight_pairs'] = dict(zip(('eligible','selected','second_half_steps','completed_12s'),
+                                             pair_counts.tolist()))
         history_log.append(rec)
 
         pipe_keys = {'pipe', 'straight', 'bend90', 'scurve', 'L_duct', 'str', 'b90', 'scv', 'L90', 'U180', 'tap', 'Z2L', 'W3'}
@@ -1052,6 +1062,7 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
     p.add_argument('--net-yaw-window-s', type=float, default=0.)
     p.add_argument('--net-yaw-scale-rad-s', type=float, default=.07)
     p.add_argument('--audit-net-yaw-friction', action='store_true')
+    p.add_argument('--open-straight-pair-fraction', type=float, default=0.)
     p.add_argument('--straight-cross-track-weight', type=float, default=0.0, help='Reward cost per second for 50 mm cross-track error on straight open-terrain commands')
     p.add_argument('--straight-heading-weight', type=float, default=0.0, help='Reward cost per second for 10 degrees of heading error on straight open-terrain commands')
     p.add_argument('--curved-probs', type=str, default=None, help='Comma-separated 6 regime probabilities for --curved-pipes')
@@ -1136,6 +1147,7 @@ def build_train_config_from_cli(argv=None) -> tuple[AutonomousTrainConfig, argpa
         wz_max_rad_s=float(args.wz_max_rad_s),
         open_mid_turn_fraction=args.open_mid_turn_fraction,
         open_fast_straight_fraction=args.open_fast_straight_fraction,
+        open_straight_pair_fraction=args.open_straight_pair_fraction,
         delta_step_scale=float(delta_step_default if args.delta_step_scale is None else args.delta_step_scale),
         stage=int(args.start_stage),
         n_segments=n_segments,
