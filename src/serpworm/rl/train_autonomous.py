@@ -403,7 +403,7 @@ def train_autonomous(
         if friction_audit is not None:
             friction_audit.clear_counts()
         net_yaw_steps = torch.zeros((), device=device, dtype=torch.long)
-        pair_counts = torch.zeros(4,device=device,dtype=torch.long) if env.straight_pair_rng is not None else None
+        pair_counts = torch.zeros(5,device=device,dtype=torch.long) if env.straight_pair_rng is not None else None
         # Telemetry buckets:
         #   v6: 4 buckets (open, pipe, post_pipe, soil)
         #   v7 curved_pipes: 6 buckets (open, straight, bend90, scurve, L_duct, soil)
@@ -444,8 +444,8 @@ def train_autonomous(
                 if pair_counts is not None:
                     decisions = info.get('straight_pair_decisions')
                     if decisions is not None:
-                        pair_counts[:2].add_(torch.stack(decisions))
-                    pair_counts[2:].add_(torch.stack(((info['straight_pair_applied'] & ~term).sum(),
+                        pair_counts[:3].add_(torch.stack(decisions))
+                    pair_counts[3:].add_(torch.stack(((info['straight_pair_applied'] & ~term).sum(),
                                                        info['straight_pair_finished'].sum())))
                 if friction_audit is not None:
                     friction_audit.observe(info, term | trunc)
@@ -964,7 +964,7 @@ def train_autonomous(
             rec['lr_before_update'] = lr_before_update
             rec['wm_lr_actual'] = float(wm_optimizer.param_groups[0]['lr']) if wm_optimizer is not None else None
         if pair_counts is not None:
-            rec['straight_pairs'] = dict(zip(('eligible','selected','second_half_steps','completed_12s'),
+            rec['straight_pairs'] = dict(zip(('eligible','selected','replaced_turn_draws','second_half_steps','completed_12s'),
                                              pair_counts.tolist()))
         history_log.append(rec)
 

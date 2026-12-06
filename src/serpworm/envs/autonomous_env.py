@@ -1650,13 +1650,14 @@ class AutonomousPhaseEnv:
                 eligible = (switch & self.step_count.remainder(2*self.command_switch_steps).eq(self.command_switch_steps)
                             & (self.regime_id == 0) & (terrain_applied == 0) & ~in_or_pre
                             & ~self.fast_straight_episode
-                            & (first[:,0] > 0.) & (first[:,1] == 0.) & (first[:,2] == 0.)
-                            & (second[:,0] > 0.) & (second[:,1] == 0.) & (second[:,2] == 0.))
+                            & (first[:,0] >= .065) & (first[:,0] < .075)
+                            & (first[:,1] == 0.) & (first[:,2] == 0.)
+                            & (second[:,0] > 0.) & (second[:,2] == 0.))
                 mark = torch.rand(self.n,device=self.device,dtype=self.dtype,generator=self.straight_pair_rng)
                 take = eligible & (mark < self.task.open_straight_pair_fraction)
                 self.straight_pair_active.copy_(torch.where(switch,take,self.straight_pair_active))
-                new_c = torch.stack((torch.where(take,first[:,0],second[:,0]),second[:,1],second[:,2]),dim=-1)
-                pair_counts = (eligible.sum(),take.sum())
+                pair_counts = (eligible.sum(),take.sum(),(take & (second[:,1] != 0.)).sum())
+                new_c = torch.where(take[:,None],first,second)
             self.cmd.copy_(torch.where(switch[:, None], new_c, self.cmd))
             # Natural-terrain regime randomly transitions among hard / carpet / soft_soil / gravel / grass mid-episode!
             sw_terr = switch & self._is_soil_regime()

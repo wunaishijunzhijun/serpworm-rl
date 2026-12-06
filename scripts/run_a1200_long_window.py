@@ -34,7 +34,7 @@ def frozen_coverage(ckpt, cfg, fraction):
     assert env.c.plate_solver=='fused_cuda'
     env.set_stage(3,dr_scale=1.)
     model = build_autonomous_model_from_ckpt(ckpt,'cuda').eval()
-    counts = torch.zeros(5,device='cuda',dtype=torch.long)
+    counts = torch.zeros(6,device='cuda',dtype=torch.long)
     with torch.inference_mode():
         for _ in range(135):
             _,_,_,reward,_,_,_,_,info = env.step(model.action(env.history))
@@ -44,9 +44,9 @@ def frozen_coverage(ckpt, cfg, fraction):
             counts[:2].add_(torch.stack((full.sum(),(full & (speed>=.065) & (speed<.075)).sum())))
             if 'straight_pair_applied' in info:
                 if 'straight_pair_decisions' in info:
-                    counts[2:4].add_(torch.stack(info['straight_pair_decisions']))
-                counts[4].add_(info['straight_pair_finished'].sum())
-    return dict(zip(('net_yaw_full_steps','v70_full_steps','eligible_boundaries','selected_boundaries',
+                    counts[2:5].add_(torch.stack(info['straight_pair_decisions']))
+                counts[5].add_(info['straight_pair_finished'].sum())
+    return dict(zip(('net_yaw_full_steps','v70_full_steps','eligible_boundaries','selected_boundaries','replaced_turn_draws',
                      'completed_12s'),counts.tolist()))
 
 
@@ -73,6 +73,7 @@ def audit(folder, begin, checkpoint_cache):
                 samples_since_A1200=last['samples']-START*STEPS,
                 net_yaw_full_steps=sum(r['net_yaw_scored_steps'] for r in rows),
                 paired_segments=sum(r['straight_pairs']['completed_12s'] for r in rows),
+                replaced_turn_draws=sum(r['straight_pairs']['replaced_turn_draws'] for r in rows),
                 guard_terminations=sum(r['guards'] for r in rows),counts_by_mu=totals,
                 checkpoints=list(checkpoint_cache.values()))
 
@@ -100,7 +101,7 @@ def main():
         if not smoke.is_file():
             results={name:frozen_coverage(anchor,cfg,rate) for name,rate in (('original',0.),('paired',FRACTION))}
             assert results['paired']['selected_boundaries']>0 and results['paired']['completed_12s']>0,results
-            assert results['paired']['net_yaw_full_steps']>results['original']['net_yaw_full_steps'],results
+            assert results['paired']['v70_full_steps']>results['original']['v70_full_steps'],results
             baseline.write(smoke,dict(frozen_rollout=START,solver='fused_cuda',coverage=results))
         begin=START
         resume=args.anchor
