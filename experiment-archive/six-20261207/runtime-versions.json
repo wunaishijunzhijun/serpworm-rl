@@ -1,0 +1,15 @@
+{
+  "python": "3.12.3",
+  "pytorch": "2.8.0+cu129",
+  "torch_cuda": "12.9",
+  "numpy": "2.5.5",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "compute_capability": [
+    12,
+    0
+  ],
+  "packages": {
+    "ninja": "1.13.2",
+    "packaging": "26.4"
+  }
+}

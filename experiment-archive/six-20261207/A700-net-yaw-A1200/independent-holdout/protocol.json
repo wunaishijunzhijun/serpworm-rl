@@ -1,0 +1,39 @@
+{
+  "hard_floor_starting_cases": [
+    {
+      "label": "held_low_friction",
+      "seed": 62139,
+      "friction_multiplier": 0.7352941176470588,
+      "settle_cmd_s": 0
+    },
+    {
+      "label": "nominal",
+      "seed": 71363,
+      "friction_multiplier": 1.088235294117647,
+      "settle_cmd_s": 0
+    },
+    {
+      "label": "held_high_friction",
+      "seed": 85349,
+      "friction_multiplier": 1.2794117647058822,
+      "settle_cmd_s": 0
+    }
+  ],
+  "straight_speed_mm_s": [
+    70,
+    100,
+    130
+  ],
+  "snake": {
+    "prefix_speed_mm_s": [
+      70,
+      100,
+      130
+    ],
+    "fork_times_s": [
+      11.4,
+      12.6
+    ],
+    "minimum_cycles_for_estimate": 3
+  }
+}
