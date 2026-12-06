@@ -218,6 +218,8 @@ def train_autonomous(
     trunc_buf = torch.empty((H, N), device=device, dtype=torch.bool)
 
     guard_names = ('joint_limit', 'tilt', 'height', 'wheel_clearance', 'nonfinite')
+    if env.steel_self_collision is not None:
+        guard_names += ('steel_self_collision',)
     sym_perm, sym_sign = autonomous_action_mirror(env.n_segments, device)
     est_sym_sign = torch.tensor([1.0, -1.0, -1.0, 1.0, -1.0, 1.0, 1.0], device=device, dtype=torch.float32)
     logstd_ceil = max(math.log(0.48), math.log(max(cfg.initial_std, 0.05)))

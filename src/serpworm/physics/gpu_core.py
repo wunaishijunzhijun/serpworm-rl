@@ -634,10 +634,14 @@ class GPUCore:
         f[:,1:self.P:2,:3]+=push;f[:,:self.P:2,:3]-=push;f[:,:self.P:2,3:]-=cross(sep,push)
         if self.count>1:
             a=slice(1,self.P-1,2);b=slice(2,self.P,2)
-            arm=rotate(q[:,a],self.connector_arm.expand(self.batch,self.count-1,-1))
+            # The CAD revolute joint is at the URDF child (the tailward front
+            # plate, a). Its offset is expressed in the parent (headward rear
+            # plate, b) frame. Keep the legacy five-segment attachment intact.
+            owner = a if self.mechanical is None else b
+            arm=rotate(q[:,owner],self.connector_arm.expand(self.batch,self.count-1,-1))
             sep=x[:,b,:3]-x[:,a,:3];err=sep-arm
-            relv=v[:,b,:3]-v[:,a,:3]-cross(v[:,a,3:],sep);force=-10000*err-10*relv
-            f[:,b,:3]+=force;f[:,a,:3]-=force;f[:,a,3:]-=cross(sep,force)
+            relv=v[:,b,:3]-v[:,a,:3]-cross(v[:,owner,3:],sep);force=-10000*err-10*relv
+            f[:,b,:3]+=force;f[:,a,:3]-=force;f[:,owner,3:]-=cross(sep,force)
             relative=R[:,a].transpose(-1,-2)@R[:,b];yaw=torch.atan2(relative[...,1,0],relative[...,0,0]);axis=R[:,a,:,2]
             omega=v[:,b,3:]-v[:,a,3:];rate=(omega*axis).sum(-1,keepdim=True)
             kp=self.yaw_kp[:,None,None];kd=self.yaw_kd[:,None,None];tlim=self.yaw_torque_limit[:,None,None];slim=self.yaw_speed_limit[:,None,None]
