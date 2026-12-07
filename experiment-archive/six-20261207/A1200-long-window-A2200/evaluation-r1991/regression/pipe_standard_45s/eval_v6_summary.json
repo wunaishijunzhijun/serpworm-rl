@@ -1,0 +1,1827 @@
+{
+  "checkpoint": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1200-long-window-A2200/manual-stop-dec07/resume.pt",
+  "include_q_err": true,
+  "frame_size": 77,
+  "action_size": 17,
+  "segments": 6,
+  "rollout": 1991,
+  "seconds": 45.0,
+  "policy_dt_s": 0.1,
+  "physics_dt_s": 0.001,
+  "elements_per_strip": 16,
+  "settle_ticks": 120,
+  "seed": 907,
+  "device": "cuda",
+  "plate_solver": "fused_cuda",
+  "pipe_lateral_offset_mm": null,
+  "cumulative_samples": 391446528,
+  "noise": false,
+  "action_group": "all",
+  "exit_definition": "All plate centers pass both apertures forward, all model nodes reach 5 mm past the outlet, and no guard fails.",
+  "results": [
+    {
+      "track": "straight_tight_218",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 4460.06,
+      "heading_turn_deg": -0.77,
+      "mean_vx_mm_s": 99.7049,
+      "mean_wz_rad_s": 0.0006,
+      "vx_mae_mm_s": 25.182,
+      "mean_yaw_rms_deg": 6.6718,
+      "mean_ten_act": 0.4851,
+      "mean_slip_mm_s": 33.1204,
+      "mean_ratchet_lock_fraction": 0.1725,
+      "min_clr_mm": 14.13,
+      "min_strip_z_mm": 22.69,
+      "est_vx_mae_mm_s": 15.61,
+      "est_wall_mae": 0.056,
+      "est_drag_mae": 0.027,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          19.850000381469727,
+          16.530000686645508,
+          19.440000534057617,
+          37.13999938964844,
+          17.989999771118164
+        ],
+        "length_peak_to_peak_mm": [
+          0.6899999976158142,
+          8.819999694824219,
+          31.729999542236328,
+          34.29999923706055,
+          31.75,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 27.8,
+      "final_tail_outlet_distance_mm": 1738.16,
+      "final_min_node_outlet_distance_mm": 1731.82,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 97.9977,
+      "in_pipe_arc_speed_mm_s": 98.5188,
+      "in_pipe_yaw_deg": 6.6502,
+      "in_pipe_ten_act": 0.4839,
+      "in_pipe_wall_n": 0.3567,
+      "in_pipe_peak_wall_n": 7.826,
+      "in_pipe_strip_wall_n": 0.3316,
+      "in_pipe_slip_mm_s": 33.8511,
+      "in_pipe_ratchet_lock_fraction": 0.1773,
+      "post_pipe_vx_mm_s": 100.1104,
+      "post_pipe_yaw_deg": 6.6829,
+      "post_pipe_wz_rad_s": 0.0007,
+      "post_pipe_seconds": 17.3,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 261,
+          "yaw_peak_to_peak_deg": [
+            19.780000686645508,
+            15.390000343322754,
+            18.420000076293945,
+            37.060001373291016,
+            17.209999084472656
+          ],
+          "length_peak_to_peak_mm": [
+            0.6600000262260437,
+            8.529999732971191,
+            28.139999389648438,
+            32.97999954223633,
+            30.520000457763672,
+            4.460000038146973
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 173,
+          "yaw_peak_to_peak_deg": [
+            18.969999313354492,
+            15.260000228881836,
+            18.09000015258789,
+            36.18000030517578,
+            14.109999656677246
+          ],
+          "length_peak_to_peak_mm": [
+            0.5600000023841858,
+            8.800000190734863,
+            27.959999084472656,
+            33.220001220703125,
+            30.3700008392334,
+            4.0
+          ]
+        }
+      },
+      "head_arc_s_mm": 4239.8,
+      "pipe_total_mm": 1500.0,
+      "head_arc_pct": 282.7
+    },
+    {
+      "track": "straight_wide_296",
+      "command_vx_mm_s": 111.85714285714286,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 5007.25,
+      "heading_turn_deg": -2.071,
+      "mean_vx_mm_s": 110.8217,
+      "mean_wz_rad_s": -0.0008,
+      "vx_mae_mm_s": 25.099,
+      "mean_yaw_rms_deg": 6.8509,
+      "mean_ten_act": 0.5167,
+      "mean_slip_mm_s": 35.568,
+      "mean_ratchet_lock_fraction": 0.1652,
+      "min_clr_mm": 14.13,
+      "min_strip_z_mm": 22.74,
+      "est_vx_mae_mm_s": 15.58,
+      "est_wall_mae": 0.025,
+      "est_drag_mae": 0.057,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          23.540000915527344,
+          21.579999923706055,
+          19.770000457763672,
+          34.150001525878906,
+          18.56999969482422
+        ],
+        "length_peak_to_peak_mm": [
+          1.399999976158142,
+          17.139999389648438,
+          32.689998626708984,
+          35.31999969482422,
+          32.560001373291016,
+          34.91999816894531
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 25.3,
+      "final_tail_outlet_distance_mm": 2204.42,
+      "final_min_node_outlet_distance_mm": 2200.63,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 3.8537,
+      "in_pipe_vx_mm_s": 110.5318,
+      "in_pipe_arc_speed_mm_s": 110.6059,
+      "in_pipe_yaw_deg": 6.85,
+      "in_pipe_ten_act": 0.518,
+      "in_pipe_wall_n": 0.0927,
+      "in_pipe_peak_wall_n": 4.062,
+      "in_pipe_strip_wall_n": 0.0927,
+      "in_pipe_slip_mm_s": 35.0744,
+      "in_pipe_ratchet_lock_fraction": 0.1668,
+      "post_pipe_vx_mm_s": 111.2718,
+      "post_pipe_yaw_deg": 6.8548,
+      "post_pipe_wz_rad_s": -0.0006,
+      "post_pipe_seconds": 19.8,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 14,
+          "yaw_peak_to_peak_deg": [
+            13.880000114440918,
+            12.420000076293945,
+            13.829999923706055,
+            15.779999732971191,
+            12.329999923706055
+          ],
+          "length_peak_to_peak_mm": [
+            1.2999999523162842,
+            16.989999771118164,
+            32.689998626708984,
+            35.31999969482422,
+            30.420000076293945,
+            34.91999816894531
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 236,
+          "yaw_peak_to_peak_deg": [
+            23.540000915527344,
+            21.579999923706055,
+            19.770000457763672,
+            34.150001525878906,
+            18.56999969482422
+          ],
+          "length_peak_to_peak_mm": [
+            0.8100000023841858,
+            12.65999984741211,
+            30.979999542236328,
+            33.209999084472656,
+            32.40999984741211,
+            4.21999979019165
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 198,
+          "yaw_peak_to_peak_deg": [
+            22.469999313354492,
+            16.889999389648438,
+            18.59000015258789,
+            33.36000061035156,
+            17.739999771118164
+          ],
+          "length_peak_to_peak_mm": [
+            0.7300000190734863,
+            12.600000381469727,
+            30.93000030517578,
+            33.11000061035156,
+            31.850000381469727,
+            4.110000133514404
+          ]
+        }
+      },
+      "head_arc_s_mm": 4762.0,
+      "pipe_total_mm": 1600.0,
+      "head_arc_pct": 297.6
+    },
+    {
+      "track": "bend90_long_L",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 1650.92,
+      "heading_turn_deg": -88.758,
+      "mean_vx_mm_s": 97.0604,
+      "mean_wz_rad_s": -0.0386,
+      "vx_mae_mm_s": 28.595,
+      "mean_yaw_rms_deg": 8.605,
+      "mean_ten_act": 0.482,
+      "mean_slip_mm_s": 34.4829,
+      "mean_ratchet_lock_fraction": 0.1756,
+      "min_clr_mm": 12.91,
+      "min_strip_z_mm": 22.65,
+      "est_vx_mae_mm_s": 7.91,
+      "est_wall_mae": 0.081,
+      "est_drag_mae": 0.037,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          39.97999954223633,
+          29.190000534057617,
+          28.760000228881836,
+          46.27000045776367,
+          34.93000030517578
+        ],
+        "length_peak_to_peak_mm": [
+          1.409999966621399,
+          9.699999809265137,
+          33.91999816894531,
+          34.29999923706055,
+          33.310001373291016,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 35.9,
+      "final_tail_outlet_distance_mm": 908.46,
+      "final_min_node_outlet_distance_mm": 899.07,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 96.1267,
+      "in_pipe_arc_speed_mm_s": 98.6737,
+      "in_pipe_yaw_deg": 8.6727,
+      "in_pipe_ten_act": 0.4826,
+      "in_pipe_wall_n": 0.633,
+      "in_pipe_peak_wall_n": 16.704,
+      "in_pipe_strip_wall_n": 0.4743,
+      "in_pipe_slip_mm_s": 35.0127,
+      "in_pipe_ratchet_lock_fraction": 0.1838,
+      "post_pipe_vx_mm_s": 99.5403,
+      "post_pipe_yaw_deg": 6.6945,
+      "post_pipe_wz_rad_s": 0.0045,
+      "post_pipe_seconds": 9.2,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 343,
+          "yaw_peak_to_peak_deg": [
+            39.97999954223633,
+            29.190000534057617,
+            28.079999923706055,
+            46.27000045776367,
+            33.95000076293945
+          ],
+          "length_peak_to_peak_mm": [
+            1.409999966621399,
+            9.699999809265137,
+            31.200000762939453,
+            33.66999816894531,
+            32.0,
+            5.420000076293945
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 92,
+          "yaw_peak_to_peak_deg": [
+            18.34000015258789,
+            14.289999961853027,
+            18.399999618530273,
+            36.4900016784668,
+            14.140000343322754
+          ],
+          "length_peak_to_peak_mm": [
+            0.5299999713897705,
+            8.180000305175781,
+            27.3700008392334,
+            32.68000030517578,
+            30.43000030517578,
+            3.880000114440918
+          ]
+        }
+      },
+      "head_arc_s_mm": 4222.6,
+      "pipe_total_mm": 2329.6,
+      "head_arc_pct": 181.3
+    },
+    {
+      "track": "bend90_long_R",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 1652.3,
+      "heading_turn_deg": 89.016,
+      "mean_vx_mm_s": 97.8803,
+      "mean_wz_rad_s": 0.0398,
+      "vx_mae_mm_s": 28.261,
+      "mean_yaw_rms_deg": 8.5391,
+      "mean_ten_act": 0.4863,
+      "mean_slip_mm_s": 34.8254,
+      "mean_ratchet_lock_fraction": 0.1768,
+      "min_clr_mm": 10.22,
+      "min_strip_z_mm": 22.65,
+      "est_vx_mae_mm_s": 8.37,
+      "est_wall_mae": 0.079,
+      "est_drag_mae": 0.038,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          42.5099983215332,
+          31.530000686645508,
+          33.529998779296875,
+          47.619998931884766,
+          34.650001525878906
+        ],
+        "length_peak_to_peak_mm": [
+          1.590000033378601,
+          9.850000381469727,
+          34.880001068115234,
+          34.63999938964844,
+          33.380001068115234,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 35.9,
+      "final_tail_outlet_distance_mm": 940.18,
+      "final_min_node_outlet_distance_mm": 933.48,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 96.888,
+      "in_pipe_arc_speed_mm_s": 99.6611,
+      "in_pipe_yaw_deg": 8.88,
+      "in_pipe_ten_act": 0.4864,
+      "in_pipe_wall_n": 0.6363,
+      "in_pipe_peak_wall_n": 15.764,
+      "in_pipe_strip_wall_n": 0.4345,
+      "in_pipe_slip_mm_s": 36.0703,
+      "in_pipe_ratchet_lock_fraction": 0.1852,
+      "post_pipe_vx_mm_s": 101.057,
+      "post_pipe_yaw_deg": 6.6795,
+      "post_pipe_wz_rad_s": 0.0033,
+      "post_pipe_seconds": 9.2,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 342,
+          "yaw_peak_to_peak_deg": [
+            42.5099983215332,
+            30.719999313354492,
+            33.529998779296875,
+            47.619998931884766,
+            34.650001525878906
+          ],
+          "length_peak_to_peak_mm": [
+            1.590000033378601,
+            9.850000381469727,
+            32.619998931884766,
+            34.36000061035156,
+            32.13999938964844,
+            5.460000038146973
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 92,
+          "yaw_peak_to_peak_deg": [
+            19.06999969482422,
+            14.4399995803833,
+            17.940000534057617,
+            35.18000030517578,
+            14.020000457763672
+          ],
+          "length_peak_to_peak_mm": [
+            0.6100000143051147,
+            8.199999809265137,
+            28.520000457763672,
+            32.86000061035156,
+            30.81999969482422,
+            3.7300000190734863
+          ]
+        }
+      },
+      "head_arc_s_mm": 4281.0,
+      "pipe_total_mm": 2329.6,
+      "head_arc_pct": 183.8
+    },
+    {
+      "track": "scurve_long_L",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 4240.93,
+      "heading_turn_deg": -0.643,
+      "mean_vx_mm_s": 97.9575,
+      "mean_wz_rad_s": 0.0089,
+      "vx_mae_mm_s": 28.731,
+      "mean_yaw_rms_deg": 9.0892,
+      "mean_ten_act": 0.4847,
+      "mean_slip_mm_s": 35.3168,
+      "mean_ratchet_lock_fraction": 0.183,
+      "min_clr_mm": 11.68,
+      "min_strip_z_mm": 22.68,
+      "est_vx_mae_mm_s": 7.72,
+      "est_wall_mae": 0.099,
+      "est_drag_mae": 0.043,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          48.810001373291016,
+          43.119998931884766,
+          36.060001373291016,
+          56.529998779296875,
+          50.9900016784668
+        ],
+        "length_peak_to_peak_mm": [
+          1.940000057220459,
+          11.319999694824219,
+          34.66999816894531,
+          34.849998474121094,
+          33.349998474121094,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 38.8,
+      "final_tail_outlet_distance_mm": 662.95,
+      "final_min_node_outlet_distance_mm": 655.83,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 97.0564,
+      "in_pipe_arc_speed_mm_s": 99.7323,
+      "in_pipe_yaw_deg": 9.0124,
+      "in_pipe_ten_act": 0.4852,
+      "in_pipe_wall_n": 0.8058,
+      "in_pipe_peak_wall_n": 17.428,
+      "in_pipe_strip_wall_n": 0.4971,
+      "in_pipe_slip_mm_s": 36.2107,
+      "in_pipe_ratchet_lock_fraction": 0.1893,
+      "post_pipe_vx_mm_s": 101.5956,
+      "post_pipe_yaw_deg": 6.7101,
+      "post_pipe_wz_rad_s": -0.0045,
+      "post_pipe_seconds": 6.3,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 371,
+          "yaw_peak_to_peak_deg": [
+            48.810001373291016,
+            43.119998931884766,
+            36.060001373291016,
+            56.529998779296875,
+            50.9900016784668
+          ],
+          "length_peak_to_peak_mm": [
+            1.940000057220459,
+            11.319999694824219,
+            32.599998474121094,
+            34.849998474121094,
+            32.31999969482422,
+            5.449999809265137
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 63,
+          "yaw_peak_to_peak_deg": [
+            19.059999465942383,
+            15.229999542236328,
+            17.59000015258789,
+            35.130001068115234,
+            13.970000267028809
+          ],
+          "length_peak_to_peak_mm": [
+            0.5600000023841858,
+            8.75,
+            27.940000534057617,
+            32.79999923706055,
+            30.389999389648438,
+            3.9100000858306885
+          ]
+        }
+      },
+      "head_arc_s_mm": 4263.6,
+      "pipe_total_mm": 2620.6,
+      "head_arc_pct": 162.7
+    },
+    {
+      "track": "scurve_long_R",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 4197.0,
+      "heading_turn_deg": -0.512,
+      "mean_vx_mm_s": 96.4375,
+      "mean_wz_rad_s": -0.0081,
+      "vx_mae_mm_s": 29.096,
+      "mean_yaw_rms_deg": 9.0936,
+      "mean_ten_act": 0.482,
+      "mean_slip_mm_s": 34.3965,
+      "mean_ratchet_lock_fraction": 0.1875,
+      "min_clr_mm": 8.8,
+      "min_strip_z_mm": 22.69,
+      "est_vx_mae_mm_s": 7.86,
+      "est_wall_mae": 0.11,
+      "est_drag_mae": 0.045,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          49.27000045776367,
+          43.38999938964844,
+          34.790000915527344,
+          57.77000045776367,
+          50.75
+        ],
+        "length_peak_to_peak_mm": [
+          1.8899999856948853,
+          10.09000015258789,
+          34.720001220703125,
+          34.720001220703125,
+          33.18000030517578,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 38.9,
+      "final_tail_outlet_distance_mm": 620.99,
+      "final_min_node_outlet_distance_mm": 614.61,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 96.1951,
+      "in_pipe_arc_speed_mm_s": 98.7083,
+      "in_pipe_yaw_deg": 9.2447,
+      "in_pipe_ten_act": 0.4834,
+      "in_pipe_wall_n": 0.9325,
+      "in_pipe_peak_wall_n": 19.38,
+      "in_pipe_strip_wall_n": 0.4532,
+      "in_pipe_slip_mm_s": 36.1646,
+      "in_pipe_ratchet_lock_fraction": 0.1943,
+      "post_pipe_vx_mm_s": 99.8196,
+      "post_pipe_yaw_deg": 6.7549,
+      "post_pipe_wz_rad_s": -0.0029,
+      "post_pipe_seconds": 6.2,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 373,
+          "yaw_peak_to_peak_deg": [
+            49.27000045776367,
+            43.38999938964844,
+            34.790000915527344,
+            57.77000045776367,
+            50.75
+          ],
+          "length_peak_to_peak_mm": [
+            1.8899999856948853,
+            10.09000015258789,
+            33.040000915527344,
+            34.439998626708984,
+            32.040000915527344,
+            5.940000057220459
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 62,
+          "yaw_peak_to_peak_deg": [
+            17.31999969482422,
+            13.699999809265137,
+            17.799999237060547,
+            36.04999923706055,
+            14.15999984741211
+          ],
+          "length_peak_to_peak_mm": [
+            0.4699999988079071,
+            7.929999828338623,
+            27.610000610351562,
+            32.58000183105469,
+            29.899999618530273,
+            3.740000009536743
+          ]
+        }
+      },
+      "head_arc_s_mm": 4216.7,
+      "pipe_total_mm": 2620.6,
+      "head_arc_pct": 160.9
+    },
+    {
+      "track": "right_angle_L_duct",
+      "command_vx_mm_s": 88.71428571428572,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 1251.73,
+      "heading_turn_deg": -86.534,
+      "mean_vx_mm_s": 77.45,
+      "mean_wz_rad_s": -0.0457,
+      "vx_mae_mm_s": 33.11,
+      "mean_yaw_rms_deg": 10.2506,
+      "mean_ten_act": 0.4505,
+      "mean_slip_mm_s": 33.5757,
+      "mean_ratchet_lock_fraction": 0.1899,
+      "min_clr_mm": 11.02,
+      "min_strip_z_mm": 22.37,
+      "est_vx_mae_mm_s": 11.39,
+      "est_wall_mae": 0.079,
+      "est_drag_mae": 0.095,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          55.58000183105469,
+          40.20000076293945,
+          47.349998474121094,
+          56.22999954223633,
+          56.9900016784668
+        ],
+        "length_peak_to_peak_mm": [
+          2.359999895095825,
+          30.559999465942383,
+          36.52000045776367,
+          34.41999816894531,
+          39.61000061035156,
+          34.88999938964844
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 35.0,
+      "final_tail_outlet_distance_mm": 843.7,
+      "final_min_node_outlet_distance_mm": 836.33,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.7019,
+      "in_pipe_vx_mm_s": 71.8143,
+      "in_pipe_arc_speed_mm_s": 76.4821,
+      "in_pipe_yaw_deg": 10.588,
+      "in_pipe_ten_act": 0.4626,
+      "in_pipe_wall_n": 3.0937,
+      "in_pipe_peak_wall_n": 29.277,
+      "in_pipe_strip_wall_n": 0.9037,
+      "in_pipe_slip_mm_s": 38.7732,
+      "in_pipe_ratchet_lock_fraction": 0.2114,
+      "post_pipe_vx_mm_s": 85.2748,
+      "post_pipe_yaw_deg": 7.475,
+      "post_pipe_wz_rad_s": 0.004,
+      "post_pipe_seconds": 10.1,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 16,
+          "yaw_peak_to_peak_deg": [
+            12.819999694824219,
+            8.949999809265137,
+            13.529999732971191,
+            24.479999542236328,
+            11.300000190734863
+          ],
+          "length_peak_to_peak_mm": [
+            0.49000000953674316,
+            4.690000057220459,
+            32.04999923706055,
+            34.279998779296875,
+            27.799999237060547,
+            34.58000183105469
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 333,
+          "yaw_peak_to_peak_deg": [
+            55.58000183105469,
+            40.20000076293945,
+            47.349998474121094,
+            56.22999954223633,
+            56.9900016784668
+          ],
+          "length_peak_to_peak_mm": [
+            2.359999895095825,
+            30.559999465942383,
+            35.349998474121094,
+            34.369998931884766,
+            38.470001220703125,
+            7.980000019073486
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 101,
+          "yaw_peak_to_peak_deg": [
+            13.949999809265137,
+            6.989999771118164,
+            21.65999984741211,
+            44.459999084472656,
+            13.729999542236328
+          ],
+          "length_peak_to_peak_mm": [
+            0.44999998807907104,
+            1.690000057220459,
+            22.510000228881836,
+            30.690000534057617,
+            28.670000076293945,
+            3.2200000286102295
+          ]
+        }
+      },
+      "head_arc_s_mm": 3396.9,
+      "pipe_total_mm": 1550.0,
+      "head_arc_pct": 219.2
+    },
+    {
+      "track": "right_angle_L_duct_R",
+      "command_vx_mm_s": 88.71428571428572,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 1180.42,
+      "heading_turn_deg": 90.063,
+      "mean_vx_mm_s": 85.5428,
+      "mean_wz_rad_s": 0.0441,
+      "vx_mae_mm_s": 30.426,
+      "mean_yaw_rms_deg": 9.3232,
+      "mean_ten_act": 0.4531,
+      "mean_slip_mm_s": 31.7793,
+      "mean_ratchet_lock_fraction": 0.1751,
+      "min_clr_mm": 10.79,
+      "min_strip_z_mm": 22.45,
+      "est_vx_mae_mm_s": 10.8,
+      "est_wall_mae": 0.092,
+      "est_drag_mae": 0.06,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          46.47999954223633,
+          38.08000183105469,
+          40.41999816894531,
+          49.95000076293945,
+          44.02000045776367
+        ],
+        "length_peak_to_peak_mm": [
+          2.1500000953674316,
+          29.65999984741211,
+          35.880001068115234,
+          34.88999938964844,
+          35.560001373291016,
+          34.779998779296875
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 32.5,
+      "final_tail_outlet_distance_mm": 1135.94,
+      "final_min_node_outlet_distance_mm": 1131.98,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.7019,
+      "in_pipe_vx_mm_s": 78.1756,
+      "in_pipe_arc_speed_mm_s": 83.904,
+      "in_pipe_yaw_deg": 10.0448,
+      "in_pipe_ten_act": 0.4614,
+      "in_pipe_wall_n": 2.0793,
+      "in_pipe_peak_wall_n": 23.784,
+      "in_pipe_strip_wall_n": 0.8201,
+      "in_pipe_slip_mm_s": 36.4289,
+      "in_pipe_ratchet_lock_fraction": 0.198,
+      "post_pipe_vx_mm_s": 89.6013,
+      "post_pipe_yaw_deg": 6.9948,
+      "post_pipe_wz_rad_s": -0.0017,
+      "post_pipe_seconds": 12.6,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 16,
+          "yaw_peak_to_peak_deg": [
+            12.819999694824219,
+            8.949999809265137,
+            13.529999732971191,
+            24.479999542236328,
+            11.300000190734863
+          ],
+          "length_peak_to_peak_mm": [
+            0.49000000953674316,
+            4.690000057220459,
+            32.04999923706055,
+            34.279998779296875,
+            27.799999237060547,
+            34.58000183105469
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 307,
+          "yaw_peak_to_peak_deg": [
+            46.47999954223633,
+            38.08000183105469,
+            40.41999816894531,
+            49.38999938964844,
+            44.02000045776367
+          ],
+          "length_peak_to_peak_mm": [
+            2.140000104904175,
+            29.65999984741211,
+            35.880001068115234,
+            34.790000915527344,
+            34.40999984741211,
+            7.039999961853027
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 126,
+          "yaw_peak_to_peak_deg": [
+            14.260000228881836,
+            8.899999618530273,
+            19.15999984741211,
+            41.709999084472656,
+            13.319999694824219
+          ],
+          "length_peak_to_peak_mm": [
+            0.5199999809265137,
+            3.069999933242798,
+            24.059999465942383,
+            32.220001220703125,
+            27.829999923706055,
+            3.140000104904175
+          ]
+        }
+      },
+      "head_arc_s_mm": 3701.2,
+      "pipe_total_mm": 1550.0,
+      "head_arc_pct": 238.8
+    },
+    {
+      "track": "uturn_180_L",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": -706.6,
+      "heading_turn_deg": -178.546,
+      "mean_vx_mm_s": 93.9429,
+      "mean_wz_rad_s": -0.0835,
+      "vx_mae_mm_s": 31.2,
+      "mean_yaw_rms_deg": 10.5501,
+      "mean_ten_act": 0.485,
+      "mean_slip_mm_s": 35.2472,
+      "mean_ratchet_lock_fraction": 0.1834,
+      "min_clr_mm": 11.18,
+      "min_strip_z_mm": 22.61,
+      "est_vx_mae_mm_s": 6.72,
+      "est_wall_mae": 0.123,
+      "est_drag_mae": 0.046,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          39.52000045776367,
+          30.68000030517578,
+          31.700000762939453,
+          46.209999084472656,
+          34.84000015258789
+        ],
+        "length_peak_to_peak_mm": [
+          1.9199999570846558,
+          10.479999542236328,
+          34.959999084472656,
+          35.06999969482422,
+          33.68000030517578,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 43.3,
+      "final_tail_outlet_distance_mm": 167.57,
+      "final_min_node_outlet_distance_mm": 159.77,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 94.338,
+      "in_pipe_arc_speed_mm_s": 98.5469,
+      "in_pipe_yaw_deg": 9.9445,
+      "in_pipe_ten_act": 0.4854,
+      "in_pipe_wall_n": 1.0629,
+      "in_pipe_peak_wall_n": 17.515,
+      "in_pipe_strip_wall_n": 0.7962,
+      "in_pipe_slip_mm_s": 35.6416,
+      "in_pipe_ratchet_lock_fraction": 0.1877,
+      "post_pipe_vx_mm_s": 94.7403,
+      "post_pipe_yaw_deg": 6.5102,
+      "post_pipe_wz_rad_s": 0.0077,
+      "post_pipe_seconds": 1.8,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 415,
+          "yaw_peak_to_peak_deg": [
+            39.52000045776367,
+            30.68000030517578,
+            31.290000915527344,
+            46.209999084472656,
+            34.2400016784668
+          ],
+          "length_peak_to_peak_mm": [
+            1.9199999570846558,
+            10.479999542236328,
+            32.63999938964844,
+            34.900001525878906,
+            32.40999984741211,
+            5.809999942779541
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 18,
+          "yaw_peak_to_peak_deg": [
+            17.219999313354492,
+            13.6899995803833,
+            15.039999961853027,
+            34.59000015258789,
+            13.300000190734863
+          ],
+          "length_peak_to_peak_mm": [
+            0.36000001430511475,
+            7.059999942779541,
+            25.979999542236328,
+            30.59000015258789,
+            25.700000762939453,
+            2.759999990463257
+          ]
+        }
+      },
+      "head_arc_s_mm": 4206.8,
+      "pipe_total_mm": 3066.5,
+      "head_arc_pct": 137.2
+    },
+    {
+      "track": "uturn_180_R",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": -739.53,
+      "heading_turn_deg": 178.811,
+      "mean_vx_mm_s": 94.4902,
+      "mean_wz_rad_s": 0.0849,
+      "vx_mae_mm_s": 30.727,
+      "mean_yaw_rms_deg": 10.7149,
+      "mean_ten_act": 0.4875,
+      "mean_slip_mm_s": 36.5424,
+      "mean_ratchet_lock_fraction": 0.1835,
+      "min_clr_mm": 9.5,
+      "min_strip_z_mm": 22.63,
+      "est_vx_mae_mm_s": 7.43,
+      "est_wall_mae": 0.114,
+      "est_drag_mae": 0.036,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          45.08000183105469,
+          32.25,
+          36.189998626708984,
+          48.56999969482422,
+          34.02000045776367
+        ],
+        "length_peak_to_peak_mm": [
+          1.4800000190734863,
+          10.3100004196167,
+          34.97999954223633,
+          34.7599983215332,
+          33.5,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 43.1,
+      "final_tail_outlet_distance_mm": 188.54,
+      "final_min_node_outlet_distance_mm": 181.89,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 95.0725,
+      "in_pipe_arc_speed_mm_s": 99.4474,
+      "in_pipe_yaw_deg": 10.32,
+      "in_pipe_ten_act": 0.4878,
+      "in_pipe_wall_n": 0.9903,
+      "in_pipe_peak_wall_n": 17.441,
+      "in_pipe_strip_wall_n": 0.6745,
+      "in_pipe_slip_mm_s": 37.302,
+      "in_pipe_ratchet_lock_fraction": 0.1884,
+      "post_pipe_vx_mm_s": 98.8624,
+      "post_pipe_yaw_deg": 6.5927,
+      "post_pipe_wz_rad_s": -0.0017,
+      "post_pipe_seconds": 2.0,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 415,
+          "yaw_peak_to_peak_deg": [
+            45.08000183105469,
+            31.299999237060547,
+            36.189998626708984,
+            48.56999969482422,
+            34.02000045776367
+          ],
+          "length_peak_to_peak_mm": [
+            1.4800000190734863,
+            10.3100004196167,
+            33.11000061035156,
+            34.7599983215332,
+            32.220001220703125,
+            5.820000171661377
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 20,
+          "yaw_peak_to_peak_deg": [
+            15.84000015258789,
+            11.220000267028809,
+            17.610000610351562,
+            35.939998626708984,
+            12.6899995803833
+          ],
+          "length_peak_to_peak_mm": [
+            0.4699999988079071,
+            6.300000190734863,
+            25.31999969482422,
+            32.58000183105469,
+            29.18000030517578,
+            3.369999885559082
+          ]
+        }
+      },
+      "head_arc_s_mm": 4257.1,
+      "pipe_total_mm": 3066.5,
+      "head_arc_pct": 138.8
+    },
+    {
+      "track": "taper_308_to_220",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 4450.42,
+      "heading_turn_deg": -3.123,
+      "mean_vx_mm_s": 99.2636,
+      "mean_wz_rad_s": -0.0005,
+      "vx_mae_mm_s": 25.611,
+      "mean_yaw_rms_deg": 6.714,
+      "mean_ten_act": 0.4822,
+      "mean_slip_mm_s": 32.7866,
+      "mean_ratchet_lock_fraction": 0.172,
+      "min_clr_mm": 14.28,
+      "min_strip_z_mm": 22.69,
+      "est_vx_mae_mm_s": 7.98,
+      "est_wall_mae": 0.049,
+      "est_drag_mae": 0.032,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          21.309999465942383,
+          16.040000915527344,
+          20.280000686645508,
+          38.540000915527344,
+          17.360000610351562
+        ],
+        "length_peak_to_peak_mm": [
+          0.6600000262260437,
+          8.819999694824219,
+          31.729999542236328,
+          34.29999923706055,
+          32.16999816894531,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 32.1,
+      "final_tail_outlet_distance_mm": 1278.38,
+      "final_min_node_outlet_distance_mm": 1273.42,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 98.023,
+      "in_pipe_arc_speed_mm_s": 98.1287,
+      "in_pipe_yaw_deg": 6.7207,
+      "in_pipe_ten_act": 0.48,
+      "in_pipe_wall_n": 0.2608,
+      "in_pipe_peak_wall_n": 8.65,
+      "in_pipe_strip_wall_n": 0.2608,
+      "in_pipe_slip_mm_s": 32.9665,
+      "in_pipe_ratchet_lock_fraction": 0.173,
+      "post_pipe_vx_mm_s": 100.1106,
+      "post_pipe_yaw_deg": 6.6263,
+      "post_pipe_wz_rad_s": 0.0007,
+      "post_pipe_seconds": 13.0,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 304,
+          "yaw_peak_to_peak_deg": [
+            21.309999465942383,
+            15.220000267028809,
+            19.93000030517578,
+            38.540000915527344,
+            17.360000610351562
+          ],
+          "length_peak_to_peak_mm": [
+            0.6100000143051147,
+            8.779999732971191,
+            27.8799991607666,
+            33.43000030517578,
+            30.979999542236328,
+            3.9800000190734863
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 130,
+          "yaw_peak_to_peak_deg": [
+            18.979999542236328,
+            15.289999961853027,
+            17.770000457763672,
+            35.34000015258789,
+            14.119999885559082
+          ],
+          "length_peak_to_peak_mm": [
+            0.5899999737739563,
+            8.779999732971191,
+            28.079999923706055,
+            32.9900016784668,
+            30.420000076293945,
+            3.9600000381469727
+          ]
+        }
+      },
+      "head_arc_s_mm": 4231.5,
+      "pipe_total_mm": 1950.0,
+      "head_arc_pct": 217.0
+    },
+    {
+      "track": "double_L_Z_duct",
+      "command_vx_mm_s": 88.71428571428572,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 3341.13,
+      "heading_turn_deg": -7.27,
+      "mean_vx_mm_s": 81.2936,
+      "mean_wz_rad_s": 0.0082,
+      "vx_mae_mm_s": 31.028,
+      "mean_yaw_rms_deg": 10.9604,
+      "mean_ten_act": 0.4505,
+      "mean_slip_mm_s": 32.3645,
+      "mean_ratchet_lock_fraction": 0.1896,
+      "min_clr_mm": 10.49,
+      "min_strip_z_mm": 22.47,
+      "est_vx_mae_mm_s": 12.68,
+      "est_wall_mae": 0.153,
+      "est_drag_mae": 0.075,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          56.81999969482422,
+          47.36000061035156,
+          52.97999954223633,
+          59.97999954223633,
+          58.02000045776367
+        ],
+        "length_peak_to_peak_mm": [
+          2.0,
+          24.09000015258789,
+          39.369998931884766,
+          34.470001220703125,
+          34.81999969482422,
+          35.459999084472656
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 36.1,
+      "final_tail_outlet_distance_mm": 753.94,
+      "final_min_node_outlet_distance_mm": 744.62,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.7019,
+      "in_pipe_vx_mm_s": 78.9701,
+      "in_pipe_arc_speed_mm_s": 87.4196,
+      "in_pipe_yaw_deg": 11.4122,
+      "in_pipe_ten_act": 0.4594,
+      "in_pipe_wall_n": 2.5874,
+      "in_pipe_peak_wall_n": 23.807,
+      "in_pipe_strip_wall_n": 0.8001,
+      "in_pipe_slip_mm_s": 36.6431,
+      "in_pipe_ratchet_lock_fraction": 0.2011,
+      "post_pipe_vx_mm_s": 85.7983,
+      "post_pipe_yaw_deg": 7.3308,
+      "post_pipe_wz_rad_s": -0.0023,
+      "post_pipe_seconds": 9.0,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 16,
+          "yaw_peak_to_peak_deg": [
+            12.819999694824219,
+            8.949999809265137,
+            13.529999732971191,
+            24.479999542236328,
+            11.300000190734863
+          ],
+          "length_peak_to_peak_mm": [
+            0.49000000953674316,
+            4.690000057220459,
+            32.04999923706055,
+            34.279998779296875,
+            27.799999237060547,
+            34.58000183105469
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 343,
+          "yaw_peak_to_peak_deg": [
+            56.81999969482422,
+            47.36000061035156,
+            52.97999954223633,
+            59.97999954223633,
+            58.02000045776367
+          ],
+          "length_peak_to_peak_mm": [
+            2.0,
+            24.09000015258789,
+            39.369998931884766,
+            34.22999954223633,
+            33.630001068115234,
+            7.960000038146973
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 90,
+          "yaw_peak_to_peak_deg": [
+            14.489999771118164,
+            7.019999980926514,
+            21.56999969482422,
+            44.0099983215332,
+            13.170000076293945
+          ],
+          "length_peak_to_peak_mm": [
+            0.5299999713897705,
+            2.5199999809265137,
+            22.75,
+            30.8799991607666,
+            28.540000915527344,
+            3.359999895095825
+          ]
+        }
+      },
+      "head_arc_s_mm": 3821.1,
+      "pipe_total_mm": 2070.0,
+      "head_arc_pct": 184.6
+    },
+    {
+      "track": "double_L_Z_duct_R",
+      "command_vx_mm_s": 88.71428571428572,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 3148.88,
+      "heading_turn_deg": 2.031,
+      "mean_vx_mm_s": 79.7531,
+      "mean_wz_rad_s": 0.0003,
+      "vx_mae_mm_s": 32.331,
+      "mean_yaw_rms_deg": 11.9182,
+      "mean_ten_act": 0.4537,
+      "mean_slip_mm_s": 34.0952,
+      "mean_ratchet_lock_fraction": 0.1907,
+      "min_clr_mm": 10.92,
+      "min_strip_z_mm": 22.49,
+      "est_vx_mae_mm_s": 11.92,
+      "est_wall_mae": 0.132,
+      "est_drag_mae": 0.089,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          60.75,
+          46.65999984741211,
+          51.040000915527344,
+          57.529998779296875,
+          57.209999084472656
+        ],
+        "length_peak_to_peak_mm": [
+          1.8300000429153442,
+          30.270000457763672,
+          37.380001068115234,
+          35.31999969482422,
+          36.06999969482422,
+          34.939998626708984
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 12,
+      "exit_time_s": 38.6,
+      "final_tail_outlet_distance_mm": 581.25,
+      "final_min_node_outlet_distance_mm": 574.57,
+      "exited_pipe": true,
+      "membership_exit_seen": true,
+      "pre_pipe_yaw_deg": 4.7019,
+      "in_pipe_vx_mm_s": 73.4472,
+      "in_pipe_arc_speed_mm_s": 81.7372,
+      "in_pipe_yaw_deg": 11.9405,
+      "in_pipe_ten_act": 0.4631,
+      "in_pipe_wall_n": 3.1223,
+      "in_pipe_peak_wall_n": 36.201,
+      "in_pipe_strip_wall_n": 1.1247,
+      "in_pipe_slip_mm_s": 38.8811,
+      "in_pipe_ratchet_lock_fraction": 0.2108,
+      "post_pipe_vx_mm_s": 87.1183,
+      "post_pipe_yaw_deg": 7.4908,
+      "post_pipe_wz_rad_s": 0.0019,
+      "post_pipe_seconds": 6.5,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 16,
+          "yaw_peak_to_peak_deg": [
+            12.819999694824219,
+            8.949999809265137,
+            13.529999732971191,
+            24.479999542236328,
+            11.300000190734863
+          ],
+          "length_peak_to_peak_mm": [
+            0.49000000953674316,
+            4.690000057220459,
+            32.04999923706055,
+            34.279998779296875,
+            27.799999237060547,
+            34.58000183105469
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 368,
+          "yaw_peak_to_peak_deg": [
+            60.75,
+            46.65999984741211,
+            51.040000915527344,
+            57.529998779296875,
+            57.209999084472656
+          ],
+          "length_peak_to_peak_mm": [
+            1.8300000429153442,
+            30.270000457763672,
+            35.36000061035156,
+            35.31999969482422,
+            34.88999938964844,
+            7.460000038146973
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 65,
+          "yaw_peak_to_peak_deg": [
+            13.979999542236328,
+            7.210000038146973,
+            21.600000381469727,
+            44.400001525878906,
+            13.5600004196167
+          ],
+          "length_peak_to_peak_mm": [
+            0.5099999904632568,
+            1.8200000524520874,
+            22.579999923706055,
+            30.719999313354492,
+            28.639999389648438,
+            3.4200000762939453
+          ]
+        }
+      },
+      "head_arc_s_mm": 3592.8,
+      "pipe_total_mm": 2070.0,
+      "head_arc_pct": 173.6
+    },
+    {
+      "track": "triple_wave_long",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 4115.34,
+      "heading_turn_deg": 3.306,
+      "mean_vx_mm_s": 94.2618,
+      "mean_wz_rad_s": 0.0119,
+      "vx_mae_mm_s": 30.488,
+      "mean_yaw_rms_deg": 10.5022,
+      "mean_ten_act": 0.4843,
+      "mean_slip_mm_s": 35.7182,
+      "mean_ratchet_lock_fraction": 0.1934,
+      "min_clr_mm": 9.82,
+      "min_strip_z_mm": 22.63,
+      "est_vx_mae_mm_s": 7.12,
+      "est_wall_mae": 0.162,
+      "est_drag_mae": 0.042,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          56.900001525878906,
+          45.630001068115234,
+          40.150001525878906,
+          54.040000915527344,
+          49.45000076293945
+        ],
+        "length_peak_to_peak_mm": [
+          2.0399999618530273,
+          10.09000015258789,
+          34.93000030517578,
+          34.47999954223633,
+          33.52000045776367,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 11,
+      "exit_time_s": null,
+      "final_tail_outlet_distance_mm": -42.6,
+      "final_min_node_outlet_distance_mm": -51.64,
+      "exited_pipe": false,
+      "membership_exit_seen": false,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 94.7803,
+      "in_pipe_arc_speed_mm_s": 98.3327,
+      "in_pipe_yaw_deg": 9.9279,
+      "in_pipe_ten_act": 0.4851,
+      "in_pipe_wall_n": 1.1919,
+      "in_pipe_peak_wall_n": 17.494,
+      "in_pipe_strip_wall_n": 0.7035,
+      "in_pipe_slip_mm_s": 35.689,
+      "in_pipe_ratchet_lock_fraction": 0.1938,
+      "post_pipe_vx_mm_s": null,
+      "post_pipe_yaw_deg": null,
+      "post_pipe_wz_rad_s": null,
+      "post_pipe_seconds": 0.0,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 435,
+          "yaw_peak_to_peak_deg": [
+            56.900001525878906,
+            45.630001068115234,
+            40.150001525878906,
+            54.040000915527344,
+            49.45000076293945
+          ],
+          "length_peak_to_peak_mm": [
+            2.0399999618530273,
+            10.09000015258789,
+            32.47999954223633,
+            34.36000061035156,
+            32.310001373291016,
+            6.079999923706055
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 0,
+          "yaw_peak_to_peak_deg": null,
+          "length_peak_to_peak_mm": null
+        }
+      },
+      "head_arc_s_mm": 4195.7,
+      "pipe_total_mm": 3271.2,
+      "head_arc_pct": 128.3
+    },
+    {
+      "track": "triple_wave_long_R",
+      "command_vx_mm_s": 96.42857142857143,
+      "command_wz_rad_s": 0.0,
+      "failed": false,
+      "first_failure_s": null,
+      "failure_reasons": [],
+      "valid_seconds": 45.0,
+      "net_fwd_mm": 4103.56,
+      "heading_turn_deg": -1.318,
+      "mean_vx_mm_s": 94.1228,
+      "mean_wz_rad_s": -0.0094,
+      "vx_mae_mm_s": 30.951,
+      "mean_yaw_rms_deg": 11.1162,
+      "mean_ten_act": 0.4827,
+      "mean_slip_mm_s": 36.0819,
+      "mean_ratchet_lock_fraction": 0.1952,
+      "min_clr_mm": 9.45,
+      "min_strip_z_mm": 22.66,
+      "est_vx_mae_mm_s": 6.76,
+      "est_wall_mae": 0.126,
+      "est_drag_mae": 0.049,
+      "joint_and_length_ranges": {
+        "valid_steps": 450,
+        "yaw_peak_to_peak_deg": [
+          60.83000183105469,
+          45.540000915527344,
+          40.029998779296875,
+          58.52000045776367,
+          52.599998474121094
+        ],
+        "length_peak_to_peak_mm": [
+          1.7599999904632568,
+          9.380000114440918,
+          35.439998626708984,
+          35.18000030517578,
+          33.54999923706055,
+          34.7400016784668
+        ]
+      },
+      "entered_pipe": true,
+      "inlet_crossed_plate_count": 12,
+      "outlet_crossed_plate_count": 11,
+      "exit_time_s": null,
+      "final_tail_outlet_distance_mm": -44.38,
+      "final_min_node_outlet_distance_mm": -47.9,
+      "exited_pipe": false,
+      "membership_exit_seen": false,
+      "pre_pipe_yaw_deg": 4.2392,
+      "in_pipe_vx_mm_s": 94.5095,
+      "in_pipe_arc_speed_mm_s": 97.9782,
+      "in_pipe_yaw_deg": 10.4889,
+      "in_pipe_ten_act": 0.4833,
+      "in_pipe_wall_n": 1.0564,
+      "in_pipe_peak_wall_n": 17.906,
+      "in_pipe_strip_wall_n": 0.5744,
+      "in_pipe_slip_mm_s": 36.4306,
+      "in_pipe_ratchet_lock_fraction": 0.1973,
+      "post_pipe_vx_mm_s": null,
+      "post_pipe_yaw_deg": null,
+      "post_pipe_wz_rad_s": null,
+      "post_pipe_seconds": 0.0,
+      "phases": {
+        "pre_pipe": {
+          "valid_steps": 15,
+          "yaw_peak_to_peak_deg": [
+            12.289999961853027,
+            10.59000015258789,
+            14.180000305175781,
+            21.219999313354492,
+            10.510000228881836
+          ],
+          "length_peak_to_peak_mm": [
+            0.5699999928474426,
+            7.860000133514404,
+            31.729999542236328,
+            34.29999923706055,
+            27.959999084472656,
+            34.7400016784668
+          ]
+        },
+        "in_pipe": {
+          "valid_steps": 435,
+          "yaw_peak_to_peak_deg": [
+            60.83000183105469,
+            45.540000915527344,
+            40.029998779296875,
+            58.52000045776367,
+            52.599998474121094
+          ],
+          "length_peak_to_peak_mm": [
+            1.7599999904632568,
+            9.380000114440918,
+            33.040000915527344,
+            35.09000015258789,
+            32.25,
+            5.590000152587891
+          ]
+        },
+        "post_exit": {
+          "valid_steps": 0,
+          "yaw_peak_to_peak_deg": null,
+          "length_peak_to_peak_mm": null
+        }
+      },
+      "head_arc_s_mm": 4173.2,
+      "pipe_total_mm": 3271.2,
+      "head_arc_pct": 127.6
+    }
+  ]
+}

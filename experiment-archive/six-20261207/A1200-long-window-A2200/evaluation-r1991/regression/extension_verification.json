@@ -1,0 +1,16 @@
+{
+  "prefix_seconds": 36.0,
+  "extension_seconds": 45.0,
+  "matched_fields": [
+    "track_names",
+    "initial_x",
+    "pipe_cfg",
+    "valid",
+    "cmd_applied",
+    "x",
+    "raw_action"
+  ],
+  "actual_solver": "fused_cuda",
+  "formal": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1200-long-window-A2200/evaluation-r1991/regression/formal",
+  "long": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1200-long-window-A2200/evaluation-r1991/regression/long"
+}

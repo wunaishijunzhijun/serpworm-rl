@@ -1,0 +1,984 @@
+{
+  "rows": [
+    {
+      "arm": "frozen",
+      "case": "v35",
+      "speed_mm_s": 35,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.5572737950622964,
+        -0.8303288007391203
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": true,
+        "settle_s": 15.3,
+        "extra_signed_turn_deg": 26.635655690469914
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "db2d90f2670bba2f9551b3279c40fd226a24adcdd9b43056b3538fd425aac4f9",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      },
+      "straight": {
+        "reached_2m": false,
+        "failure": null,
+        "valid_s": 64.7,
+        "forward_m": 1.280985693375575,
+        "time_to_2m_s": null,
+        "max_abs_lateral_first_2m_mm": null,
+        "max_abs_lateral_observed_mm": 186.48148518202214,
+        "lateral_40s_mm": 112.39585202717923,
+        "projected_speed_mean_mm_s": 19.474712070812206,
+        "projected_speed_mae_mm_s": 18.991331349680014,
+        "net_yaw_deg_per_m_steady": 0.0005617966830628862
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 0.9615023474178404,
+        "estimated_cycles_in_12s": 12.48046875,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 0.9570093457943926,
+          "length_period_s": 0.9615023474178404,
+          "yaw_harmonic_amplitude_deg": [
+            0.3969961148174771,
+            1.053444996762759,
+            0.5813949130289073,
+            1.7727644981387947,
+            0.946194259266301
+          ],
+          "length_harmonic_r2": 0.9333376729185712,
+          "length_harmonic_peak_to_peak_mm": [
+            0.049352584371091614,
+            0.3320463953255703,
+            3.3529301956923026,
+            14.863134777484284,
+            4.561090377060016,
+            1.2611748633387097
+          ],
+          "joint_phase_deg": null,
+          "phase_slope_deg_per_joint": null,
+          "phase_fit_r2": null,
+          "yaw_harmonic_r2": null,
+          "reason": "fewer than three joints with measurable oscillation"
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v50",
+      "speed_mm_s": 50,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.6306900108006489,
+        -0.7760348640855494
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": true,
+        "settle_s": 9.3,
+        "extra_signed_turn_deg": 21.172827037944618
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "e6d22a0071e4b25158cc04000fddc2603f0474de4fb3646633cf8993a243be0e",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 50.7,
+        "forward_m": 3.302867893364421,
+        "time_to_2m_s": 30.46402652877093,
+        "max_abs_lateral_first_2m_mm": 162.18045321693728,
+        "max_abs_lateral_observed_mm": 459.2422711981678,
+        "lateral_40s_mm": 283.86543675894865,
+        "projected_speed_mean_mm_s": 65.10830944142177,
+        "projected_speed_mae_mm_s": 23.1112081192597,
+        "net_yaw_deg_per_m_steady": 4.880548339805099
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.354022988505747,
+        "estimated_cycles_in_12s": 5.09765625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.354022988505747,
+          "length_period_s": 1.1770114942528735,
+          "yaw_harmonic_amplitude_deg": [
+            8.18168927839444,
+            10.126890240724485,
+            3.2755270721516165,
+            18.588122219911064,
+            4.475220907962573
+          ],
+          "length_harmonic_r2": 0.8853318604261483,
+          "length_harmonic_peak_to_peak_mm": [
+            0.21436445377098667,
+            0.5045607269159377,
+            20.602284945877656,
+            28.844929654090226,
+            14.93781780078794,
+            2.6861216869531783
+          ],
+          "joint_phase_deg": [
+            82.19506042594001,
+            141.77021446239334,
+            232.50474241731814,
+            327.1506634211434,
+            331.16028830933317
+          ],
+          "phase_slope_deg_per_joint": 68.33109047255365,
+          "phase_fit_r2": 0.9517073440510891,
+          "yaw_harmonic_r2": 0.9266349777596057,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v70",
+      "speed_mm_s": 70,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 27.187790605544105
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "a0f60dce847a5d0b76bad7d6a3199643b301ba207ad14ef3d8d6f47f426ad03a",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v85",
+      "speed_mm_s": 85,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 1.231254052736901
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "0d885eef534a1c5e838791fbe9d13a56cda63d199b5e8bbd2e3c4ba4d15b7542",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v100",
+      "speed_mm_s": 100,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 15.445825604976092
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "1c0ae99cadc9f840b350de70bd3bc43270b2d11f3c47063bf0a0157d6a5b471b",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v115",
+      "speed_mm_s": 115,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 14.480924529026652
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "368e0c0337279370074234540504b7475538816d974f7cefe0667c6061d95ef3",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v130",
+      "speed_mm_s": 130,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.777702724815678,
+        -0.6286322230161844
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": true,
+        "settle_s": 9.0,
+        "extra_signed_turn_deg": 9.243710609095075
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "94efcb294195ec381b750e5b45857c591d45f9f7e456c3bdc568cee51bd95115",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 37.0,
+        "forward_m": 4.443823598314985,
+        "time_to_2m_s": 16.65663629105119,
+        "max_abs_lateral_first_2m_mm": 29.972739565039138,
+        "max_abs_lateral_observed_mm": 41.29086656426462,
+        "lateral_40s_mm": null,
+        "projected_speed_mean_mm_s": 119.76809929655795,
+        "projected_speed_mae_mm_s": 42.45559104089287,
+        "net_yaw_deg_per_m_steady": -0.5411751557503374
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 1.0395939086294417,
+        "estimated_cycles_in_12s": 11.54296875,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 1.0395939086294417,
+          "length_period_s": 1.0395939086294417,
+          "yaw_harmonic_amplitude_deg": [
+            0.21480620749885054,
+            0.5207412761610529,
+            0.5569922727092632,
+            0.3550512172582413,
+            0.9702106030227766
+          ],
+          "length_harmonic_r2": 0.9866159975552304,
+          "length_harmonic_peak_to_peak_mm": [
+            0.5580374699984874,
+            3.0980461418687923,
+            37.960935779204036,
+            38.54174991785556,
+            38.34041111500084,
+            9.572648104483338
+          ],
+          "joint_phase_deg": null,
+          "phase_slope_deg_per_joint": null,
+          "phase_fit_r2": null,
+          "yaw_harmonic_r2": null,
+          "reason": "fewer than three joints with measurable oscillation"
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v135",
+      "speed_mm_s": 135,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.7779837409695766,
+        -0.6282844091547894
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": true,
+        "settle_s": 8.9,
+        "extra_signed_turn_deg": 9.171330174580424
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "26820a4ca95c4848478bf43e86c5fb1d0005a49f24f03daf4452cafa3133aaf5",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 37.1,
+        "forward_m": 4.523368194123282,
+        "time_to_2m_s": 16.35052420812004,
+        "max_abs_lateral_first_2m_mm": 46.081284743387734,
+        "max_abs_lateral_observed_mm": 148.34936754214107,
+        "lateral_40s_mm": null,
+        "projected_speed_mean_mm_s": 121.60468110662345,
+        "projected_speed_mae_mm_s": 41.598601159252304,
+        "net_yaw_deg_per_m_steady": 0.2430226161390757
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 1.0395939086294417,
+        "estimated_cycles_in_12s": 11.54296875,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 1.0395939086294417,
+          "length_period_s": 1.0395939086294417,
+          "yaw_harmonic_amplitude_deg": [
+            0.2085130413845057,
+            0.5242258964319166,
+            0.5810519095303376,
+            0.6136585440295466,
+            0.9184996457387725
+          ],
+          "length_harmonic_r2": 0.9840449076725096,
+          "length_harmonic_peak_to_peak_mm": [
+            0.5796319997778183,
+            5.276652326843364,
+            38.16517644765386,
+            38.54697944082354,
+            38.19010025813797,
+            7.3281884450773935
+          ],
+          "joint_phase_deg": null,
+          "phase_slope_deg_per_joint": null,
+          "phase_fit_r2": null,
+          "yaw_harmonic_r2": null,
+          "reason": "fewer than three joints with measurable oscillation"
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v35",
+      "speed_mm_s": 35,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.6641331031783468,
+        -0.7476143533016867
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": true,
+        "settle_s": 10.600000000000001,
+        "extra_signed_turn_deg": 18.73825376491062
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "db2d90f2670bba2f9551b3279c40fd226a24adcdd9b43056b3538fd425aac4f9",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      },
+      "straight": {
+        "reached_2m": false,
+        "failure": null,
+        "valid_s": 69.4,
+        "forward_m": 1.6949370501818173,
+        "time_to_2m_s": null,
+        "max_abs_lateral_first_2m_mm": null,
+        "max_abs_lateral_observed_mm": 139.36890001849903,
+        "lateral_40s_mm": 65.79453160987177,
+        "projected_speed_mean_mm_s": 22.631906466084928,
+        "projected_speed_mae_mm_s": 17.66540743217002,
+        "net_yaw_deg_per_m_steady": 3.3591407747546906
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 0.9893719806763285,
+        "estimated_cycles_in_12s": 12.12890625,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 0.9893719806763285,
+          "length_period_s": 0.9893719806763285,
+          "yaw_harmonic_amplitude_deg": [
+            1.1315149165111364,
+            1.5631242932713656,
+            1.4215296609160577,
+            2.9830374080297593,
+            1.1120697241658586
+          ],
+          "length_harmonic_r2": 0.9496845259176978,
+          "length_harmonic_peak_to_peak_mm": [
+            0.10797603672859628,
+            0.4180802423007683,
+            4.190102807208768,
+            23.61199938281135,
+            0.6287941610176435,
+            5.259371248366144
+          ],
+          "joint_phase_deg": null,
+          "phase_slope_deg_per_joint": null,
+          "phase_fit_r2": null,
+          "yaw_harmonic_r2": null,
+          "reason": "fewer than three joints with measurable oscillation"
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v50",
+      "speed_mm_s": 50,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.5387812707911631,
+        -0.8424456909763735
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": true,
+        "settle_s": 15.600000000000001,
+        "extra_signed_turn_deg": 27.950170368853204
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "e6d22a0071e4b25158cc04000fddc2603f0474de4fb3646633cf8993a243be0e",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 44.400000000000006,
+        "forward_m": 2.757007220894813,
+        "time_to_2m_s": 32.02078297215513,
+        "max_abs_lateral_first_2m_mm": 126.7757412729987,
+        "max_abs_lateral_observed_mm": 239.81011320570417,
+        "lateral_40s_mm": 196.01749495291213,
+        "projected_speed_mean_mm_s": 61.94799136877651,
+        "projected_speed_mae_mm_s": 22.263841424396208,
+        "net_yaw_deg_per_m_steady": 3.7075376999624967
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.354022988505747,
+        "estimated_cycles_in_12s": 5.09765625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.354022988505747,
+          "length_period_s": 1.1770114942528735,
+          "yaw_harmonic_amplitude_deg": [
+            7.179161667865639,
+            6.656753597004824,
+            5.491633992445102,
+            24.24820165416585,
+            0.963206089211396
+          ],
+          "length_harmonic_r2": 0.8787576816902118,
+          "length_harmonic_peak_to_peak_mm": [
+            0.2092246490385867,
+            0.49833915060254236,
+            17.208363079921707,
+            28.27832903341815,
+            13.98470411539769,
+            3.4796089047277303
+          ],
+          "joint_phase_deg": [
+            -77.12595824669813,
+            -31.61509411557692,
+            19.989439687889544,
+            165.3361483078144
+          ],
+          "phase_slope_deg_per_joint": 77.89908534670043,
+          "phase_fit_r2": 0.9134211281935987,
+          "yaw_harmonic_r2": 0.9514327939257806,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v70",
+      "speed_mm_s": 70,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 13.472159238798453
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "a0f60dce847a5d0b76bad7d6a3199643b301ba207ad14ef3d8d6f47f426ad03a",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v85",
+      "speed_mm_s": 85,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 1.2364154052247742
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "0d885eef534a1c5e838791fbe9d13a56cda63d199b5e8bbd2e3c4ba4d15b7542",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v100",
+      "speed_mm_s": 100,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 19.644921112641907
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "1c0ae99cadc9f840b350de70bd3bc43270b2d11f3c47063bf0a0157d6a5b471b",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v115",
+      "speed_mm_s": 115,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 19.943273056041242
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "368e0c0337279370074234540504b7475538816d974f7cefe0667c6061d95ef3",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v130",
+      "speed_mm_s": 130,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 15.066937957731556
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "94efcb294195ec381b750e5b45857c591d45f9f7e456c3bdc568cee51bd95115",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v135",
+      "speed_mm_s": 135,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.7244676554993208,
+        -0.689308795921913
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": true,
+        "settle_s": 3.2,
+        "extra_signed_turn_deg": 13.845072305686834
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "26820a4ca95c4848478bf43e86c5fb1d0005a49f24f03daf4452cafa3133aaf5",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 42.800000000000004,
+        "forward_m": 5.510555448112992,
+        "time_to_2m_s": 15.410136923851539,
+        "max_abs_lateral_first_2m_mm": 95.13528149184447,
+        "max_abs_lateral_observed_mm": 344.8827738479956,
+        "lateral_40s_mm": -308.11152549905074,
+        "projected_speed_mean_mm_s": 128.7267410768595,
+        "projected_speed_mae_mm_s": 24.196494526093048,
+        "net_yaw_deg_per_m_steady": -1.346498050109343
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 0.9990243902439024,
+        "estimated_cycles_in_12s": 12.01171875,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 2.007843137254902,
+          "length_period_s": 0.9990243902439024,
+          "yaw_harmonic_amplitude_deg": [
+            10.225594129960355,
+            11.563203748164812,
+            5.018581543896217,
+            14.193866999374581,
+            8.69080471433349
+          ],
+          "length_harmonic_r2": 0.9577260380504574,
+          "length_harmonic_peak_to_peak_mm": [
+            0.688845409825856,
+            13.569052006352674,
+            27.67684596789835,
+            33.074038421884175,
+            29.142845612166024,
+            9.947465869834165
+          ],
+          "joint_phase_deg": [
+            125.8567492681172,
+            221.84887008540124,
+            384.89397485445465,
+            335.2940737651251,
+            224.5678707520842
+          ],
+          "phase_slope_deg_per_joint": 31.086744664765764,
+          "phase_fit_r2": 0.23030188345576985,
+          "yaw_harmonic_r2": 0.9089108594260352,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "reason": "yaw does not meet the traveling phase and coherence criteria"
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v35",
+      "speed_mm_s": 35,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.6854485500059461,
+        -0.7281210649986347
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": true,
+        "settle_s": 13.8,
+        "extra_signed_turn_deg": 17.404233799138595
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "db2d90f2670bba2f9551b3279c40fd226a24adcdd9b43056b3538fd425aac4f9",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 66.2,
+        "forward_m": 2.6321223468861437,
+        "time_to_2m_s": 50.12142875200423,
+        "max_abs_lateral_first_2m_mm": 125.67622682161098,
+        "max_abs_lateral_observed_mm": 218.0720784849022,
+        "lateral_40s_mm": 81.86451047133266,
+        "projected_speed_mean_mm_s": 39.76523994867715,
+        "projected_speed_mae_mm_s": 13.970294473099818,
+        "net_yaw_deg_per_m_steady": 3.4817024648243997
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.4380952380952383,
+        "estimated_cycles_in_12s": 4.921875,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.4380952380952383,
+          "length_period_s": 1.2190476190476192,
+          "yaw_harmonic_amplitude_deg": [
+            4.939705205554931,
+            8.938699275873901,
+            10.129763279932444,
+            23.810516209343458,
+            1.4411529279678854
+          ],
+          "length_harmonic_r2": 0.8971116090077963,
+          "length_harmonic_peak_to_peak_mm": [
+            0.215320370494773,
+            0.45987620467514184,
+            14.544822161070126,
+            26.71510824469935,
+            2.962814286081069,
+            4.228404719702183
+          ],
+          "joint_phase_deg": [
+            -80.26137238485198,
+            -63.087993503861156,
+            -16.852380765731354,
+            152.06407472311605
+          ],
+          "phase_slope_deg_per_joint": 74.32119540620342,
+          "phase_fit_r2": 0.8167944734736685,
+          "yaw_harmonic_r2": 0.9678823687473614,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v50",
+      "speed_mm_s": 50,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 18.505024945395466
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "e6d22a0071e4b25158cc04000fddc2603f0474de4fb3646633cf8993a243be0e",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v70",
+      "speed_mm_s": 70,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 14.213197008918149
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "a0f60dce847a5d0b76bad7d6a3199643b301ba207ad14ef3d8d6f47f426ad03a",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v85",
+      "speed_mm_s": 85,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 8.19721792495432
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "0d885eef534a1c5e838791fbe9d13a56cda63d199b5e8bbd2e3c4ba4d15b7542",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v100",
+      "speed_mm_s": 100,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 11.047440418990934
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "1c0ae99cadc9f840b350de70bd3bc43270b2d11f3c47063bf0a0157d6a5b471b",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v115",
+      "speed_mm_s": 115,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 18.14966845186329
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "368e0c0337279370074234540504b7475538816d974f7cefe0667c6061d95ef3",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v130",
+      "speed_mm_s": 130,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 6.91101923602302
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "94efcb294195ec381b750e5b45857c591d45f9f7e456c3bdc568cee51bd95115",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v135",
+      "speed_mm_s": 135,
+      "seed": 76343,
+      "floor_mu": 0.5984,
+      "target_axis": [
+        -0.9075982057554005,
+        -0.4198398467387031
+      ],
+      "fork_s": 3.4,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": 4.854379278161558
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "26820a4ca95c4848478bf43e86c5fb1d0005a49f24f03daf4452cafa3133aaf5",
+        "prelude_pose_and_yaw_sha256": "7e5da73e8a6cb94e9f50d3f39af2c8fd3e998706c030479d418ac916ef7e3143"
+      }
+    }
+  ],
+  "actual_solver": "fused_cuda",
+  "checkpoint_sha256": [
+    "1002aa248679df826d503dff0cc6607151d96328e6aa32e24bad4714dc5f0b2f",
+    "de94c7a5c3cdc9ea880caf44ff0583b3fa34c0f97dff6284878badee1f4733f9",
+    "29f3d98daf8e3266086b7b7281e4b9fcade2fdca040d83e24ceaeb1de1252e63"
+  ],
+  "policy_input": "native 16-frame proprioceptive history"
+}

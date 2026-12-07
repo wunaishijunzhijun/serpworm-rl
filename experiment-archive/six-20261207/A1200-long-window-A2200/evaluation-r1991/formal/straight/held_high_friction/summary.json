@@ -1,0 +1,1785 @@
+{
+  "rows": [
+    {
+      "arm": "frozen",
+      "case": "v35",
+      "speed_mm_s": 35,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "ba32679a8834eb8cbcf824e2eedd2ea418d79174d97c5f6bb9717582cd84722b",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": false,
+        "failure": null,
+        "valid_s": 74.0,
+        "forward_m": 1.5431358156310324,
+        "time_to_2m_s": null,
+        "max_abs_lateral_first_2m_mm": null,
+        "max_abs_lateral_observed_mm": 77.41094751689086,
+        "lateral_40s_mm": 54.68712272662435,
+        "projected_speed_mean_mm_s": 20.796137691994076,
+        "projected_speed_mae_mm_s": 20.07409771284475,
+        "net_yaw_deg_per_m_steady": -3.088758114559248
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 0.9706161137440759,
+        "estimated_cycles_in_12s": 12.36328125,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 0.9706161137440759,
+          "length_period_s": 0.9706161137440759,
+          "yaw_harmonic_amplitude_deg": [
+            0.20506457561400623,
+            0.9136154003768777,
+            0.14267598561438288,
+            1.822177103162536,
+            0.800446233459261
+          ],
+          "length_harmonic_r2": 0.9528191210214402,
+          "length_harmonic_peak_to_peak_mm": [
+            0.04193802937001477,
+            0.322360590654221,
+            2.7495951825311775,
+            15.48944490570691,
+            3.552878315024051,
+            1.1149306041034583
+          ],
+          "joint_phase_deg": null,
+          "phase_slope_deg_per_joint": null,
+          "phase_fit_r2": null,
+          "yaw_harmonic_r2": null,
+          "reason": "fewer than three joints with measurable oscillation"
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v50",
+      "speed_mm_s": 50,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "708fa7d286fa54fd2e381103615a8261b97ce6db3687cc9408b0085c59de6e78",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 54.0,
+        "forward_m": 3.4910326491541417,
+        "time_to_2m_s": 30.662849657494675,
+        "max_abs_lateral_first_2m_mm": 152.02542427932946,
+        "max_abs_lateral_observed_mm": 535.1066044470058,
+        "lateral_40s_mm": -279.50619454424293,
+        "projected_speed_mean_mm_s": 64.56421069240916,
+        "projected_speed_mae_mm_s": 23.558794228372854,
+        "net_yaw_deg_per_m_steady": -5.826541464009914
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.354022988505747,
+        "estimated_cycles_in_12s": 5.09765625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.354022988505747,
+          "length_period_s": 1.1838150289017342,
+          "yaw_harmonic_amplitude_deg": [
+            8.43939378339982,
+            10.973430138691464,
+            3.9532442357132718,
+            19.842072576086835,
+            6.679762593469815
+          ],
+          "length_harmonic_r2": 0.8770922589610077,
+          "length_harmonic_peak_to_peak_mm": [
+            0.12222508645384275,
+            0.4013365781792724,
+            20.742018944102178,
+            28.644221813338547,
+            13.104572394159845,
+            2.372501314606045
+          ],
+          "joint_phase_deg": [
+            104.45815033039368,
+            164.13446774110798,
+            266.15034967140207,
+            349.0544492689353,
+            347.19217688113497
+          ],
+          "phase_slope_deg_per_joint": 67.038803462931,
+          "phase_fit_r2": 0.9362533388970282,
+          "yaw_harmonic_r2": 0.9385077035998244,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v70",
+      "speed_mm_s": 70,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "f6302c5887d7f7d94f205900ba7cf686373c413d5087543982d37d2ee1d0e7d3",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 3.098368329392919,
+        "time_to_2m_s": 25.613889096980923,
+        "max_abs_lateral_first_2m_mm": 39.09182456010245,
+        "max_abs_lateral_observed_mm": 102.40061649876428,
+        "lateral_40s_mm": 102.40061649876428,
+        "projected_speed_mean_mm_s": 76.50272837086753,
+        "projected_speed_mae_mm_s": 21.877902267005677,
+        "net_yaw_deg_per_m_steady": 2.5970205790101866
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.226086956521739,
+        "estimated_cycles_in_12s": 5.390625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.226086956521739,
+          "length_period_s": 1.107027027027027,
+          "yaw_harmonic_amplitude_deg": [
+            7.426207605454048,
+            8.090771911146847,
+            1.1714360305704123,
+            17.738148135574665,
+            8.731487065613448
+          ],
+          "length_harmonic_r2": 0.9025408376742939,
+          "length_harmonic_peak_to_peak_mm": [
+            0.23456918251363215,
+            0.6286438426762347,
+            21.980230708813124,
+            28.616202999400112,
+            17.63211549831667,
+            1.8405159032850504
+          ],
+          "joint_phase_deg": [
+            -14.529339514814819,
+            48.33644281956059,
+            218.50372577093327,
+            185.33793721169832
+          ],
+          "phase_slope_deg_per_joint": 56.99018364043991,
+          "phase_fit_r2": 0.8835984625714751,
+          "yaw_harmonic_r2": 0.9454694229270102,
+          "active_yaw_joints": [
+            0,
+            1,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v85",
+      "speed_mm_s": 85,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "3efb3a6848a1b22331f36ae2c8ad0b81534fcfb6560beac89a5337447ed3157b",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 3.528398822919786,
+        "time_to_2m_s": 22.514275829716297,
+        "max_abs_lateral_first_2m_mm": 20.124275498379426,
+        "max_abs_lateral_observed_mm": 43.15928576122541,
+        "lateral_40s_mm": 37.438763583765024,
+        "projected_speed_mean_mm_s": 87.50560212430803,
+        "projected_speed_mae_mm_s": 22.00800992112193,
+        "net_yaw_deg_per_m_steady": 1.4552249107478852
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.111340206185567,
+        "estimated_cycles_in_12s": 5.68359375,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.111340206185567,
+          "length_period_s": 1.061139896373057,
+          "yaw_harmonic_amplitude_deg": [
+            6.667210743567834,
+            6.492893383716976,
+            1.873242616941716,
+            15.493975764460238,
+            9.35980086732415
+          ],
+          "length_harmonic_r2": 0.9231462306091036,
+          "length_harmonic_peak_to_peak_mm": [
+            0.17946842899053886,
+            0.9396263138876588,
+            22.837688165291226,
+            28.8514662120315,
+            21.321255230058373,
+            1.8502676334843613
+          ],
+          "joint_phase_deg": [
+            26.65164970353447,
+            92.38472423735035,
+            247.74142219051413,
+            196.0283098316634
+          ],
+          "phase_slope_deg_per_joint": 49.41100182094217,
+          "phase_fit_r2": 0.8176181698456473,
+          "yaw_harmonic_r2": 0.9280606389180922,
+          "active_yaw_joints": [
+            0,
+            1,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v100",
+      "speed_mm_s": 100,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "a5b119296df4467fe83e066975827450796ceda74dcf2ac500294a4b1f9633aa",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 4.1642275110701545,
+        "time_to_2m_s": 18.921827695369743,
+        "max_abs_lateral_first_2m_mm": 87.6066566364227,
+        "max_abs_lateral_observed_mm": 413.7310931973192,
+        "lateral_40s_mm": -413.7310931973192,
+        "projected_speed_mean_mm_s": 103.7907527130806,
+        "projected_speed_mae_mm_s": 21.43277779705826,
+        "net_yaw_deg_per_m_steady": -2.9578982072798508
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.048,
+        "estimated_cycles_in_12s": 5.859375,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.048,
+          "length_period_s": 1.024,
+          "yaw_harmonic_amplitude_deg": [
+            7.595029953480787,
+            6.082498205124815,
+            4.726415779987592,
+            12.5724701330708,
+            10.081838713325272
+          ],
+          "length_harmonic_r2": 0.9393102694474672,
+          "length_harmonic_peak_to_peak_mm": [
+            0.2772841714452001,
+            5.0566221608584145,
+            23.392619237704533,
+            29.14886675105705,
+            25.276501938790958,
+            7.283775157228196
+          ],
+          "joint_phase_deg": [
+            75.71833702011416,
+            154.01479165847385,
+            -23.110529189816447,
+            -75.28668175924426,
+            -148.50938467901267
+          ],
+          "phase_slope_deg_per_joint": -67.77569168159718,
+          "phase_fit_r2": 0.7967702719105145,
+          "yaw_harmonic_r2": 0.8771924003922472,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v115",
+      "speed_mm_s": 115,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "2e9624923413a7850a213be38f62c74df29434c38b747fe66ce23dd137ff5cc4",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 4.874840322723402,
+        "time_to_2m_s": 16.373555877414038,
+        "max_abs_lateral_first_2m_mm": 18.26647825343208,
+        "max_abs_lateral_observed_mm": 86.5418498582273,
+        "lateral_40s_mm": -86.5418498582273,
+        "projected_speed_mean_mm_s": 121.78135600472318,
+        "projected_speed_mae_mm_s": 24.86206556040593,
+        "net_yaw_deg_per_m_steady": -0.8820288208913448
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 1.0138613861386139,
+        "estimated_cycles_in_12s": 11.8359375,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 2.0277227722772277,
+          "length_period_s": 1.0138613861386139,
+          "yaw_harmonic_amplitude_deg": [
+            8.709124680647488,
+            6.71548322430446,
+            5.786423882551753,
+            10.296715149025363,
+            10.58984147794644
+          ],
+          "length_harmonic_r2": 0.9463263551352697,
+          "length_harmonic_peak_to_peak_mm": [
+            0.5180939748215424,
+            10.35657290659835,
+            24.672862161192413,
+            29.685204091897393,
+            28.300112472406052,
+            13.208606938459956
+          ],
+          "joint_phase_deg": [
+            90.53522275305534,
+            183.7459409845837,
+            348.86540321087426,
+            302.8501755490608,
+            211.21129131705598
+          ],
+          "phase_slope_deg_per_joint": 36.04563716924783,
+          "phase_fit_r2": 0.31424540906043164,
+          "yaw_harmonic_r2": 0.8790788073134203,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "reason": "yaw does not meet the traveling phase and coherence criteria"
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v130",
+      "speed_mm_s": 130,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "501354ae046f58dc0dd71a110de128ffbec5fe3f23766038c4348921c795aced",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 5.566480462870659,
+        "time_to_2m_s": 14.413019517747282,
+        "max_abs_lateral_first_2m_mm": 33.27299531692803,
+        "max_abs_lateral_observed_mm": 166.86348758991417,
+        "lateral_40s_mm": -155.3022310675105,
+        "projected_speed_mean_mm_s": 140.08766596917698,
+        "projected_speed_mae_mm_s": 28.461358960633955,
+        "net_yaw_deg_per_m_steady": 0.017668202421445917
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.0686868686868687,
+        "estimated_cycles_in_12s": 5.80078125,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.0686868686868687,
+          "length_period_s": 1.0291457286432162,
+          "yaw_harmonic_amplitude_deg": [
+            8.528818548626816,
+            4.815190176499541,
+            3.214833451913117,
+            7.779614468566586,
+            9.393536767863026
+          ],
+          "length_harmonic_r2": 0.9543628092865318,
+          "length_harmonic_peak_to_peak_mm": [
+            0.32272465772422104,
+            11.616948035336957,
+            28.90367941171469,
+            36.667002157062996,
+            30.015844835065437,
+            21.166272595801573
+          ],
+          "joint_phase_deg": [
+            73.92153342947039,
+            158.18984717817264,
+            -15.739987046071702,
+            -57.234486689785086,
+            -163.79043235056304
+          ],
+          "phase_slope_deg_per_joint": -69.08482654280247,
+          "phase_fit_r2": 0.7845350233025383,
+          "yaw_harmonic_r2": 0.8688091462726677,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v135",
+      "speed_mm_s": 135,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "969265eb1c5dbf641aff62903d4f9018c5269b83a46bffd96e9bab2d94d4c6a5",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 4.978302685495962,
+        "time_to_2m_s": 15.93223106929288,
+        "max_abs_lateral_first_2m_mm": 32.55196549604114,
+        "max_abs_lateral_observed_mm": 249.6431112375177,
+        "lateral_40s_mm": -249.6431112375177,
+        "projected_speed_mean_mm_s": 124.0109457962313,
+        "projected_speed_mae_mm_s": 42.95284602476208,
+        "net_yaw_deg_per_m_steady": -1.3203718572534877
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 1.0395939086294417,
+        "estimated_cycles_in_12s": 11.54296875,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 1.0395939086294417,
+          "length_period_s": 1.0395939086294417,
+          "yaw_harmonic_amplitude_deg": [
+            0.11287660222778517,
+            0.5263293378832923,
+            0.5826026330555593,
+            0.6254389215392357,
+            1.0109465308496393
+          ],
+          "length_harmonic_r2": 0.9833029445118624,
+          "length_harmonic_peak_to_peak_mm": [
+            0.21524945379974098,
+            5.369482880971935,
+            38.19015199836104,
+            38.542290849795,
+            38.19245605744484,
+            7.115777932954128
+          ],
+          "joint_phase_deg": null,
+          "phase_slope_deg_per_joint": null,
+          "phase_fit_r2": null,
+          "yaw_harmonic_r2": null,
+          "reason": "fewer than three joints with measurable oscillation"
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v35",
+      "speed_mm_s": 35,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "ba32679a8834eb8cbcf824e2eedd2ea418d79174d97c5f6bb9717582cd84722b",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 74.0,
+        "forward_m": 2.4269063492585445,
+        "time_to_2m_s": 63.586051762686374,
+        "max_abs_lateral_first_2m_mm": 113.30613750237333,
+        "max_abs_lateral_observed_mm": 202.76914604169454,
+        "lateral_40s_mm": 0.3948934207418425,
+        "projected_speed_mean_mm_s": 32.58451169538108,
+        "projected_speed_mae_mm_s": 20.124707613557877,
+        "net_yaw_deg_per_m_steady": 6.405588168170791
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 0.9525581395348838,
+        "estimated_cycles_in_12s": 12.59765625,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 0.9481481481481482,
+          "length_period_s": 0.9525581395348838,
+          "yaw_harmonic_amplitude_deg": [
+            0.7921512585561826,
+            1.0681896516587683,
+            1.156424086312396,
+            2.359633118903942,
+            0.7265704454655755
+          ],
+          "length_harmonic_r2": 0.8700941515210742,
+          "length_harmonic_peak_to_peak_mm": [
+            0.030322927299650877,
+            0.2468902919398456,
+            2.0707978886227956,
+            19.494288160226493,
+            0.6819959588181794,
+            3.164450568960562
+          ],
+          "joint_phase_deg": null,
+          "phase_slope_deg_per_joint": null,
+          "phase_fit_r2": null,
+          "yaw_harmonic_r2": null,
+          "reason": "fewer than three joints with measurable oscillation"
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v50",
+      "speed_mm_s": 50,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "708fa7d286fa54fd2e381103615a8261b97ce6db3687cc9408b0085c59de6e78",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 54.0,
+        "forward_m": 3.247589047080902,
+        "time_to_2m_s": 33.26911803230578,
+        "max_abs_lateral_first_2m_mm": 64.07985445315639,
+        "max_abs_lateral_observed_mm": 191.2608642718422,
+        "lateral_40s_mm": 96.36837225781426,
+        "projected_speed_mean_mm_s": 60.267956882226486,
+        "projected_speed_mae_mm_s": 19.94204521085548,
+        "net_yaw_deg_per_m_steady": 2.4558805462566013
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.354022988505747,
+        "estimated_cycles_in_12s": 5.09765625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.354022988505747,
+          "length_period_s": 1.1838150289017342,
+          "yaw_harmonic_amplitude_deg": [
+            7.950158331815638,
+            7.80867767835914,
+            5.676984934473945,
+            24.891287777308236,
+            3.881190641465203
+          ],
+          "length_harmonic_r2": 0.8671765630243429,
+          "length_harmonic_peak_to_peak_mm": [
+            0.13427387227365645,
+            0.3550802724741926,
+            16.08942646237642,
+            28.088000710440767,
+            12.087812737994303,
+            3.1154965141266224
+          ],
+          "joint_phase_deg": [
+            56.384827568088134,
+            102.52361734444713,
+            158.75223701425546,
+            300.0391858801622,
+            293.12259835688246
+          ],
+          "phase_slope_deg_per_joint": 67.09911101133038,
+          "phase_fit_r2": 0.9203850012993214,
+          "yaw_harmonic_r2": 0.936130854754925,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v70",
+      "speed_mm_s": 70,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "f6302c5887d7f7d94f205900ba7cf686373c413d5087543982d37d2ee1d0e7d3",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 3.0210074819774553,
+        "time_to_2m_s": 26.29019892488519,
+        "max_abs_lateral_first_2m_mm": 114.58823704709683,
+        "max_abs_lateral_observed_mm": 267.619121575918,
+        "lateral_40s_mm": 267.619121575918,
+        "projected_speed_mean_mm_s": 74.71706188268627,
+        "projected_speed_mae_mm_s": 21.654381718961883,
+        "net_yaw_deg_per_m_steady": 3.986460648164361
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.226086956521739,
+        "estimated_cycles_in_12s": 5.390625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.226086956521739,
+          "length_period_s": 1.1130434782608696,
+          "yaw_harmonic_amplitude_deg": [
+            7.259192499914299,
+            4.847345443284265,
+            3.2116109814573037,
+            23.48458599696009,
+            5.828155524361033
+          ],
+          "length_harmonic_r2": 0.9076852044625073,
+          "length_harmonic_peak_to_peak_mm": [
+            0.2141110316950507,
+            0.6688073247905814,
+            20.18741374890304,
+            28.33953396019565,
+            18.888454414932223,
+            2.150893839444314
+          ],
+          "joint_phase_deg": [
+            -47.666608229118346,
+            13.804599621218852,
+            37.77623624800003,
+            191.92192473951414,
+            153.0283394232445
+          ],
+          "phase_slope_deg_per_joint": 57.95072204230209,
+          "phase_fit_r2": 0.8437877921065252,
+          "yaw_harmonic_r2": 0.9296122884407937,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v85",
+      "speed_mm_s": 85,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "3efb3a6848a1b22331f36ae2c8ad0b81534fcfb6560beac89a5337447ed3157b",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 3.4924363773787412,
+        "time_to_2m_s": 22.780368946867313,
+        "max_abs_lateral_first_2m_mm": 92.76754668858698,
+        "max_abs_lateral_observed_mm": 199.66844384738772,
+        "lateral_40s_mm": 195.62604195317644,
+        "projected_speed_mean_mm_s": 86.76901726702377,
+        "projected_speed_mae_mm_s": 21.27109698009176,
+        "net_yaw_deg_per_m_steady": 0.8279263182978631
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.1333333333333333,
+        "estimated_cycles_in_12s": 5.625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.1333333333333333,
+          "length_period_s": 1.0666666666666667,
+          "yaw_harmonic_amplitude_deg": [
+            6.10960650836462,
+            4.450678400082326,
+            1.8221716379580588,
+            21.849570600221814,
+            7.213814903295086
+          ],
+          "length_harmonic_r2": 0.9286273388162263,
+          "length_harmonic_peak_to_peak_mm": [
+            0.20792791703023955,
+            1.0066347821352468,
+            22.434870735839688,
+            28.36903161750015,
+            22.29904706141509,
+            1.4289103198682434
+          ],
+          "joint_phase_deg": [
+            3.765220581741224,
+            83.22243011494675,
+            237.36896598082066,
+            190.45661006781356
+          ],
+          "phase_slope_deg_per_joint": 52.75293148380187,
+          "phase_fit_r2": 0.8357039700669889,
+          "yaw_harmonic_r2": 0.9357119910182711,
+          "active_yaw_joints": [
+            0,
+            1,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v100",
+      "speed_mm_s": 100,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "a5b119296df4467fe83e066975827450796ceda74dcf2ac500294a4b1f9633aa",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 4.047144370233243,
+        "time_to_2m_s": 19.713762477523154,
+        "max_abs_lateral_first_2m_mm": 51.65974900010998,
+        "max_abs_lateral_observed_mm": 55.76787856682668,
+        "lateral_40s_mm": 13.180921221005548,
+        "projected_speed_mean_mm_s": 100.7418268662684,
+        "projected_speed_mae_mm_s": 20.270090767476226,
+        "net_yaw_deg_per_m_steady": -1.5225124691931708
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.048,
+        "estimated_cycles_in_12s": 5.859375,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.048,
+          "length_period_s": 1.0189054726368159,
+          "yaw_harmonic_amplitude_deg": [
+            5.856617314740242,
+            5.224592340131317,
+            1.5029199412108645,
+            19.702433006511434,
+            8.354870792655651
+          ],
+          "length_harmonic_r2": 0.9355530565269788,
+          "length_harmonic_peak_to_peak_mm": [
+            0.2720915733422395,
+            4.042276341454331,
+            23.361703721808404,
+            28.13259459477721,
+            24.672187651180177,
+            2.1226628787667976
+          ],
+          "joint_phase_deg": [
+            66.2346998592228,
+            157.89395665280767,
+            286.3872538563768,
+            231.74561748061086
+          ],
+          "phase_slope_deg_per_joint": 45.95151324463451,
+          "phase_fit_r2": 0.773368267270528,
+          "yaw_harmonic_r2": 0.924372385314749,
+          "active_yaw_joints": [
+            0,
+            1,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v115",
+      "speed_mm_s": 115,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "2e9624923413a7850a213be38f62c74df29434c38b747fe66ce23dd137ff5cc4",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 4.6768251180004885,
+        "time_to_2m_s": 16.985279360511587,
+        "max_abs_lateral_first_2m_mm": 102.31446004968552,
+        "max_abs_lateral_observed_mm": 342.85320242275725,
+        "lateral_40s_mm": 342.85320242275725,
+        "projected_speed_mean_mm_s": 116.5384029141215,
+        "projected_speed_mae_mm_s": 24.09029822465632,
+        "net_yaw_deg_per_m_steady": 0.8027085484006024
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 0.9990243902439024,
+        "estimated_cycles_in_12s": 12.01171875,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 2.007843137254902,
+          "length_period_s": 0.9990243902439024,
+          "yaw_harmonic_amplitude_deg": [
+            7.204110635417822,
+            7.201371457301227,
+            2.998340618005131,
+            17.020988011852207,
+            9.829951785319315
+          ],
+          "length_harmonic_r2": 0.9413909890521962,
+          "length_harmonic_peak_to_peak_mm": [
+            0.32810655351472773,
+            10.249194620569673,
+            24.318818132010286,
+            29.370354744505345,
+            27.579302222830997,
+            5.500928896838473
+          ],
+          "joint_phase_deg": [
+            100.14765015047364,
+            199.98231416771873,
+            312.8052460860365,
+            235.80169368432595
+          ],
+          "phase_slope_deg_per_joint": 38.41310189860225,
+          "phase_fit_r2": 0.6310300892194926,
+          "yaw_harmonic_r2": 0.9305832365665527,
+          "active_yaw_joints": [
+            0,
+            1,
+            3,
+            4
+          ],
+          "reason": "yaw does not meet the traveling phase and coherence criteria"
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v130",
+      "speed_mm_s": 130,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "501354ae046f58dc0dd71a110de128ffbec5fe3f23766038c4348921c795aced",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 5.014788962712173,
+        "time_to_2m_s": 16.068748473257333,
+        "max_abs_lateral_first_2m_mm": 100.56765557363026,
+        "max_abs_lateral_observed_mm": 295.75028587309464,
+        "lateral_40s_mm": 295.75028587309464,
+        "projected_speed_mean_mm_s": 125.04661308356769,
+        "projected_speed_mae_mm_s": 24.80184415982739,
+        "net_yaw_deg_per_m_steady": 0.24624943723507736
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 1.9883495145631067,
+        "estimated_cycles_in_12s": 6.03515625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 1.9883495145631067,
+          "length_period_s": 0.9941747572815534,
+          "yaw_harmonic_amplitude_deg": [
+            7.788466277630679,
+            6.716726784958653,
+            3.347926206633814,
+            16.992988335261888,
+            9.728819492126497
+          ],
+          "length_harmonic_r2": 0.9482791910319631,
+          "length_harmonic_peak_to_peak_mm": [
+            0.4786013502840976,
+            11.236023879051043,
+            26.60974565946926,
+            31.282746556674553,
+            27.771054601319342,
+            9.278070508070353
+          ],
+          "joint_phase_deg": [
+            83.84805727466532,
+            182.0060990913708,
+            15.169294724831936,
+            -56.21390872938279,
+            -142.53328285847476
+          ],
+          "phase_slope_deg_per_joint": -69.0982688087034,
+          "phase_fit_r2": 0.7638251425827818,
+          "yaw_harmonic_r2": 0.9087157220363571,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v135",
+      "speed_mm_s": 135,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "969265eb1c5dbf641aff62903d4f9018c5269b83a46bffd96e9bab2d94d4c6a5",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 5.13837729693465,
+        "time_to_2m_s": 15.33737848783743,
+        "max_abs_lateral_first_2m_mm": 53.959891209412596,
+        "max_abs_lateral_observed_mm": 526.211543669988,
+        "lateral_40s_mm": 526.211543669988,
+        "projected_speed_mean_mm_s": 127.94352079277873,
+        "projected_speed_mae_mm_s": 26.288422575737037,
+        "net_yaw_deg_per_m_steady": 2.998211556281711
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.007843137254902,
+        "estimated_cycles_in_12s": 5.9765625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.007843137254902,
+          "length_period_s": 0.9990243902439024,
+          "yaw_harmonic_amplitude_deg": [
+            8.816002349573933,
+            7.5437272971143585,
+            4.243376565066593,
+            16.30204396876399,
+            9.990746027915472
+          ],
+          "length_harmonic_r2": 0.9504304817367187,
+          "length_harmonic_peak_to_peak_mm": [
+            0.561784355480797,
+            13.392178399818997,
+            27.638205049891756,
+            32.838746210079236,
+            28.67258642729449,
+            10.418371909369293
+          ],
+          "joint_phase_deg": [
+            86.79772126312886,
+            185.59003707498388,
+            6.339001697129191,
+            -56.430228917477805,
+            -152.00273535521993
+          ],
+          "phase_slope_deg_per_joint": -71.96211792291597,
+          "phase_fit_r2": 0.7692588268385001,
+          "yaw_harmonic_r2": 0.9163470183610434,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v35",
+      "speed_mm_s": 35,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "ba32679a8834eb8cbcf824e2eedd2ea418d79174d97c5f6bb9717582cd84722b",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 74.0,
+        "forward_m": 3.175698580015907,
+        "time_to_2m_s": 46.2417714162774,
+        "max_abs_lateral_first_2m_mm": 16.705877793209613,
+        "max_abs_lateral_observed_mm": 25.62362136533187,
+        "lateral_40s_mm": -13.573861741003672,
+        "projected_speed_mean_mm_s": 42.59736615874036,
+        "projected_speed_mae_mm_s": 16.92105324921647,
+        "net_yaw_deg_per_m_steady": -0.06468834141857213
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.4380952380952383,
+        "estimated_cycles_in_12s": 4.921875,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.4380952380952383,
+          "length_period_s": 1.2118343195266272,
+          "yaw_harmonic_amplitude_deg": [
+            4.553890182499891,
+            9.84824776634552,
+            10.962354814864415,
+            23.942557216162733,
+            2.6740323121678893
+          ],
+          "length_harmonic_r2": 0.903105977641256,
+          "length_harmonic_peak_to_peak_mm": [
+            0.19158787202292546,
+            0.2701031670152437,
+            13.54325903357314,
+            26.881196084275977,
+            2.529562744582906,
+            3.917904072490999
+          ],
+          "joint_phase_deg": [
+            -90.03277085924861,
+            -76.82036470650205,
+            -25.418787447144844,
+            140.3043932117165
+          ],
+          "phase_slope_deg_per_joint": 74.24130694722528,
+          "phase_fit_r2": 0.8186557420188134,
+          "yaw_harmonic_r2": 0.96488150328366,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v50",
+      "speed_mm_s": 50,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "708fa7d286fa54fd2e381103615a8261b97ce6db3687cc9408b0085c59de6e78",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 54.0,
+        "forward_m": 3.1890431859024315,
+        "time_to_2m_s": 33.649870641591214,
+        "max_abs_lateral_first_2m_mm": 31.686824930525457,
+        "max_abs_lateral_observed_mm": 151.06240300529882,
+        "lateral_40s_mm": -61.5598150621074,
+        "projected_speed_mean_mm_s": 58.61318372330409,
+        "projected_speed_mae_mm_s": 21.386187065044624,
+        "net_yaw_deg_per_m_steady": -2.907673229563815
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.3813953488372093,
+        "estimated_cycles_in_12s": 5.0390625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.3813953488372093,
+          "length_period_s": 1.1906976744186046,
+          "yaw_harmonic_amplitude_deg": [
+            7.058650377362433,
+            7.042808146714927,
+            9.484181338987533,
+            25.2084546920168,
+            2.0274452280083186
+          ],
+          "length_harmonic_r2": 0.8641166470941031,
+          "length_harmonic_peak_to_peak_mm": [
+            0.13136084592397204,
+            0.3683128898357653,
+            16.450287110586668,
+            27.787000656060528,
+            10.585178050825677,
+            3.533148347939725
+          ],
+          "joint_phase_deg": [
+            -95.40335438863933,
+            -76.06058768815026,
+            -38.90697348016578,
+            134.36305285047675
+          ],
+          "phase_slope_deg_per_joint": 72.64528359253332,
+          "phase_fit_r2": 0.7993568205285828,
+          "yaw_harmonic_r2": 0.9664012617909695,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v70",
+      "speed_mm_s": 70,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "f6302c5887d7f7d94f205900ba7cf686373c413d5087543982d37d2ee1d0e7d3",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 2.966437645124143,
+        "time_to_2m_s": 26.926640368465815,
+        "max_abs_lateral_first_2m_mm": 10.989986415607975,
+        "max_abs_lateral_observed_mm": 27.862944537233243,
+        "lateral_40s_mm": -26.947030760664084,
+        "projected_speed_mean_mm_s": 73.37371609944553,
+        "projected_speed_mae_mm_s": 22.50886855662326,
+        "net_yaw_deg_per_m_steady": -0.9048462934283885
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.226086956521739,
+        "estimated_cycles_in_12s": 5.390625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.226086956521739,
+          "length_period_s": 1.1191256830601093,
+          "yaw_harmonic_amplitude_deg": [
+            7.126093649599734,
+            3.891570595736967,
+            8.771253082768519,
+            24.48948366813656,
+            2.574168869481087
+          ],
+          "length_harmonic_r2": 0.8997487889628017,
+          "length_harmonic_peak_to_peak_mm": [
+            0.2034126253265441,
+            0.5765688771735934,
+            18.962269070213445,
+            28.460634282359887,
+            17.930058350681392,
+            2.383031312447155
+          ],
+          "joint_phase_deg": [
+            -41.72089928141302,
+            -30.969764521963903,
+            1.9549675961950939,
+            181.31310232197606
+          ],
+          "phase_slope_deg_per_joint": 70.20267369283265,
+          "phase_fit_r2": 0.7577239025217625,
+          "yaw_harmonic_r2": 0.9696897219604951,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v85",
+      "speed_mm_s": 85,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "3efb3a6848a1b22331f36ae2c8ad0b81534fcfb6560beac89a5337447ed3157b",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 3.3952168930308515,
+        "time_to_2m_s": 23.448642888610234,
+        "max_abs_lateral_first_2m_mm": 85.95386069146552,
+        "max_abs_lateral_observed_mm": 209.21856700210557,
+        "lateral_40s_mm": 209.21856700210557,
+        "projected_speed_mean_mm_s": 84.09329326664017,
+        "projected_speed_mae_mm_s": 23.536270841489134,
+        "net_yaw_deg_per_m_steady": 1.4956661178660942
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 1.0666666666666667,
+        "estimated_cycles_in_12s": 11.25,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 2.1333333333333333,
+          "length_period_s": 1.0666666666666667,
+          "yaw_harmonic_amplitude_deg": [
+            5.935615059824855,
+            1.2774847095105706,
+            7.628970952498508,
+            22.42297509892484,
+            3.2316471987751823
+          ],
+          "length_harmonic_r2": 0.9263537034004997,
+          "length_harmonic_peak_to_peak_mm": [
+            0.221011256109884,
+            0.6551880146439836,
+            20.996455449381873,
+            28.547492966827026,
+            22.508765837131353,
+            1.1468000336842659
+          ],
+          "joint_phase_deg": [
+            17.36560470470827,
+            45.06097266970191,
+            -130.0332765884975,
+            -142.89839181584006
+          ],
+          "phase_slope_deg_per_joint": -45.478285356812854,
+          "phase_fit_r2": 0.6331623546737652,
+          "yaw_harmonic_r2": 0.9424572548184448,
+          "active_yaw_joints": [
+            0,
+            2,
+            3,
+            4
+          ],
+          "reason": "yaw does not meet the traveling phase and coherence criteria"
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v100",
+      "speed_mm_s": 100,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "a5b119296df4467fe83e066975827450796ceda74dcf2ac500294a4b1f9633aa",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 3.9628745598782014,
+        "time_to_2m_s": 20.099049316763725,
+        "max_abs_lateral_first_2m_mm": 96.06566707331183,
+        "max_abs_lateral_observed_mm": 156.99955055482144,
+        "lateral_40s_mm": 150.75475509461222,
+        "projected_speed_mean_mm_s": 98.63743489195187,
+        "projected_speed_mae_mm_s": 25.186680791078963,
+        "net_yaw_deg_per_m_steady": -1.1685496524520453
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.0277227722772277,
+        "estimated_cycles_in_12s": 5.91796875,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.0277227722772277,
+          "length_period_s": 1.0138613861386139,
+          "yaw_harmonic_amplitude_deg": [
+            5.729927355632217,
+            1.8250307594304234,
+            6.520154456045564,
+            18.79086266408478,
+            4.931796313386069
+          ],
+          "length_harmonic_r2": 0.9412860530712752,
+          "length_harmonic_peak_to_peak_mm": [
+            0.2997020687062057,
+            2.818687472095966,
+            22.3836016448217,
+            28.692019724526045,
+            25.83818339294528,
+            0.6922061949714514
+          ],
+          "joint_phase_deg": [
+            96.02180645005834,
+            92.38382648236531,
+            -65.66780381116394,
+            -89.6965230775732
+          ],
+          "phase_slope_deg_per_joint": -50.89883307169701,
+          "phase_fit_r2": 0.7596761184371524,
+          "yaw_harmonic_r2": 0.893477782903721,
+          "active_yaw_joints": [
+            0,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v115",
+      "speed_mm_s": 115,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "2e9624923413a7850a213be38f62c74df29434c38b747fe66ce23dd137ff5cc4",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 4.555330043699773,
+        "time_to_2m_s": 17.469281352671207,
+        "max_abs_lateral_first_2m_mm": 104.2220288246876,
+        "max_abs_lateral_observed_mm": 181.51066927871753,
+        "lateral_40s_mm": 181.48099759941982,
+        "projected_speed_mean_mm_s": 113.48580042545939,
+        "projected_speed_mae_mm_s": 24.966234259094957,
+        "net_yaw_deg_per_m_steady": -0.6608169575173448
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 0.9846153846153847,
+        "estimated_cycles_in_12s": 12.1875,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 1.9692307692307693,
+          "length_period_s": 0.9846153846153847,
+          "yaw_harmonic_amplitude_deg": [
+            7.550286332639076,
+            3.536990103012292,
+            6.523834893274325,
+            16.588163415728133,
+            7.062857204521474
+          ],
+          "length_harmonic_r2": 0.9384900484285101,
+          "length_harmonic_peak_to_peak_mm": [
+            0.30106499158819805,
+            6.224805480152526,
+            24.46880233167525,
+            29.083100310892046,
+            27.075736941769815,
+            1.2824026078352821
+          ],
+          "joint_phase_deg": [
+            131.20658825810503,
+            265.4545166597825,
+            99.45568052889378,
+            -38.02553906570434,
+            -66.98007138953393
+          ],
+          "phase_slope_deg_per_joint": -69.98533750207652,
+          "phase_fit_r2": 0.6717671873792531,
+          "yaw_harmonic_r2": 0.8803399671311929,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "reason": "yaw does not meet the traveling phase and coherence criteria"
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v130",
+      "speed_mm_s": 130,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "501354ae046f58dc0dd71a110de128ffbec5fe3f23766038c4348921c795aced",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 5.06118036839618,
+        "time_to_2m_s": 15.59809659521295,
+        "max_abs_lateral_first_2m_mm": 73.54761268153506,
+        "max_abs_lateral_observed_mm": 282.1107549064803,
+        "lateral_40s_mm": 282.1107549064803,
+        "projected_speed_mean_mm_s": 125.25484956442482,
+        "projected_speed_mae_mm_s": 24.760983926034324,
+        "net_yaw_deg_per_m_steady": 0.18975731083247438
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 0.9660377358490566,
+        "estimated_cycles_in_12s": 12.421875,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 1.9320754716981132,
+          "length_period_s": 0.9660377358490566,
+          "yaw_harmonic_amplitude_deg": [
+            8.368771426032321,
+            3.525398748072378,
+            7.113440287842677,
+            14.449179945841099,
+            8.312986660272028
+          ],
+          "length_harmonic_r2": 0.9482728024194649,
+          "length_harmonic_peak_to_peak_mm": [
+            0.47622215428975667,
+            9.003320119551498,
+            26.52168027902051,
+            30.971242066991127,
+            28.19953287408397,
+            2.178316236618564
+          ],
+          "joint_phase_deg": [
+            148.66245604199423,
+            286.22116549246,
+            115.77419203516183,
+            -20.82604528819943,
+            -49.90322675103453
+          ],
+          "phase_slope_deg_per_joint": -70.41785763667171,
+          "phase_fit_r2": 0.6675246287361185,
+          "yaw_harmonic_r2": 0.8883350241745434,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "reason": "yaw does not meet the traveling phase and coherence criteria"
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v135",
+      "speed_mm_s": 135,
+      "seed": 84511,
+      "floor_mu": 0.782,
+      "target_axis": [
+        -0.9999999999195184,
+        -1.2687134989388573e-05
+      ],
+      "fork_s": 0.0,
+      "recenter": null,
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "969265eb1c5dbf641aff62903d4f9018c5269b83a46bffd96e9bab2d94d4c6a5",
+        "prelude_pose_and_yaw_sha256": "af149a1e704ce6321ab9a78d0f65bd929c576e72aeb5b3c72b9336327858b271"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 40.0,
+        "forward_m": 5.221986062309004,
+        "time_to_2m_s": 14.978167996111305,
+        "max_abs_lateral_first_2m_mm": 32.12191214323029,
+        "max_abs_lateral_observed_mm": 66.24005637098436,
+        "lateral_40s_mm": 1.8293457054433633,
+        "projected_speed_mean_mm_s": 129.2257434295199,
+        "projected_speed_mae_mm_s": 24.88562274353382,
+        "net_yaw_deg_per_m_steady": -1.1136000872265244
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 0.9570093457943926,
+        "estimated_cycles_in_12s": 12.5390625,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 1.9140186915887851,
+          "length_period_s": 0.9570093457943926,
+          "yaw_harmonic_amplitude_deg": [
+            8.97239513854693,
+            4.650719068444605,
+            6.807627703007038,
+            12.542415542734483,
+            8.902050754634924
+          ],
+          "length_harmonic_r2": 0.949741621448342,
+          "length_harmonic_peak_to_peak_mm": [
+            0.6151496158661415,
+            10.528882706638475,
+            27.78711992690133,
+            31.609474375000836,
+            28.639354399266924,
+            2.7728197079887793
+          ],
+          "joint_phase_deg": [
+            156.40368953348843,
+            294.0301102549054,
+            119.05624793162622,
+            -8.939710494334296,
+            -44.83341747450694
+          ],
+          "phase_slope_deg_per_joint": -70.54440347652309,
+          "phase_fit_r2": 0.6726164874580004,
+          "yaw_harmonic_r2": 0.8921616860651354,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "reason": "yaw does not meet the traveling phase and coherence criteria"
+        }
+      }
+    }
+  ],
+  "actual_solver": "fused_cuda",
+  "checkpoint_sha256": [
+    "1002aa248679df826d503dff0cc6607151d96328e6aa32e24bad4714dc5f0b2f",
+    "de94c7a5c3cdc9ea880caf44ff0583b3fa34c0f97dff6284878badee1f4733f9",
+    "29f3d98daf8e3266086b7b7281e4b9fcade2fdca040d83e24ceaeb1de1252e63"
+  ],
+  "policy_input": "native 16-frame proprioceptive history"
+}

@@ -1,0 +1,851 @@
+{
+  "rows": [
+    {
+      "arm": "frozen",
+      "case": "v35",
+      "speed_mm_s": 35,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.34147663543536866,
+        0.9398902635157683
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": true,
+        "settle_s": 18.3,
+        "extra_signed_turn_deg": -30.28687994713603
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "da0d62250b3aeebb337b3ded2ef5b10b324e44be8b56e3fc4f414727ce951afa",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 61.7,
+        "forward_m": 3.4735522644264902,
+        "time_to_2m_s": 35.36904812901042,
+        "max_abs_lateral_first_2m_mm": 123.1941327262666,
+        "max_abs_lateral_observed_mm": 290.6358386111395,
+        "lateral_40s_mm": -150.17541753740247,
+        "projected_speed_mean_mm_s": 56.285813080705275,
+        "projected_speed_mae_mm_s": 24.69934710218114,
+        "net_yaw_deg_per_m_steady": -1.8554075705493385
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.4380952380952383,
+        "estimated_cycles_in_12s": 4.921875,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.4380952380952383,
+          "length_period_s": 1.2118343195266272,
+          "yaw_harmonic_amplitude_deg": [
+            7.307813697285695,
+            12.125833493435909,
+            5.737692561768476,
+            19.77552462724564,
+            6.962845801668974
+          ],
+          "length_harmonic_r2": 0.876790980281139,
+          "length_harmonic_peak_to_peak_mm": [
+            0.09419527272440414,
+            0.22521740848266125,
+            18.988239253107277,
+            27.98904682294147,
+            9.134113298763138,
+            2.202882988688062
+          ],
+          "joint_phase_deg": [
+            -112.06273711441054,
+            -46.6594010395849,
+            51.04657960852158,
+            145.4972665995059,
+            175.44007287261707
+          ],
+          "phase_slope_deg_per_joint": 76.71622876131461,
+          "phase_fit_r2": 0.9777439498213093,
+          "yaw_harmonic_r2": 0.9477323460867314,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v50",
+      "speed_mm_s": 50,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.36630639436674217,
+        0.9304942909260845
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": true,
+        "settle_s": 16.3,
+        "extra_signed_turn_deg": -28.772486183441405
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "1dab6aefe1179c443467796f71e47a3160c34926b51a09b5fd77da1942506e00",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 43.7,
+        "forward_m": 2.873944797049576,
+        "time_to_2m_s": 30.397503173791844,
+        "max_abs_lateral_first_2m_mm": 189.33683928120905,
+        "max_abs_lateral_observed_mm": 377.5715137213073,
+        "lateral_40s_mm": -314.5930279543885,
+        "projected_speed_mean_mm_s": 65.62174303287219,
+        "projected_speed_mae_mm_s": 24.285178977032608,
+        "net_yaw_deg_per_m_steady": -4.352194991598302
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.354022988505747,
+        "estimated_cycles_in_12s": 5.09765625,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.354022988505747,
+          "length_period_s": 1.1770114942528735,
+          "yaw_harmonic_amplitude_deg": [
+            8.180968632338304,
+            10.76852791160976,
+            3.7418400486364285,
+            19.485117434270197,
+            6.347541540170155
+          ],
+          "length_harmonic_r2": 0.8770021188144953,
+          "length_harmonic_peak_to_peak_mm": [
+            0.12211044525564262,
+            0.3782230479865937,
+            20.781746205995752,
+            28.589087681974583,
+            13.882170864260711,
+            2.297792886790602
+          ],
+          "joint_phase_deg": [
+            -74.58127985028912,
+            -15.553919469857169,
+            81.3071211377681,
+            169.7115157847667,
+            169.60034169932473
+          ],
+          "phase_slope_deg_per_joint": 67.36286783538516,
+          "phase_fit_r2": 0.9426653157195171,
+          "yaw_harmonic_r2": 0.940846624563825,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v70",
+      "speed_mm_s": 70,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -14.224980654928016
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "9785c49bb992f12d34af8e09ea139c6f556cdbe0273162d4e00500811aa9e85a",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v85",
+      "speed_mm_s": 85,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -19.770502859638125
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "f63840e0ff8cdf7530c86c1d50eb1dd6adfbd999a10ce9f267e83c6d2bafd754",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v100",
+      "speed_mm_s": 100,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -24.78275749367974
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "4f03c4cf618f79179ca66a24820a67d3e10ff3f71fceebdb0ad3362b1b955c51",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v115",
+      "speed_mm_s": 115,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -16.283244448911944
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "22bf2d3cde155a003a34953d0c7ca6a99434f2dc093e091b7ddf769eab5563ad",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v130",
+      "speed_mm_s": 130,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -10.180545596491372
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "18d782941161eab451590e82af13029da5cff3747ad8dc35687457e89e33d2b8",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "frozen",
+      "case": "v135",
+      "speed_mm_s": 135,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.6756719401478388,
+        0.7372024344078466
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": true,
+        "settle_s": 9.9,
+        "extra_signed_turn_deg": -7.9188189394614525
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "d22824c620c64ede9ecd25c1f9ec82af8d861efd73c43bca16f7458ce829e248",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 36.1,
+        "forward_m": 4.456248245940405,
+        "time_to_2m_s": 16.136722532060087,
+        "max_abs_lateral_first_2m_mm": 53.544167249900696,
+        "max_abs_lateral_observed_mm": 231.11223205497404,
+        "lateral_40s_mm": null,
+        "projected_speed_mean_mm_s": 123.21119618940156,
+        "projected_speed_mae_mm_s": 42.39528529905827,
+        "net_yaw_deg_per_m_steady": -1.039074553737207
+      },
+      "observed_rhythm": {
+        "kind": "extension_dominant",
+        "period_s": 1.0395939086294417,
+        "estimated_cycles_in_12s": 11.54296875,
+        "diagnostic": {
+          "gait": "extension_dominant",
+          "period_s": 1.0448979591836736,
+          "length_period_s": 1.0395939086294417,
+          "yaw_harmonic_amplitude_deg": [
+            0.06871412500902317,
+            0.5424257679282823,
+            0.6016228373770731,
+            0.637056301060916,
+            0.9767890885567779
+          ],
+          "length_harmonic_r2": 0.9832939872645464,
+          "length_harmonic_peak_to_peak_mm": [
+            0.22370575741185753,
+            5.3388477295157335,
+            38.17185796046834,
+            38.56311874018452,
+            38.17703576887315,
+            7.15972214465474
+          ],
+          "joint_phase_deg": null,
+          "phase_slope_deg_per_joint": null,
+          "phase_fit_r2": null,
+          "yaw_harmonic_r2": null,
+          "reason": "fewer than three joints with measurable oscillation"
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v35",
+      "speed_mm_s": 35,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.5334050394504883,
+        0.8458599552460343
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": true,
+        "settle_s": 15.3,
+        "extra_signed_turn_deg": -18.056882895087025
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "da0d62250b3aeebb337b3ded2ef5b10b324e44be8b56e3fc4f414727ce951afa",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 64.7,
+        "forward_m": 3.1463806968740595,
+        "time_to_2m_s": 41.19367094373446,
+        "max_abs_lateral_first_2m_mm": 117.47963067414734,
+        "max_abs_lateral_observed_mm": 226.99030049884013,
+        "lateral_40s_mm": -115.59941450591887,
+        "projected_speed_mean_mm_s": 48.58265207385114,
+        "projected_speed_mae_mm_s": 19.648807462705275,
+        "net_yaw_deg_per_m_steady": -1.3035828579786126
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.4380952380952383,
+        "estimated_cycles_in_12s": 4.921875,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.4380952380952383,
+          "length_period_s": 1.2190476190476192,
+          "yaw_harmonic_amplitude_deg": [
+            7.267216414919181,
+            9.34212771320946,
+            7.570220488423144,
+            23.69753547935091,
+            2.8987457851321814
+          ],
+          "length_harmonic_r2": 0.8914275481010541,
+          "length_harmonic_peak_to_peak_mm": [
+            0.09561886902568767,
+            0.26123732661960763,
+            13.893406668703923,
+            27.879618116226276,
+            5.06386255970118,
+            3.304729289730204
+          ],
+          "joint_phase_deg": [
+            -112.04335988216559,
+            -66.5046556677533,
+            4.041447111893942,
+            141.8752869350107
+          ],
+          "phase_slope_deg_per_joint": 83.23020432311765,
+          "phase_fit_r2": 0.9397921458505674,
+          "yaw_harmonic_r2": 0.9534876322982796,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v50",
+      "speed_mm_s": 50,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -19.649668068699814
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "1dab6aefe1179c443467796f71e47a3160c34926b51a09b5fd77da1942506e00",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v70",
+      "speed_mm_s": 70,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -16.917067075487815
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "9785c49bb992f12d34af8e09ea139c6f556cdbe0273162d4e00500811aa9e85a",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v85",
+      "speed_mm_s": 85,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -17.2375850486467
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "f63840e0ff8cdf7530c86c1d50eb1dd6adfbd999a10ce9f267e83c6d2bafd754",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v100",
+      "speed_mm_s": 100,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -25.902037325366155
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "4f03c4cf618f79179ca66a24820a67d3e10ff3f71fceebdb0ad3362b1b955c51",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v115",
+      "speed_mm_s": 115,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -12.10441479831669
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "22bf2d3cde155a003a34953d0c7ca6a99434f2dc093e091b7ddf769eab5563ad",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v130",
+      "speed_mm_s": 130,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -15.172542090630973
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "18d782941161eab451590e82af13029da5cff3747ad8dc35687457e89e33d2b8",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "control",
+      "case": "v135",
+      "speed_mm_s": 135,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -16.097172024788993
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "d22824c620c64ede9ecd25c1f9ec82af8d861efd73c43bca16f7458ce829e248",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v35",
+      "speed_mm_s": 35,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.5811218074946976,
+        0.8138165916556972
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": true,
+        "settle_s": 13.5,
+        "extra_signed_turn_deg": -15.187207714470029
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "da0d62250b3aeebb337b3ded2ef5b10b324e44be8b56e3fc4f414727ce951afa",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      },
+      "straight": {
+        "reached_2m": true,
+        "failure": null,
+        "valid_s": 66.5,
+        "forward_m": 2.7689337397366947,
+        "time_to_2m_s": 48.11578800537254,
+        "max_abs_lateral_first_2m_mm": 9.382782681340492,
+        "max_abs_lateral_observed_mm": 16.397277284148323,
+        "lateral_40s_mm": 7.211230039194559,
+        "projected_speed_mean_mm_s": 41.60920184959408,
+        "projected_speed_mae_mm_s": 15.774905734345177,
+        "net_yaw_deg_per_m_steady": 0.22957967348917138
+      },
+      "observed_rhythm": {
+        "kind": "mixed",
+        "period_s": 2.4380952380952383,
+        "estimated_cycles_in_12s": 4.921875,
+        "diagnostic": {
+          "gait": "mixed",
+          "period_s": 2.4380952380952383,
+          "length_period_s": 1.2118343195266272,
+          "yaw_harmonic_amplitude_deg": [
+            4.54604207387547,
+            9.785411584477611,
+            11.02271987572517,
+            24.092057380022204,
+            2.5205448892318127
+          ],
+          "length_harmonic_r2": 0.9034686977784498,
+          "length_harmonic_peak_to_peak_mm": [
+            0.2636330097627746,
+            0.2946680187324979,
+            13.567099200558584,
+            26.857727567440183,
+            2.5626650452372037,
+            3.9877725159091355
+          ],
+          "joint_phase_deg": [
+            112.86985421464357,
+            126.09955821221365,
+            177.58393012761167,
+            342.8228850274586
+          ],
+          "phase_slope_deg_per_joint": 74.1343464353843,
+          "phase_fit_r2": 0.8192756653585325,
+          "yaw_harmonic_r2": 0.9727381961044472,
+          "active_yaw_joints": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v50",
+      "speed_mm_s": 50,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -23.112650249071127
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "1dab6aefe1179c443467796f71e47a3160c34926b51a09b5fd77da1942506e00",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v70",
+      "speed_mm_s": 70,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -17.639469853348835
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "9785c49bb992f12d34af8e09ea139c6f556cdbe0273162d4e00500811aa9e85a",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v85",
+      "speed_mm_s": 85,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -4.315057401759558
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "f63840e0ff8cdf7530c86c1d50eb1dd6adfbd999a10ce9f267e83c6d2bafd754",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v100",
+      "speed_mm_s": 100,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -4.423838845846499
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "4f03c4cf618f79179ca66a24820a67d3e10ff3f71fceebdb0ad3362b1b955c51",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v115",
+      "speed_mm_s": 115,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -8.972028395811689
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "22bf2d3cde155a003a34953d0c7ca6a99434f2dc093e091b7ddf769eab5563ad",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v130",
+      "speed_mm_s": 130,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -1.3946885185176903
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "18d782941161eab451590e82af13029da5cff3747ad8dc35687457e89e33d2b8",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    },
+    {
+      "arm": "paired",
+      "case": "v135",
+      "speed_mm_s": 135,
+      "seed": 86353,
+      "floor_mu": 0.7480000000000001,
+      "target_axis": [
+        -0.8068202832221889,
+        0.5907969453046172
+      ],
+      "fork_s": 4.7,
+      "recenter": {
+        "settled": false,
+        "settle_s": null,
+        "extra_signed_turn_deg": -0.8887538049008116
+      },
+      "fork_valid": true,
+      "failure": null,
+      "paired_state": {
+        "fields": 92,
+        "sha256": "d22824c620c64ede9ecd25c1f9ec82af8d861efd73c43bca16f7458ce829e248",
+        "prelude_pose_and_yaw_sha256": "6a686af636a244aa65f910ad8ea28a075c490d57b1416ffed47f063d4c09615c"
+      }
+    }
+  ],
+  "actual_solver": "fused_cuda",
+  "checkpoint_sha256": [
+    "1002aa248679df826d503dff0cc6607151d96328e6aa32e24bad4714dc5f0b2f",
+    "de94c7a5c3cdc9ea880caf44ff0583b3fa34c0f97dff6284878badee1f4733f9",
+    "29f3d98daf8e3266086b7b7281e4b9fcade2fdca040d83e24ceaeb1de1252e63"
+  ],
+  "policy_input": "native 16-frame proprioceptive history"
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "mu": 0.87,
+    "common_time_s": 26.102441433213666,
+    "arms": {
+      "control": {
+        "y_at_6_mm": 4.704876098108414,
+        "yaw_at_6_trailing_2p2_deg": 1.368936177901489,
+        "y_at_common_mm": 146.9657002317762,
+        "forward_lateral_at_common_mm": 144.01226884201142,
+        "body_side_lateral_at_common_mm": 2.9534313897647806
+      },
+      "paired": {
+        "y_at_6_mm": -1.952811787740818,
+        "yaw_at_6_trailing_2p2_deg": 0.46736586428825433,
+        "y_at_common_mm": -21.867589951154287,
+        "forward_lateral_at_common_mm": -17.623432689594807,
+        "body_side_lateral_at_common_mm": -4.244157261559479
+      }
+    }
+  },
+  {
+    "mu": 0.5,
+    "common_time_s": 26.7430035259547,
+    "arms": {
+      "control": {
+        "y_at_6_mm": -8.153644398889579,
+        "yaw_at_6_trailing_2p2_deg": -0.4800966328870269,
+        "y_at_common_mm": -14.790552045274088,
+        "forward_lateral_at_common_mm": -14.757306448457715,
+        "body_side_lateral_at_common_mm": -0.03324559681637285
+      },
+      "paired": {
+        "y_at_6_mm": -6.824277213912886,
+        "yaw_at_6_trailing_2p2_deg": -0.7527159511373359,
+        "y_at_common_mm": -48.81002734867545,
+        "forward_lateral_at_common_mm": -50.389201918831844,
+        "body_side_lateral_at_common_mm": 1.579174570156403
+      }
+    }
+  },
+  {
+    "mu": 0.74,
+    "common_time_s": 26.065285983472958,
+    "arms": {
+      "control": {
+        "y_at_6_mm": 4.991844527158317,
+        "yaw_at_6_trailing_2p2_deg": 1.3356731318070263,
+        "y_at_common_mm": 83.2981705979681,
+        "forward_lateral_at_common_mm": 84.34449779079357,
+        "body_side_lateral_at_common_mm": -1.046327192825468
+      },
+      "paired": {
+        "y_at_6_mm": -0.6624770997991946,
+        "yaw_at_6_trailing_2p2_deg": 0.5752520627133575,
+        "y_at_common_mm": -15.137504180147403,
+        "forward_lateral_at_common_mm": -8.368833645062502,
+        "body_side_lateral_at_common_mm": -6.768670535084901
+      }
+    }
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "phase": "stopped_for_evaluation",
+  "rollout": 1991,
+  "samples": 391446528,
+  "added_steps": 155516928,
+  "sha256": "29f3d98daf8e3266086b7b7281e4b9fcade2fdca040d83e24ceaeb1de1252e63",
+  "checkpoint": "/root/shared-nvme/serpworm-six-v91-open-yaw-ab/seed7-env4096-riskmask/A1200-long-window-A2200/manual-stop-dec07/resume.pt",
+  "optimizer_states": 36,
+  "wm_optimizer_states": 62,
+  "actual_solver": "fused_cuda"
+}
