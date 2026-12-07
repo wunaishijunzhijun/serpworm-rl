@@ -10,6 +10,10 @@
 - [独立摩擦复测](A700-net-yaw-A1200/independent-holdout/verified-comparison.json)
 - [千轮续训及换机恢复](A1200-to-A2200.md)
 - [A1991 停训配对验收](A1200-long-window-A2200/evaluation-r1991/A1991-停训验收.md)
+- [六节机器人换机操作手册](migration/README.zh-CN.md)
+- [RTX 5090 恢复实跑校验](migration/5090-proof.json)
+
+换机优先下载 [六节迁移包](https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/serpworm-six-portable-20261207.zip)。包内含固定源码、训练 URDF 和三个完整检查点。新课程用净偏航 A1200，上一轮延长直行课程的 200 轮对照用 A1400，需要继续旧主线时用 A1991。只需在新机重建 Python/CUDA 环境并运行包内校验。
 
 新净偏航 A1200 完成了 500 轮，新增 98,304,000 个环境步。70 mm/s 静止起步首两米最大横偏在低摩擦从 108.15 降到 5.66 mm，名义硬地从 275.50 降到 71.11 mm，高摩擦从 51.65 增到 114.59 mm。稳定步态接管同样存在高摩擦退化。所有三地的 70 档起步和接管均两米到达。新旧策略标准管 36 秒均通过 8/15，新净偏航 A1200 的 45 秒通过率为 15/15。
 

@@ -1,0 +1,39 @@
+{
+  "result": "passed",
+  "source_commit": "8e85edbaa0f53c8800cde0512c35ba453ed0e246",
+  "bundle": {
+    "sha256": "a2c24303d71047ddd068e52ba30a9c86c8fa35ba7c2cfb9ba235699d8301ad98",
+    "bytes": 75746680
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "cuda_compute_capability": [
+    12,
+    0
+  ],
+  "torch": "2.8.0+cu129",
+  "cuda_toolkit": "12.9",
+  "plate_solver": "fused_cuda",
+  "action_size": 17,
+  "parallel_environments": 4096,
+  "horizon": 48,
+  "samples_per_update": 196608,
+  "input": {
+    "rollout": 1991,
+    "samples": 391446528,
+    "sha256": "29f3d98daf8e3266086b7b7281e4b9fcade2fdca040d83e24ceaeb1de1252e63"
+  },
+  "output": {
+    "sha256": "e9c68b5873a11479a10cf53f3a24882c2ed8b5cad5d7bc19e2b35539257403c1",
+    "rollout": 1992,
+    "samples": 391643136,
+    "optimizer": {
+      "tensors": 36,
+      "lr": 6e-05
+    },
+    "wm_optimizer": {
+      "tensors": 62,
+      "lr": 0.0003
+    }
+  },
+  "samples_per_second": 3087.7
+}

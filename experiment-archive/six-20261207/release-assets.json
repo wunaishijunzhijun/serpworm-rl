@@ -1,5 +1,29 @@
 [
   {
+    "file": "serpworm-six-portable-20261207.zip",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/serpworm-six-portable-20261207.zip",
+    "sha256": "a2c24303d71047ddd068e52ba30a9c86c8fa35ba7c2cfb9ba235699d8301ad98",
+    "bytes": 75746680
+  },
+  {
+    "file": "A1200-long-window-control-A1400.zip",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/A1200-long-window-control-A1400.zip",
+    "sha256": "bd4654db7d1453bafdfdbe9b2734d2a687cb41d6fc5d007ab8d3c89e7af0a2b3",
+    "bytes": 9677062
+  },
+  {
+    "file": "A2200-training-resume-A1991.zip",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/A2200-training-resume-A1991.zip",
+    "sha256": "2a3d09ad5e477666a40722888d49dc46b25a575b260c8b4f0b0ca4178a299984",
+    "bytes": 10317589
+  },
+  {
+    "file": "A2200-training-resume-A1900.zip",
+    "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/A2200-training-resume-A1900.zip",
+    "sha256": "18be489405d3c0c8f9dd932f149c53d3855e8b0d7d362a722ae82b101f55ee59",
+    "bytes": 9712781
+  },
+  {
     "file": "A2200-training-resume-A1202.zip",
     "url": "https://github.com/wunaishijunzhijun/serpworm-rl/releases/download/six-training-20261207/A2200-training-resume-A1202.zip",
     "sha256": "8913014bdf9e2bccc677f2476980fb90a98b9850e8f7bc56716d779d0b0426c5",
